@@ -442,8 +442,10 @@ input[type=file] { font-size: 12px; }
 /* ===================================================================
    Experiment bench: the scene fits the screen on every device and the
    side panels sit underneath it (all modules).
-   The scene always fills the bench's full width (its height follows its
-   aspect ratio, so there are no empty bands or grey side gaps).
+   The scene always fills the bench's full width. bench-fit.js sets
+   --xb-scene-h when the full-width drawing would be taller than the screen
+   allows; the drawing then scales to that height and its backdrop is
+   extended sideways, so the box is filled with no gaps and no overflow.
    --xb-fit-h sizes benches drawn in HTML (exp 02): the viewport minus the
    site header, view tabs and bench toolbar, with a floor for phones in
    landscape.
@@ -478,8 +480,8 @@ body #viewExperiment > :not(:first-child) {
 body #viewExperiment svg#scene {
   flex: none !important; display: block;
   width: 100% !important;
-  height: auto !important; max-height: none !important; min-height: 0 !important;
-  margin-inline: auto;
+  height: var(--xb-scene-h, auto) !important; max-height: none !important; min-height: 0 !important;
+  margin-inline: auto; overflow: hidden;
 }
 body #viewExperiment #benchArea:has(svg#scene) { flex: none !important; height: auto !important; min-height: 0 !important; }
 body #viewExperiment .xb-scene { display: flex; justify-content: center; }

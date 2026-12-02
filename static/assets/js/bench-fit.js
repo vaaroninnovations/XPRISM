@@ -1,60 +1,162 @@
-/* XPRISM: fit the experiment bench to the screen on every device.
-   SVG scenes always fill the bench width (theme.css). Benches drawn in HTML (exp 02) take their
-   height from --xb-fit-h, which this sets.
-   This measures what sits above the scene (site header, view tabs, bench toolbar) and directly
-   below it inside the bench (feedback bar, chart strip), so toolbar + scene + feedback all fit in
-   the viewport without scrolling. Without this script theme.css falls back to a fixed estimate. */
+/* XPRISM: fit the experiment bench exactly to the screen on every device.
+   - The bench always spans the full card width.
+   - Its height is the room left in the viewport for the bench card (bench toolbar, step guide,
+     scene, feedback bar) below any pinned bar (the AltVivo top bar). When the drawing at full
+     width would be taller than that, the scene box gets that height instead: the drawing scales
+     down to fit and the wall, tiles and bench top are extended sideways, so the box is still
+     filled edge to edge, with no gaps and no overflow.
+   - Opening the Experiment Bench tab scrolls the bench card up to just under the pinned bar.
+   - Benches drawn in HTML rather than one SVG (exp 02) get --xb-fit-h as their height. */
 (function () {
-  var MIN = 240, GAP = 12;
+  var MIN = 240, GAP = 10;
   var root = document.documentElement;
 
-  function parts() {
-    var view = document.getElementById('viewExperiment');
-    if (!view || view.classList.contains('hidden')) return null;
-    var svg = view.querySelector('svg#scene');
-    // SVG scenes fill the full width (theme.css); only HTML-drawn benches (exp 02) are sized by height
-    var scene = svg ? null : view.querySelector('#benchArea');
-    if (!scene) return null;
-    var bench = null;
-    return { scene: scene, bench: bench };
+  function view() {
+    var v = document.getElementById('viewExperiment');
+    return v && !v.classList.contains('hidden') ? v : null;
+  }
+  function card(v) { return v.firstElementChild; }
+
+  // height of bars pinned to the top of the viewport (sticky or fixed at top: 0)
+  function pinnedTop() {
+    var h = 0;
+    var els = document.querySelectorAll('altvivo-topbar, header, .site-header, #subHeader, body > nav');
+    for (var i = 0; i < els.length; i++) {
+      var cs = getComputedStyle(els[i]);
+      if ((cs.position === 'sticky' || cs.position === 'fixed') && (parseFloat(cs.top) || 0) <= 1 && cs.display !== 'none') {
+        var r = els[i].getBoundingClientRect();
+        if (r.height && r.height < window.innerHeight / 2) h = Math.max(h, (parseFloat(cs.top) || 0) + r.height);
+      }
+    }
+    return h;
+  }
+
+  function viewportH() { return window.visualViewport ? window.visualViewport.height : window.innerHeight; }
+
+  /* ---------- extend full-width backdrop shapes past the viewBox edges ---------- */
+  function noTransformedAncestor(el, svg) {
+    for (var p = el.parentNode; p && p !== svg; p = p.parentNode) {
+      var t = p.nodeName.toLowerCase();
+      if (t === 'defs' || t === 'pattern' || t === 'clippath' || t === 'mask' || t === 'symbol' || t === 'marker') return false;
+      if (p.getAttribute && p.getAttribute('transform')) return false;
+    }
+    return true;
+  }
+  function extendBackdrop(svg, W, ext) {
+    if (svg._xbExt === ext && !svg._xbDirty) return;
+    svg._xbExt = ext; svg._xbDirty = false;
+    var rects = svg.querySelectorAll('rect');
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r._xb === undefined) {
+        var x = parseFloat(r.getAttribute('x')) || 0, w = parseFloat(r.getAttribute('width'));
+        r._xb = (!isNaN(w) && x <= 0.5 && x + w >= W - 0.5 && noTransformedAncestor(r, svg)) ? { x: x, w: w } : null;
+      }
+      if (r._xb) { r.setAttribute('x', r._xb.x - ext); r.setAttribute('width', r._xb.w + 2 * ext); }
+    }
+    var polys = svg.querySelectorAll('polygon');
+    for (var j = 0; j < polys.length; j++) {
+      var p = polys[j];
+      if (p._xb === undefined) {
+        var pts = (p.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number), xs = [];
+        for (var k = 0; k < pts.length; k += 2) xs.push(pts[k]);
+        var ok = pts.length >= 6 && pts.length % 2 === 0 && !pts.some(isNaN) && Math.min.apply(null, xs) <= 0.5 && Math.max.apply(null, xs) >= W - 0.5 && noTransformedAncestor(p, svg);
+        p._xb = ok ? pts : null;
+      }
+      if (p._xb) {
+        var out = [];
+        for (var m = 0; m < p._xb.length; m += 2) {
+          var px = p._xb[m];
+          out.push((px <= 0.5 ? px - ext : px >= W - 0.5 ? px + ext : px) + ',' + p._xb[m + 1]);
+        }
+        p.setAttribute('points', out.join(' '));
+      }
+    }
+  }
+
+  /* ---------- sizing ---------- */
+  function fitSvg(v, svg) {
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !vb.width) return;
+    var W = vb.width, H = vb.height;
+    var c = card(v), cr = c.getBoundingClientRect(), s = svg.getBoundingClientRect();
+    if (!s.width) return;
+    var bench = svg.closest('#benchArea') || svg.closest('.xb-scene');
+    var below = 0;
+    if (bench) {
+      var b = bench.getBoundingClientRect();
+      below = Math.max(0, b.bottom - s.bottom);
+      var next = bench.nextElementSibling;
+      if (next && next.classList.contains('xb-fb')) below += next.getBoundingClientRect().height;
+    }
+    var avail = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - below - GAP);
+    var natural = s.width * H / W;
+    var h = avail >= natural ? natural : Math.max(avail, Math.min(natural, MIN));
+    if (h >= natural - 0.5) {
+      svg.style.removeProperty('--xb-scene-h');
+      extendBackdrop(svg, W, 0);
+    } else {
+      svg.style.setProperty('--xb-scene-h', Math.round(h) + 'px');
+      // user units of empty space on each side once the drawing is scaled to the box height
+      var ext = Math.ceil((s.width * H / h - W) / 2) + 4;
+      extendBackdrop(svg, W, ext);
+    }
+  }
+
+  function fitHtmlBench(v, bench) {
+    var cr = card(v).getBoundingClientRect(), b = bench.getBoundingClientRect();
+    var h = Math.max(MIN, Math.floor(viewportH() - pinnedTop() - (b.top - cr.top) - GAP));
+    root.style.setProperty('--xb-fit-h', h + 'px');
   }
 
   function fit() {
-    var p = parts(); if (!p) return;
-    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    var s = p.scene.getBoundingClientRect();
-    if (!s.width) return;
-    var above = s.top + window.scrollY;
-    var below = 0;
-    if (p.bench) {
-      var b = p.bench.getBoundingClientRect();
-      below = Math.max(0, b.bottom - s.bottom);
-      // xb layouts: the feedback bar sits right after the scene box
-      var next = p.bench.nextElementSibling;
-      if (next && next.classList.contains('xb-fb')) below += next.getBoundingClientRect().height;
-    }
-    var h = Math.max(MIN, Math.floor(vh - above - below - GAP));
-    root.style.setProperty('--xb-fit-h', h + 'px');
+    var v = view(); if (!v) return;
+    var svg = v.querySelector('svg#scene');
+    if (svg) fitSvg(v, svg);
+    else { var bench = v.querySelector('#benchArea'); if (bench) fitHtmlBench(v, bench); }
   }
 
   var queued = false;
   function schedule() {
     if (queued) return; queued = true;
-    requestAnimationFrame(function () { queued = false; fit(); });
+    setTimeout(function () { queued = false; fit(); }, 30);
+  }
+
+  // bring the whole bench card into view, just under the pinned bar
+  function reveal() {
+    setTimeout(function () {
+      fit();
+      var v = view(); if (!v) return;
+      var r = card(v).getBoundingClientRect(), top = pinnedTop();
+      if (r.top < top - 1 || r.bottom > viewportH() + 1) window.scrollTo(0, window.scrollY + r.top - top - 6);
+    }, 60);
   }
 
   function start() {
+    var v = document.getElementById('viewExperiment');
+    if (!v) return;
     fit();
     window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
-    var view = document.getElementById('viewExperiment');
-    if (view && window.MutationObserver) new MutationObserver(schedule).observe(view, { attributes: true, attributeFilter: ['class'] });
-    // the toolbar / step guide above the scene can wrap onto more lines when their contents change
-    var bench = view && !view.querySelector('svg#scene') && view.querySelector('#benchArea');
-    if (bench && window.ResizeObserver) {
-      var ro = new ResizeObserver(schedule);
-      for (var el = bench.parentElement.firstElementChild; el && el !== bench; el = el.nextElementSibling) ro.observe(el);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+    if (window.MutationObserver) {
+      new MutationObserver(schedule).observe(v, { attributes: true, attributeFilter: ['class'] });
+      var svg = v.querySelector('svg#scene');
+      // scenes redrawn by script (station changes): extend any newly drawn backdrop too
+      if (svg) new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) if (list[i].addedNodes.length) { svg._xbDirty = true; schedule(); return; }
+      }).observe(svg, { childList: true, subtree: true });
     }
+    // the toolbar / step guide above the scene can wrap onto more lines when their contents change
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(schedule), c = card(v);
+      ro.observe(c);
+      var s = v.querySelector('svg#scene, #benchArea');
+      var bench = s && (s.closest('#benchArea') || s.closest('.xb-scene') || s);
+      if (bench && bench.parentElement === c) for (var el = c.firstElementChild; el && el !== bench; el = el.nextElementSibling) ro.observe(el);
+    }
+    var tab = document.getElementById('tabExperiment');
+    if (tab) tab.addEventListener('click', reveal);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
