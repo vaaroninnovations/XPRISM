@@ -1,5 +1,6 @@
 /* XPRISM: fit the experiment bench to the screen on every device.
-   theme.css sizes the scene from --xb-fit-h (the height it may use) and the scene's aspect ratio.
+   SVG scenes always fill the bench width (theme.css). Benches drawn in HTML (exp 02) take their
+   height from --xb-fit-h, which this sets.
    This measures what sits above the scene (site header, view tabs, bench toolbar) and directly
    below it inside the bench (feedback bar, chart strip), so toolbar + scene + feedback all fit in
    the viewport without scrolling. Without this script theme.css falls back to a fixed estimate. */
@@ -10,9 +11,11 @@
   function parts() {
     var view = document.getElementById('viewExperiment');
     if (!view || view.classList.contains('hidden')) return null;
-    var scene = view.querySelector('svg#scene');
+    var svg = view.querySelector('svg#scene');
+    // SVG scenes fill the full width (theme.css); only HTML-drawn benches (exp 02) are sized by height
+    var scene = svg ? null : view.querySelector('#benchArea');
     if (!scene) return null;
-    var bench = scene.closest('#benchArea') || scene.closest('.xb-scene');
+    var bench = null;
     return { scene: scene, bench: bench };
   }
 
@@ -47,8 +50,7 @@
     var view = document.getElementById('viewExperiment');
     if (view && window.MutationObserver) new MutationObserver(schedule).observe(view, { attributes: true, attributeFilter: ['class'] });
     // the toolbar / step guide above the scene can wrap onto more lines when their contents change
-    var p = view && view.querySelector('svg#scene');
-    var bench = p && (p.closest('#benchArea') || p.closest('.xb-scene'));
+    var bench = view && !view.querySelector('svg#scene') && view.querySelector('#benchArea');
     if (bench && window.ResizeObserver) {
       var ro = new ResizeObserver(schedule);
       for (var el = bench.parentElement.firstElementChild; el && el !== bench; el = el.nextElementSibling) ro.observe(el);

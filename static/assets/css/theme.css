@@ -442,10 +442,11 @@ input[type=file] { font-size: 12px; }
 /* ===================================================================
    Experiment bench: the scene fits the screen on every device and the
    side panels sit underneath it (all modules).
-   --xb-fit-h is the height the scene may use: the viewport minus the
+   The scene always fills the bench's full width (its height follows its
+   aspect ratio, so there are no empty bands or grey side gaps).
+   --xb-fit-h sizes benches drawn in HTML (exp 02): the viewport minus the
    site header, view tabs and bench toolbar, with a floor for phones in
-   landscape. The scene's width follows from its aspect ratio, so it is
-   never letterboxed and never leaves an empty band above or below.
+   landscape.
    =================================================================== */
 :root { --xb-chrome: 190px; --xb-fit-h: max(240px, calc(100vh - var(--xb-chrome))); }
 @supports (height: 100dvh) { :root { --xb-fit-h: max(240px, calc(100dvh - var(--xb-chrome))); } }
@@ -476,7 +477,7 @@ body #viewExperiment > :not(:first-child) {
 /* the scene itself */
 body #viewExperiment svg#scene {
   flex: none !important; display: block;
-  width: min(100%, calc(var(--xb-fit-h) * var(--xb-ar))) !important;
+  width: 100% !important;
   height: auto !important; max-height: none !important; min-height: 0 !important;
   margin-inline: auto;
 }
