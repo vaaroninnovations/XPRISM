@@ -62,6 +62,46 @@
       pointer-events: none;
       transition: width 0.15s, height 0.15s;
     }
+    /* Apparatus & Tools: a translucent horizontal bar over the top of the bench */
+    .tool-dock { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 35; display: flex; align-items: stretch; gap: 8px; padding: 8px;
+      background: rgba(255,255,255,.38); border: 1px solid rgba(255,255,255,.7); border-radius: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.12);
+      -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+    .tool-dock .dock-label { display: flex; flex-direction: column; justify-content: center; padding: 0 6px; min-width: 0; flex: none; max-width: 130px; }
+    .tool-dock .dock-label b { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #1e293b; line-height: 1.2; }
+    .tool-dock .dock-label span { font-size: 10px; color: #475569; line-height: 1.25; margin-top: 2px; }
+    .tool-dock .dock-tools { display: flex; gap: 8px; flex: 1; min-width: 0; }
+    .tool-dock .dock-tool { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; text-align: left; border-radius: 10px;
+      background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75); transition: background .15s, border-color .15s, box-shadow .15s; position: relative; }
+    .tool-dock .dock-tool:hover { background: rgba(255,255,255,.85); border-color: #14b8a6; }
+    .tool-dock .dock-tool.bg-teal-50 { background: rgba(240,253,250,.92); }
+    .tool-dock .dock-tool > div:first-child { width: 32px; height: 32px; }
+    .tool-dock .dock-tool > div:last-child { min-width: 0; }
+    .tool-dock .dock-tool > div:last-child > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tool-dock .dock-acts { display: flex; flex-direction: column; gap: 6px; flex: none; width: 170px; }
+    .tool-dock .dock-act { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; border-radius: 9px; font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,.6); color: #1e293b; border: 1px solid rgba(255,255,255,.8); transition: background .15s; }
+    .tool-dock .dock-act:hover { background: rgba(255,255,255,.9); }
+    .tool-dock .dock-act-main { background: rgba(15,23,42,.85); color: #fff; border-color: rgba(15,23,42,.9); }
+    .tool-dock .dock-act-main:hover { background: #0f172a; }
+    /* keep the scenes clear of the bar */
+    #benchArea #overviewScene, #benchArea #macroScene { top: var(--dock-h, 78px); height: auto; bottom: 0; }
+    @media (max-width: 1180px) { .tool-dock .dock-label { display: none; } }
+    @media (max-width: 900px) {
+      .tool-dock { flex-wrap: wrap; }
+      .tool-dock .dock-tools { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; }
+      .tool-dock .dock-acts { flex-direction: row; width: 100%; }
+      .tool-dock .dock-act { padding: 6px 10px; }
+    }
+    /* the bar sits over the bench: give the bench enough height for the scene under it */
+    body #viewExperiment #benchArea#benchArea#benchArea { min-height: calc(var(--dock-h, 78px) + 340px) !important; }
+    @media (max-width: 640px) {
+      .tool-dock { top: 6px; left: 6px; right: 6px; padding: 6px; gap: 6px; }
+      .tool-dock .dock-tool > div:last-child > div:last-child { display: none; }
+      .tool-dock .dock-tool { padding: 5px 7px; gap: 6px; }
+      .tool-dock .dock-tool > div:first-child { width: 28px; height: 28px; }
+      .tool-dock .dock-tools { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+      .tool-dock .dock-tool > div:last-child > div { white-space: normal; font-size: 11px; line-height: 1.2; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
@@ -221,6 +261,76 @@
 
         <!-- BENCH CANVAS & WORKSPACE -->
         <div id="benchArea" class="flex-1 relative bg-gradient-to-b from-slate-100 via-slate-200 to-slate-300 flex items-center justify-center overflow-hidden">
+
+          <!-- APPARATUS & TOOLS: translucent tool bar over the top of the bench -->
+          <div id="toolDock" class="tool-dock" role="toolbar" aria-label="Apparatus and tools">
+            <div class="dock-label"><b>Apparatus &amp; Tools</b><span>Pick a tool to test the animal</span></div>
+            <div class="dock-tools">
+            <!-- Tool 1: Dropper -->
+            <button id="btnToolDropper" onclick="selectTool('dropper')" class="tool-btn dock-tool">
+              <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 2 5 5M2 5l5 5M22 22h-1a2 2 0 0 1-2-2V9"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Drug Dropper</div>
+                <div class="text-[10px] text-slate-500">Instill drug into eye</div>
+              </div>
+            </button>
+            <!-- Tool 2: Cotton Wisp (Corneal Reflex) -->
+            <button id="btnToolCotton" onclick="selectTool('cotton')" class="tool-btn dock-tool">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a5 5 0 0 0-5 5c0 2.1 1.3 3.9 3.1 4.6L9 22h6l-1.1-10.4C15.7 10.9 17 9.1 17 7a5 5 0 0 0-5-5z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Cotton Wisp</div>
+                <div class="text-[10px] text-slate-500">Test Corneal Reflex</div>
+              </div>
+            </button>
+            <!-- Tool 3: Pen Torch (Light Reflex) -->
+            <button id="btnToolTorch" onclick="selectTool('torch')" class="tool-btn dock-tool">
+              <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Pen Torch</div>
+                <div class="text-[10px] text-slate-500">Test Light Reflex</div>
+              </div>
+            </button>
+            <!-- Tool 4: Pupil Scale / Draw Caliper (DRAW & AUTOMATIC MEASURE) -->
+            <button id="btnToolRuler" onclick="selectTool('ruler')" class="tool-btn dock-tool relative">
+              <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M7 6v2M11 6v2M15 6v2M19 6v2"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800 flex items-center space-x-1">
+                  <span>Pupil Scale</span>
+                  <span class="text-[9px] bg-indigo-100 text-indigo-700 px-1 py-0.2 rounded font-mono font-bold">DRAW</span>
+                </div>
+                <div class="text-[10px] text-slate-500">Drag to auto-measure</div>
+              </div>
+            </button>
+            <!-- Tool 5: Tono-pen (IOP) -->
+            <button id="btnToolTonopen" onclick="selectTool('tonopen')" class="tool-btn dock-tool">
+              <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Tono-Pen</div>
+                <div class="text-[10px] text-slate-500">Measure Eye Tension</div>
+              </div>
+            </button>
+            </div>
+            <div class="dock-acts">
+          <button onclick="autoRecordToObservationTable()" class="dock-act dock-act-main">
+            <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>Auto-Record to Table</span>
+          </button>
+          <button onclick="switchTab('observation')" class="dock-act">
+            Open Observation Sheet →
+          </button>
+            </div>
+          </div>
+
           
           <!-- OVERVIEW SCENE: RABBIT IN CZERMAK BOX -->
           <div id="overviewScene" class="w-full h-full absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300">
@@ -354,93 +464,11 @@
           <div id="actionFeedback" class="absolute bottom-3 left-4 right-4 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between backdrop-blur-md shadow-lg border border-slate-700 pointer-events-none transition-opacity duration-300 z-30">
             <div class="flex items-center space-x-2">
               <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
-              <span id="feedbackText">Select an instrument from the right palette or instill a drug to begin.</span>
+              <span id="feedbackText">Pick a tool from the bar above or instill a drug to begin.</span>
             </div>
             <span id="activeDrugIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline">Active: Baseline</span>
           </div>
 
-        </div>
-      </div>
-
-      <!-- RIGHT SIDE: INSTRUMENTS PALETTE -->
-      <div class="w-full lg:w-64 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between shrink-0">
-        <div class="space-y-4">
-          <div class="border-b pb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Apparatus & Tools</h3>
-            <p class="text-[11px] text-slate-500">Pick a tool to test the animal</p>
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
-            
-            <!-- Tool 1: Dropper -->
-            <button id="btnToolDropper" onclick="selectTool('dropper')" class="tool-btn flex items-center space-x-3 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 text-left transition bg-slate-50 hover:bg-white shadow-xs">
-              <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 2 5 5M2 5l5 5M22 22h-1a2 2 0 0 1-2-2V9"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800">Drug Dropper</div>
-                <div class="text-[10px] text-slate-500">Instill drug into eye</div>
-              </div>
-            </button>
-
-            <!-- Tool 2: Cotton Wisp (Corneal Reflex) -->
-            <button id="btnToolCotton" onclick="selectTool('cotton')" class="tool-btn flex items-center space-x-3 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 text-left transition bg-slate-50 hover:bg-white shadow-xs">
-              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a5 5 0 0 0-5 5c0 2.1 1.3 3.9 3.1 4.6L9 22h6l-1.1-10.4C15.7 10.9 17 9.1 17 7a5 5 0 0 0-5-5z"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800">Cotton Wisp</div>
-                <div class="text-[10px] text-slate-500">Test Corneal Reflex</div>
-              </div>
-            </button>
-
-            <!-- Tool 3: Pen Torch (Light Reflex) -->
-            <button id="btnToolTorch" onclick="selectTool('torch')" class="tool-btn flex items-center space-x-3 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 text-left transition bg-slate-50 hover:bg-white shadow-xs">
-              <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800">Pen Torch</div>
-                <div class="text-[10px] text-slate-500">Test Light Reflex</div>
-              </div>
-            </button>
-
-            <!-- Tool 4: Pupil Scale / Draw Caliper (DRAW & AUTOMATIC MEASURE) -->
-            <button id="btnToolRuler" onclick="selectTool('ruler')" class="tool-btn flex items-center space-x-3 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 text-left transition bg-slate-50 hover:bg-white shadow-xs relative">
-              <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M7 6v2M11 6v2M15 6v2M19 6v2"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800 flex items-center space-x-1">
-                  <span>Pupil Scale</span>
-                  <span class="text-[9px] bg-indigo-100 text-indigo-700 px-1 py-0.2 rounded font-mono font-bold">DRAW</span>
-                </div>
-                <div class="text-[10px] text-slate-500">Drag to auto-measure</div>
-              </div>
-            </button>
-
-            <!-- Tool 5: Tono-pen (IOP) -->
-            <button id="btnToolTonopen" onclick="selectTool('tonopen')" class="tool-btn flex items-center space-x-3 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 text-left transition bg-slate-50 hover:bg-white shadow-xs">
-              <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800">Tono-Pen</div>
-                <div class="text-[10px] text-slate-500">Measure Eye Tension</div>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Auto-Log and Observation Sheet Link -->
-        <div class="pt-4 border-t border-slate-200 space-y-2">
-          <button onclick="autoRecordToObservationTable()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold shadow transition flex items-center justify-center space-x-1.5">
-            <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-            <span>Auto-Record to Table</span>
-          </button>
-          <button onclick="switchTab('observation')" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition text-center">
-            Open Observation Sheet →
-          </button>
         </div>
       </div>
     </div>
@@ -1845,6 +1873,19 @@
     // keep the torch glow in step with the light-reflex beam
     setInterval(() => { if (currentSelectedTool === 'torch' || st.anim) paint(); }, 120);
   })();
+  </script>
+    <script>
+    (function () {
+      var dock = document.getElementById('toolDock'), bench = document.getElementById('benchArea');
+      if (!dock || !bench) return;
+      function measure() { if (dock.offsetHeight) bench.style.setProperty('--dock-h', (dock.offsetHeight + 16) + 'px'); }
+      function later() { setTimeout(measure, 30); }
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(dock);
+      window.addEventListener('resize', later);
+      var tab = document.getElementById('tabExperiment');
+      if (tab) tab.addEventListener('click', later);
+      measure();
+    })();
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

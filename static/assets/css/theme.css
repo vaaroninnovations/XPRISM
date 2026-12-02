@@ -494,7 +494,7 @@ body main.max-w-7xl:has(#viewExperiment) { max-width: min(1680px, 100%); }
   :root { --xb-chrome: 150px; }
   body #viewExperiment { gap: 10px; }
   /* the instruction bar wraps on phones: put it under the scene instead of over it */
-  body #viewExperiment #benchArea:has(> #actionFeedback.absolute) { flex-direction: column; align-items: stretch; padding-bottom: 0; background: #0e1318 !important; }
-  body #viewExperiment #benchArea > #actionFeedback.absolute { position: static; margin: 8px; }
+  body #viewExperiment #benchArea:has(> svg#scene):has(> #actionFeedback.absolute) { flex-direction: column; align-items: stretch; padding-bottom: 0; background: #0e1318 !important; }
+  body #viewExperiment #benchArea:has(> svg#scene) > #actionFeedback.absolute { position: static; margin: 8px; }
 }
 }
