@@ -438,3 +438,60 @@ input[type=file] { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .xp-app *, .xp-app *::before, .xp-app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ===================================================================
+   Experiment bench: the scene fits the screen on every device and the
+   side panels sit underneath it (all modules).
+   --xb-fit-h is the height the scene may use: the viewport minus the
+   site header, view tabs and bench toolbar, with a floor for phones in
+   landscape. The scene's width follows from its aspect ratio, so it is
+   never letterboxed and never leaves an empty band above or below.
+   =================================================================== */
+:root { --xb-chrome: 190px; --xb-fit-h: max(240px, calc(100vh - var(--xb-chrome))); }
+@supports (height: 100dvh) { :root { --xb-fit-h: max(240px, calc(100dvh - var(--xb-chrome))); } }
+
+svg#scene { --xb-ar: 1.7857; }
+svg#scene[viewBox="0 0 1300 640"] { --xb-ar: 2.03125; }
+svg#scene[viewBox="0 0 1000 560"] { --xb-ar: 1.785714; }
+svg#scene[viewBox="0 0 1000 440"] { --xb-ar: 2.272727; }
+svg#scene[viewBox="0 0 1000 430"] { --xb-ar: 2.325581; }
+svg#scene[viewBox="0 0 1000 420"] { --xb-ar: 2.380952; }
+svg#scene[viewBox="0 0 1000 400"] { --xb-ar: 2.5; }
+
+@media screen {
+/* panels stack: bench on top, every other panel below it */
+body #viewExperiment:not(.hidden) {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  height: auto !important; min-height: 0 !important; gap: 14px;
+}
+body #viewExperiment > * { width: 100% !important; max-width: 100% !important; flex: none !important; min-width: 0; }
+body #viewExperiment > :first-child { overflow: hidden; }
+/* the former right-hand panel: full width, cards flow in columns */
+body #viewExperiment > :not(:first-child) {
+  max-height: none !important; overflow: visible !important;
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-items: start; gap: 12px;
+}
+
+/* the scene itself */
+body #viewExperiment svg#scene {
+  flex: none !important; display: block;
+  width: min(100%, calc(var(--xb-fit-h) * var(--xb-ar))) !important;
+  height: auto !important; max-height: none !important; min-height: 0 !important;
+  margin-inline: auto;
+}
+body #viewExperiment #benchArea:has(svg#scene) { flex: none !important; height: auto !important; min-height: 0 !important; }
+body #viewExperiment .xb-scene { display: flex; justify-content: center; }
+/* benches drawn with positioned HTML rather than one SVG (exp 02) */
+body #viewExperiment #benchArea:not(:has(svg#scene)) { flex: none !important; height: clamp(320px, min(var(--xb-fit-h), 75vw), 900px) !important; min-height: 0 !important; }
+/* experiment pages may use more of a large desktop screen so the bench can grow */
+body main.max-w-7xl:has(#viewExperiment) { max-width: min(1680px, 100%); }
+
+@media (max-width: 640px) {
+  :root { --xb-chrome: 150px; }
+  body #viewExperiment { gap: 10px; }
+  /* the instruction bar wraps on phones: put it under the scene instead of over it */
+  body #viewExperiment #benchArea:has(> #actionFeedback.absolute) { flex-direction: column; align-items: stretch; padding-bottom: 0; background: #0e1318 !important; }
+  body #viewExperiment #benchArea > #actionFeedback.absolute { position: static; margin: 8px; }
+}
+}
