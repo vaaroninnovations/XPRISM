@@ -74,10 +74,59 @@
     }
   }
 
+  /* ---------- trim the empty bench front (opt-in: <svg id="scene" data-trim="MIN_HEIGHT">) ----------
+     Scenes drawn per station leave different amounts of empty bench below the equipment. The
+     viewBox is cut to just below the lowest drawn item (never below data-trim, never past the
+     original height), so the drawing scales up instead of showing an empty dark band. */
+  function isBackdrop(e, W) {
+    var t = e.tagName.toLowerCase();
+    if (t === 'rect') {
+      if (e._xb) return true;
+      var x = parseFloat(e.getAttribute('x')) || 0, w = parseFloat(e.getAttribute('width'));
+      return !isNaN(w) && x <= 0.5 && x + w >= W - 0.5;
+    }
+    return t === 'polygon' && !!e._xb;
+  }
+  function contentBottom(svg, W, full) {
+    var sm = svg.getCTM(); if (!sm) return full;
+    var inv = sm.inverse(), maxB = 0;
+    var els = svg.querySelectorAll('rect, circle, ellipse, line, path, polygon, polyline, text, image, use, foreignObject, svg');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (isBackdrop(e, W) || e.closest('defs, clipPath, mask, pattern, symbol, marker')) continue;
+      if (e.parentNode && e.parentNode.closest && e.parentNode.closest('svg') !== svg) continue;   // inside a nested svg: the nested svg counts
+      var cs = e.ownerSVGElement && getComputedStyle(e);
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) continue;
+      var b; try { b = e.getBBox(); } catch (x) { continue; }
+      if (!b || (!b.width && !b.height)) continue;
+      var m = e.getCTM(); if (!m) continue;
+      var tm = inv.multiply(m), ys = [b.y, b.y + b.height];
+      for (var a = 0; a < 2; a++) for (var c = 0; c < 2; c++) {
+        var p = svg.createSVGPoint(); p.x = a ? b.x + b.width : b.x; p.y = ys[c];
+        var y = p.matrixTransform(tm).y;
+        if (y > maxB && y <= full + 2) maxB = y;
+      }
+    }
+    return maxB;
+  }
+  function trimBottom(svg, vb) {
+    var min = parseFloat(svg.getAttribute('data-trim'));
+    if (isNaN(min)) return;
+    if (svg._xbFullH === undefined) svg._xbFullH = vb.height;
+    var now = Date.now();
+    if (!svg._xbTrimDirty && svg._xbTrimmed) return;
+    if (svg._xbTrimAt && now - svg._xbTrimAt < 400) { setTimeout(schedule, 420); return; }
+    svg._xbTrimAt = now; svg._xbTrimDirty = false; svg._xbTrimmed = true;
+    var full = svg._xbFullH;
+    var h = Math.round(Math.min(full, Math.max(min, contentBottom(svg, vb.width, full) + 18)));
+    if (Math.abs(h - vb.height) > 6 || (h === full && vb.height !== full)) svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.width + ' ' + h);
+  }
+
   /* ---------- sizing ---------- */
   function fitSvg(v, svg) {
     var vb = svg.viewBox && svg.viewBox.baseVal;
     if (!vb || !vb.width) return;
+    trimBottom(svg, vb);
     var W = vb.width, H = vb.height;
     var c = card(v), cr = c.getBoundingClientRect(), s = svg.getBoundingClientRect();
     if (!s.width) return;
@@ -144,7 +193,7 @@
       var svg = v.querySelector('svg#scene');
       // scenes redrawn by script (station changes): extend any newly drawn backdrop too
       if (svg) new MutationObserver(function (list) {
-        for (var i = 0; i < list.length; i++) if (list[i].addedNodes.length) { svg._xbDirty = true; schedule(); return; }
+        for (var i = 0; i < list.length; i++) if (list[i].addedNodes.length) { svg._xbDirty = true; svg._xbTrimDirty = true; schedule(); return; }
       }).observe(svg, { childList: true, subtree: true });
     }
     // the toolbar / step guide above the scene can wrap onto more lines when their contents change
