@@ -2,11 +2,11 @@
 
 **Demo logins**
 
-Website: https://xprism.drvara.si. Password for all of them: `Xprism@2026`
+Website: https://xprism.altvivo.bio. Password for all of them: `Xprism@2026`
 
 | Role | Demo ID | What they can try |
 |---|---|---|
-| Student | `xprismdemo` | Assignments, unlimited practice on all 25 modules, and submitting work |
+| Student | `xprismdemo` | Assignments, unlimited practice on all 45 modules, and submitting work |
 | Faculty | `xprismfaculty` | Batches, assigning experiments, grading and marks export |
 | Lab Assistant | `xprismassistant` | Viewing batches and submissions |
 | College Admin | `xprismadmin` | Viewing staff, experiments, settings, requests and the audit log |
@@ -32,12 +32,12 @@ Most changes are switched off on these logins, and sample data resets every nigh
 Practise pharmacology practicals as often as you need. XPRISM has 25 interactive simulations, with observation sheets and viva questions, and no live animals.
 
 Try the demo:
-Website: xprism.drvara.si
+Website: xprism.altvivo.bio
 Demo ID: xprismdemo
 Password: Xprism@2026
 
 **Headline:** Your virtual pharmacology lab
-**Description:** 25 simulations. Free demo login.
+**Description:** 45 simulations. Free demo login.
 **Button:** Learn More
 
 ## Facebook and Instagram: 3Rs
@@ -47,7 +47,7 @@ Password: Xprism@2026
 Better science. Fewer animals. More responsible learning. XPRISM teaches experimental pharmacology through interactive simulations, built around Replacement, Reduction and Refinement.
 
 Try the demo:
-Website: xprism.drvara.si
+Website: xprism.altvivo.bio
 Demo ID: xprismdemo
 Password: Xprism@2026
 
@@ -61,7 +61,7 @@ Password: Xprism@2026
 
 Teaching experimental pharmacology with fewer live animals? XPRISM gives your students 25 interactive simulations, and gives you the tools to run them as real coursework: batches, assignments, a timed exam mode, grading and marks export to Excel or CSV.
 
-Try it yourself at xprism.drvara.si (password for all: Xprism@2026):
+Try it yourself at xprism.altvivo.bio (password for all: Xprism@2026):
 Faculty: xprismfaculty
 Student: xprismdemo
 Lab Assistant: xprismassistant
@@ -77,7 +77,7 @@ For college access, write to drvaraprasadsaka@gmail.com.
 
 One lab. Every role. See XPRISM the way your college would use it: as a student running a practical, faculty grading it, a lab assistant checking submissions, or a college admin overseeing it all.
 
-Website: xprism.drvara.si
+Website: xprism.altvivo.bio
 Password for all: Xprism@2026
 
 Student: xprismdemo
@@ -96,7 +96,7 @@ Sample data only. Please don't enter real student details.
 
 Try 25 interactive pharmacology practicals on your computer, with no live animals. Each one has an experiment bench, observation sheet and viva questions.
 
-Website: https://xprism.drvara.si
+Website: https://xprism.altvivo.bio
 Demo ID: xprismdemo
 Password: Xprism@2026
 

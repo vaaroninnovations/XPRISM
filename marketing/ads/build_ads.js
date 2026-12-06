@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright-core');
 
-const SITE = 'xprism.drvara.si', ID = 'xprismdemo', PWD = 'Xprism@2026';
+const SITE = 'xprism.altvivo.bio', ID = 'xprismdemo', PWD = 'Xprism@2026';
 const ROLES = [['Student', 'xprismdemo'], ['Faculty', 'xprismfaculty'], ['Lab Assistant', 'xprismassistant'], ['College Admin', 'xprismadmin']];
 const ROOT = 'file:///' + path.resolve(__dirname, '../..').replace(/\\/g, '/');
 
