@@ -350,5 +350,13 @@
   "title": "Blood Collection Techniques",
   "slug": "44-blood-collection-techniques",
   "description": "Choose the right sampling site for each species, calculate safe blood volumes, pick the correct tube and anticoagulant, and refine your technique."
- }
+ },
+ {
+   "no": 51,
+   "level": "Basic",
+   "cat": "Isolated tissue",
+   "title": "Drugs on the Isolated Frog Heart",
+   "slug": "51-drugs-on-isolated-frog-heart",
+   "description": "Force and rate of the perfused frog heart under adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors."
+  }
 ]
