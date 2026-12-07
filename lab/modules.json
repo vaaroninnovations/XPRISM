@@ -566,13 +566,5 @@
   "title": "Enzyme Inhibition: IC50 and Type of Inhibition",
   "slug": "71-enzyme-inhibition-ic50-kinetics",
   "description": "Initial rates at several substrate and inhibitor concentrations; IC50, Michaelis-Menten constants, Lineweaver-Burk plots and the type of inhibition with Ki."
- },
- {
-  "no": 72,
-  "level": "Research",
-  "cat": "Molecular biology",
-  "title": "DNA Fragmentation Assay: Agarose Gel Laddering",
-  "slug": "72-dna-fragmentation-gel-laddering",
-  "description": "DNA from treated cells run on agarose with a ladder; apoptotic laddering in 180-bp steps against a necrotic smear, and the percentage of fragmented DNA."
  }
 ]

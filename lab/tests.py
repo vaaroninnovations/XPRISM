@@ -96,7 +96,7 @@ class PublicTests(Base):
         for text in ['Replacement', 'Reduction', 'Refinement', 'Read about ethical use of animals', '/accounts/trial/', '/accounts/signup/', '/accounts/login/', '/modules/', '/documentation/']:
             self.assertContains(home, text)
         self.assertContains(home, 'class="expCard', count=6)
-        self.assertContains(self.client.get('/modules/'), 'class="expCard', count=72)
+        self.assertContains(self.client.get('/modules/'), 'class="expCard', count=71)
         docs = self.client.get('/documentation/')
         self.assertContains(docs, 'id="exp-18"')
         self.assertContains(docs, 'Exam mode')
@@ -138,10 +138,18 @@ class PublicTests(Base):
             self.assertContains(r, 'unknownDrugDeduction')
             self.assertContains(r, 'mysteryKey')
 
+    def test_bootstrap_hides_a_module_dropped_from_the_catalogue(self):
+        gone = Experiment.objects.create(no=99, slug='99-dropped', title='Dropped Module', category='Molecular biology', level='Research')
+        call_command('bootstrap_lab', stdout=io.StringIO())
+        gone.refresh_from_db()
+        self.assertFalse(gone.is_active)
+        self.assertNotContains(self.client.get('/modules/'), 'Dropped Module')
+        self.assertTrue(Experiment.objects.get(no=71).is_active)
+
     def test_modules_page_is_grouped_by_level(self):
-        research = (26, 27, 35, 37, 39, 40, 43, 68, 69, 70, 71, 72)
+        research = (26, 27, 35, 37, 39, 40, 43, 68, 69, 70, 71)
         advanced = (48, 49, 64, 65, 66, 67)
-        expected = {no: 'Research' if no in research else 'Advanced' if ((28 <= no <= 36 and no != 30) or no in advanced) else 'Basic' for no in range(1, 73)}
+        expected = {no: 'Research' if no in research else 'Advanced' if ((28 <= no <= 36 and no != 30) or no in advanced) else 'Basic' for no in range(1, 72)}
         self.assertEqual(dict(Experiment.objects.values_list('no', 'level')), expected)
         page = self.client.get('/modules/').content.decode()
         positions = [page.index(f'<section class="xh-level levelSection" data-level="{level}">') for level in ('Basic', 'Advanced', 'Research')]

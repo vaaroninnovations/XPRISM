@@ -26,6 +26,10 @@ class Command(BaseCommand):
             if not created:
                 e.slug, e.title, e.category, e.level, e.description = m['slug'], m['title'], m['cat'], m['level'], m.get('description', '')
                 e.save()
+        # A module dropped from the catalogue is hidden, not deleted, so students' attempts on it are kept.
+        gone = Experiment.objects.exclude(no__in=[m['no'] for m in mods]).filter(is_active=True).update(is_active=False)
+        if gone:
+            self.stdout.write(f'{gone} experiment(s) no longer in the catalogue were deactivated.')
         self.stdout.write(self.style.SUCCESS(f'{len(mods)} experiments in catalogue.'))
         if o['admin_username']:
             u, created = User.objects.get_or_create(username=o['admin_username'], defaults={'email': o['admin_email']})
