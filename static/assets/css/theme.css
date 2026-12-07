@@ -490,6 +490,19 @@ body #viewExperiment #benchArea:not(:has(svg#scene)) { flex: none !important; he
 /* experiment pages may use more of a large desktop screen so the bench can grow */
 body main.max-w-7xl:has(#viewExperiment) { max-width: min(1680px, 100%); }
 
+/* opt-in (<div id="viewExperiment" class="xb-side ...">): on desktop the control panel stays
+   to the right of the bench instead of underneath it */
+@media (min-width: 1200px) {
+  body #viewExperiment.xb-side:not(.hidden) {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) 320px;
+    align-content: start; align-items: stretch !important;
+  }
+  body #viewExperiment.xb-side > * { width: auto !important; }
+  body #viewExperiment.xb-side > :not(:first-child) {
+    display: flex !important; flex-direction: column; gap: 12px;
+  }
+}
+
 @media (max-width: 640px) {
   :root { --xb-chrome: 150px; }
   body #viewExperiment { gap: 10px; }
