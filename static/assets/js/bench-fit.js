@@ -192,6 +192,9 @@
     dock.className = 'xb-dock';
     scene.appendChild(dock);
     dock.appendChild(c);
+    // the controls take the place of the empty bench front: cut the drawing to just below its lowest item
+    var svg = scene.querySelector('svg#scene');
+    if (svg && !svg.hasAttribute('data-trim')) svg.setAttribute('data-trim', '300');
   }
 
   function start() {
