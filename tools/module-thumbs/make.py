@@ -1,5 +1,6 @@
 # Crops the shoot.js and draw.js captures to the card shape (16:10) and writes the module JPEGs.
-# Usage: python make.py <rawdir> [outdir]   (outdir defaults to static/assets/img/modules)
+# Usage: python make.py <rawdir> [outdir] [only]
+#   outdir defaults to static/assets/img/modules; only is a comma list of module numbers to rebuild.
 import glob, json, os, sys
 from pathlib import Path
 from PIL import Image
@@ -23,6 +24,8 @@ C = {
 }
 for n in range(35, 44):  # drawn at the card shape by draw.js
     C[str(n)] = (0, 0, None)
+for n in range(44, 73):  # bench captures from shoot_bench.js, already close to the card shape
+    C.setdefault(str(n), (0, 0, None))
 HEROES = {'hero-rota-rod': '04', 'hero-plus-maze': '11', 'hero-dose-response': '12'}
 
 
@@ -43,10 +46,13 @@ def crop(im, spec):
 
 os.makedirs(OUT, exist_ok=True)
 slugs = {f'{m["no"]:02d}': m['slug'] for m in json.load(open(ROOT / 'lab/modules.json', encoding='utf-8'))}
+only = set(x.strip().zfill(2) for x in sys.argv[3].split(',')) if len(sys.argv) > 3 else None
 for n, slug in slugs.items():
+    if only and n not in only:
+        continue
     im = Image.open(f'{RAW}/{n}.png').convert('RGB')
     crop(im, C[n]).resize(CARD, Image.LANCZOS).save(f'{OUT}/{slug}.jpg', quality=82, optimize=True, progressive=True)
-for name, n in HEROES.items():
+for name, n in (HEROES.items() if not only else ()):
     im = Image.open(f'{RAW}/{n}.png').convert('RGB')
     crop(im, C[n]).resize(HERO, Image.LANCZOS).save(f'{OUT}/{name}.jpg', quality=85, optimize=True, progressive=True)
 total = sum(os.path.getsize(f) for f in glob.glob(OUT + '/*.jpg'))

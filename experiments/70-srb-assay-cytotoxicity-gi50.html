@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 70: SRB Assay: Cytotoxicity and GI50 • XPRISM</title>
+  <meta name="description" content="SRB cytotoxicity practical: sulforhodamine B staining of fixed cells in a 96-well plate after 48 h, growth inhibition, GI50, TGI and LC50 by the NCI method.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <span class="text-[10px] uppercase font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full border border-indigo-200 font-display tracking-wide">M.Pharm</span>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="69-enzyme-assays-ache-amylase.html" title="Previous: Exp #69 Enzyme Assays: Acetylcholinesterase and α-Amylase">‹</a><a class="site-nav-btn" href="71-enzyme-inhibition-ic50-kinetics.html" title="Next: Exp #71 Enzyme Inhibition: IC50 and Type of Inhibition">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #70</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 70</span>
+      <span>Examination 70: To Measure Cytotoxicity by the Sulforhodamine B Assay and Determine GI50</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">SRB Assay: Cytotoxicity and GI50</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Sulforhodamine B binds to the protein of cells that have been fixed to the plate, so the colour measures the amount of cell material rather than the activity of an enzyme. By reading an extra plate at the moment the drug is added, the NCI method separates a drug that merely stops cells growing from one that kills them, and reports GI50, TGI and LC50 rather than a single IC50.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">SRB against MTT</h3><p class="text-xs text-slate-600 leading-relaxed">MTT depends on living mitochondria, so anything that changes metabolism shifts the reading. SRB stains total protein in fixed cells, is stable for weeks and is not affected by metabolic rate.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Three end points</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">GI50: growth halved<br>TGI: no net growth at all<br>LC50: half the starting cells lost<br>T₀ = absorbance when drug was added</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The NCI formula</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">If T ≥ T₀: growth% = (T−T₀)/(C−T₀) × 100<br>If T &lt; T₀: growth% = (T−T₀)/T₀ × 100<br>C = untreated control at 48 h</p></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+    </div>
+
+    <!-- TAB 2: WORKSHEET -->
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
+        <div id="caseBody" style="padding:14px 16px"></div>
+        <div class="xb-fb" id="actionFeedback"><div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">ℹ</span><span id="feedbackText">Ready.</span></div></div>
+      </div>
+      <aside class="xb-side">
+        <div class="xb-now" id="progressBox"></div>
+        <details class="xb-card xb-man" open><summary>Quick reference</summary>
+          <table>
+            <tr><td>Stain</td><td class="mono">sulforhodamine B</td></tr>
+            <tr><td>Fixative</td><td class="mono">10% TCA, cold</td></tr>
+            <tr><td>Wash</td><td class="mono">1% acetic acid</td></tr>
+            <tr><td>Solubiliser</td><td class="mono">10 mM Tris base</td></tr>
+            <tr><td>Read at</td><td class="mono">565 nm</td></tr>
+            <tr><td>Exposure</td><td class="mono">48 h</td></tr>
+            <tr><td>GI50</td><td class="mono">growth% = 50</td></tr>
+            <tr><td>TGI</td><td class="mono">growth% = 0</td></tr>
+            <tr><td>LC50</td><td class="mono">growth% = −50</td></tr>
+          </table>
+          <p style="font-size:10.5px;color:#64748b;margin-top:4px">A negative growth percentage means there is less cell protein than when the drug was added, so cells have been lost rather than merely held back.</p>
+        </details>
+        <div style="padding-top:2px;display:flex;flex-direction:column;gap:6px">
+          <button class="xb-btn" onclick="submitEvaluation()">Check my answers</button>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet →</button>
+            <button class="xb-btn sec" onclick="if(confirm('Clear all your answers?')) newWorksheet()">Restart</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div id="speedBtns" hidden></div>
+
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="border-b pb-4"><h2 class="text-xl font-bold text-slate-900">Observation Table: SRB Cytotoxicity</h2><p class="text-xs text-slate-500">A565 readings from a 96-well plate, fictional cell line • values come from your worksheet</p></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="rawBox"></div>
+        <div id="extraBox"></div>
+        <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">Growth percentage against log concentration, with the three end points</div><svg id="chartA" viewBox="0 0 640 260" class="w-full"></svg></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div><div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div><p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p></div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • SRB Cytotoxicity Assay</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #70 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">SRB Assay: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/worksheet.js"></script>
+  <script>
+    let SR = null;
+    const CONFIG = {
+      start: 'Run the plate in order, then calculate growth percentages and read off the three end points.',
+      good: 'Well done. Your growth percentages and end points follow from the plate.',
+      review: 'Check the items outlined in red. Remember the formula changes once the reading falls below T₀.',
+      note: 'The time-zero plate is what makes this assay informative: without it you can only say that treated wells hold less protein than control wells, which a drug that stops division and a drug that kills cells both produce. With T₀ in hand, GI50 describes growth arrest, TGI the point where the population neither grows nor shrinks, and LC50 real cell loss. A compound with a low GI50 but a very high LC50 is cytostatic rather than cytotoxic. All cell lines and figures here are for teaching.',
+      protocol: { title: 'Run the SRB plate',
+        steps: ['Seed the cells in a 96-well plate and leave them overnight to attach', 'Fix one plate with cold trichloroacetic acid as the time-zero reading', 'Add the drug dilutions to the remaining wells', 'Incubate for 48 hours', 'Fix the cells with cold 10% trichloroacetic acid', 'Stain with 0.4% sulforhodamine B in 1% acetic acid', 'Wash off the unbound dye with 1% acetic acid and air-dry', 'Dissolve the bound dye in 10 mM Tris base and read at 565 nm'],
+        traps: [{ t: 'Wash the stained plate with water', note: 'washed with water', why: 'Water lifts bound dye off the protein; the wash must be 1% acetic acid.' },
+                { t: 'Skip the time-zero plate', note: 'no T₀ reading', why: 'Without T₀ you cannot tell growth arrest from cell killing, and TGI and LC50 cannot be calculated.' },
+                { t: 'Read the plate while the wells are still wet', note: 'plate not dried', why: 'Residual acetic acid dilutes the Tris and the absorbances come out low and uneven.' }] },
+      build(errs) {
+        const noise = 0.015 + errs * 0.025;
+        const conc = [0.01, 0.1, 1, 10, 100];                        // µM
+        const T0 = r3(0.31 + Math.random() * 0.08, 3);
+        const C = r3(T0 * (2.7 + Math.random() * 0.6), 3);           // untreated control after 48 h
+        const gi50 = r3(0.5 + Math.random() * 2.5, 3);               // true GI50, µM
+        const hill = 1.1;
+        // growth fraction model: falls from 100% through 0 to negative at high concentration
+        const gTrue = c => {
+          const f = 1 / (1 + Math.pow(c / gi50, hill));              // 1 at low c, 0 at high c
+          return 130 * f - 30;                                        // tops out near 100, bottoms near -30
+        };
+        const T = conc.map(c => {
+          const g = gTrue(c);
+          const a = g >= 0 ? T0 + g / 100 * (C - T0) : T0 * (1 + g / 100);
+          return r3(a * (1 + gauss() * noise), 3);
+        });
+        const growth = T.map(a => r3(a >= T0 ? (a - T0) / (C - T0) * 100 : (a - T0) / T0 * 100, 1));
+        const logc = conc.map(c => +log10(c).toFixed(3));
+        // interpolate on the descending curve: find where growth crosses a level
+        const cross = lvl => {
+          for (let i = 0; i < conc.length - 1; i++) {
+            const g1 = growth[i], g2 = growth[i + 1];
+            if ((g1 >= lvl && g2 <= lvl) && g1 !== g2) {
+              const f = (g1 - lvl) / (g1 - g2);
+              return r3(Math.pow(10, logc[i] + f * (logc[i + 1] - logc[i])), 3);
+            }
+          }
+          return NaN;
+        };
+        const gi = cross(50), tgi = cross(0), lc = cross(-50);
+        const cyto = !isFinite(lc);
+        SR = { conc, growth, logc, gi, tgi, lc };
+        const plate = [[T0, T0, C, C, ...T.slice(0, 4)], [T0, T0, C, C, ...T.slice(0, 3), T[4]]];
+        return [
+          { tab: 'Plate', title: 'Read the plate',
+            visual: () => plateSVG(plate, { colLabels: ['T₀', 'T₀', 'C', 'C', '0.01', '0.1', '1', '10/100'], rowLabels: 'AB', values: true, dp: 2, hue: 'violet', cell: 38 }),
+            text: `A565 after 48 h. The time-zero plate read <b>${T0}</b> and the untreated control <b>${C}</b>.${tableHTML(['Drug (µM)', ...conc], [['A565', ...T]])}`,
+            fields: [
+              Object.assign(num('t0', 'Absorbance when the drug was added (T₀)', T0, 0.006, 'A565', 'The time-zero plate.'), { short: 'T₀' }),
+              Object.assign(num('c', 'Untreated control at 48 h', C, 0.006, 'A565'), { short: 'Control' }),
+              pickF('stain', 'Sulforhodamine B binds to:', ['Cell protein, in fixed cells', 'Mitochondrial dehydrogenases', 'DNA', 'Membrane lipid'], 'Cell protein, in fixed cells')
+            ] },
+          { tab: 'Growth', title: 'Calculate the growth percentage',
+            text: 'Apply the NCI formula at each concentration. Which of the two expressions you need depends on whether the reading is above or below T₀.',
+            fields: conc.map((c, i) => Object.assign(num('g' + i, `Growth at ${c} µM`, growth[i], Math.max(Math.abs(growth[i]) * 0.09, 5), '%',
+              'Above T₀: (T − T₀) ÷ (C − T₀) × 100. Below T₀: (T − T₀) ÷ T₀ × 100.'), { short: `Growth ${c} µM` }))
+          },
+          { tab: 'End points', title: 'GI50, TGI and LC50',
+            text: 'Interpolate on your growth curve between the bracketing concentrations.',
+            fields: [
+              Object.assign(num('gi', 'GI50', gi, Math.max(gi * 0.3, 0.15), 'µM', 'The concentration at which growth is 50%.'), { short: 'GI50' }),
+              Object.assign(num('tgi', 'TGI', tgi, Math.max(tgi * 0.35, 0.3), 'µM', 'The concentration at which growth is 0%: no net increase in cell mass.'), { short: 'TGI' }),
+              pickF('lc', 'Could LC50 be determined from this plate?', ['Yes, growth fell below −50%', 'No, growth never fell to −50%'], cyto ? 'No, growth never fell to −50%' : 'Yes, growth fell below −50%',
+                    'LC50 needs the growth percentage to reach −50, which means half the cells present at T₀ have been lost.'),
+              pickF('kind', 'A compound with a low GI50 but no measurable LC50 is best described as:', ['Cytostatic', 'Cytotoxic', 'Inactive', 'A mutagen'], 'Cytostatic'),
+              pickF('adv', 'The main advantage of SRB over MTT is that it:', ['Measures cell protein and is unaffected by metabolic rate', 'Is read at a longer wavelength', 'Needs no washing', 'Works only on suspension cells'], 'Measures cell protein and is unaffected by metabolic rate')
+            ] }
+        ];
+      },
+      chart() {
+        if (!S.built || !SR) { lineChart('chartA', { series: [], empty: 'Complete the protocol to see the curve' }); return; }
+        const v = [];
+        if (isFinite(SR.gi)) v.push({ x: +log10(SR.gi).toFixed(3), color: PALETTE.teal, label: `GI50 ${fx(SR.gi, 2)}` });
+        if (isFinite(SR.tgi)) v.push({ x: +log10(SR.tgi).toFixed(3), color: PALETTE.amber, label: `TGI ${fx(SR.tgi, 2)}` });
+        if (isFinite(SR.lc)) v.push({ x: +log10(SR.lc).toFixed(3), color: PALETTE.rose, label: `LC50 ${fx(SR.lc, 2)}` });
+        lineChart('chartA', { xLabel: 'log₁₀ concentration (µM)', yLabel: 'Growth (%)', yMin: -60, yMax: 110,
+          hlines: [{ y: 50, color: PALETTE.teal, label: 'GI50' }, { y: 0, color: PALETTE.amber, label: 'TGI' }, { y: -50, color: PALETTE.rose, label: 'LC50' }],
+          vlines: v, series: [{ color: PALETTE.violet, pts: SR.logc.map((x, i) => [x, SR.growth[i]]) }] });
+      },
+      summary() { return SR ? [['GI50', isFinite(SR.gi) ? `${fx(SR.gi, 2)} µM` : 'not reached'], ['TGI', isFinite(SR.tgi) ? `${fx(SR.tgi, 2)} µM` : 'not reached'], ['LC50', isFinite(SR.lc) ? `${fx(SR.lc, 2)} µM` : 'not reached within the range tested']] : []; }
+    };
+    window.MCP_PROBE = function () { return wsProbe('End points', 'gi', 30); };
+    const QUIZ = [
+      { q: 'Sulforhodamine B binds to:', o: ['Cellular protein', 'Mitochondrial enzymes', 'DNA', 'Lipid droplets'], a: 0 },
+      { q: 'Cells are fixed before staining with:', o: ['Cold trichloroacetic acid', 'Hot ethanol', 'Formalin and Tris', 'DMSO'], a: 0 },
+      { q: 'Unbound dye is washed off with:', o: ['1% acetic acid', 'Distilled water', 'Tris base', 'Ethanol'], a: 0 },
+      { q: 'Bound dye is dissolved in:', o: ['10 mM Tris base', '1% acetic acid', 'DMSO', 'Isopropanol with HCl'], a: 0 },
+      { q: 'The SRB plate is read at:', o: ['450 nm', '540 nm', '565 nm', '660 nm'], a: 2 },
+      { q: 'The time-zero plate is needed to:', o: ['Distinguish growth arrest from cell killing', 'Set the blank', 'Check sterility', 'Calibrate the reader'], a: 0 },
+      { q: 'TGI is the concentration at which:', o: ['There is no net growth', 'Growth is halved', 'Half the cells are lost', 'Colour is maximal'], a: 0 },
+      { q: 'A negative growth percentage means:', o: ['Less cell protein than at T₀, so cells have been lost', 'The reader is faulty', 'Growth was doubled', 'The blank was too high'], a: 0 },
+      { q: 'Compared with MTT, SRB is not affected by:', o: ['Changes in metabolic rate', 'Cell number', 'Protein content', 'Incubation time'], a: 0 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

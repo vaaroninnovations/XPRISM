@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 45: Oxytocin Bioassay: Rat Uterus (Interpolation) • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: record graded oxytocin responses on isolated rat uterus in De Jalon solution and find the strength of an unknown sample by interpolation on the standard log dose-response line.">
+    <meta name="theme-color" content="#0a1f44">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .svg-btn { cursor: pointer; }
+    .chip { padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 600; color: #334155; transition: all .12s; }
+    .chip:hover { border-color: #9b33d9; }
+    .chip.on { background: #7e13b5; border-color: #7e13b5; color: #fff; }
+    .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .btn { border-radius: 8px; font-size: 12px; font-weight: 600; transition: all .12s; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    #viewExperiment svg text { user-select: none; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="44-blood-collection-techniques.html" title="Previous: Exp #44 Blood Collection Techniques">‹</a><a class="site-nav-btn" href="46-serotonin-bioassay-rat-fundus-three-point.html" title="Next: Exp #46 Serotonin Bioassay: Rat Fundus (Three-Point)">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #45</span>
+      </div>
+    </div>
+  </header>
+  <!-- SUB-HEADER / VIEW TABS -->
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 45</span>
+      <span>Examination 45: To Determine the Strength of an Unknown Oxytocin Sample on Isolated Rat Uterus by the Interpolation Method</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Bioassay of Oxytocin on Isolated Rat Uterus by Interpolation</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Mount a strip of <strong>DES-primed rat uterus</strong> in De Jalon solution at 32 °C. Record contractions to a graded series of <strong>standard oxytocin</strong> doses, then to the <strong>test sample</strong>. Read the test response off the standard log dose–response line (<strong>interpolation</strong>) to calculate the strength of the unknown in mIU/mL.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <h3 class="text-sm font-bold text-sky-950">Principle</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Oxytocin contracts uterine smooth muscle through G<sub>q</sub>-coupled oxytocin receptors. Over the middle of its range the height of contraction is a straight-line function of <strong>log dose</strong>, so an unknown can be read off the standard line.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <h3 class="text-sm font-bold text-amber-950">Interpolation</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Record the standard at several doses and plot height against log dose. The test response is located on that line and the corresponding dose read off. <strong>Strength = equivalent standard dose ÷ volume of test injected.</strong></p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
+            <h3 class="text-sm font-bold text-emerald-950">Why De Jalon at 32 °C</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">De Jalon solution is low in calcium and the bath is kept at <strong>32 °C</strong>, so spontaneous uterine movements are small and the baseline is steady. Animals are primed with stilboestrol so every uterus is in a comparable, sensitive state.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4"><li>Uterine horn from a DES-primed female rat, 2 cm strip</li><li>Organ bath 10 mL, De Jalon solution, 32 °C, aerated with O<sub>2</sub></li><li>Isotonic frontal writing lever (0.5 g) and kymograph</li><li>Oxytocin standard 50 mIU/mL</li><li>Test oxytocin sample of unknown strength</li><li>Semi-log graph paper or a spreadsheet</li></ul>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
+            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4"><li>Mount the uterine strip in De Jalon solution at 32 °C under 0.5 g tension and equilibrate for 30 min.</li><li>Record contractions to increasing volumes of the standard (0.1–0.8 mL), 30 s contact, washing after each and keeping a 3-min cycle.</li><li>Plot height against log dose and confirm that the points lie on a straight line.</li><li>Inject the test sample at a volume whose response falls <strong>between</strong> two standard responses.</li><li>Repeat the test dose to obtain a mean.</li><li>Read the equivalent standard dose off the line and divide by the test volume to get mIU/mL.</li></ol>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6">
+        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
+          <span>Go to Experiment Stage</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[620px]">
+      <div class="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
+        <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Bath solution:</label>
+            <select id="modSelect" onchange="OB.requestMod(this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-1.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="none">De Jalon solution</option>
+            </select>
+            <span id="modBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Control</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-medium text-slate-500">Speed:</span>
+            <div class="flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm" id="speedBtns"></div>
+            <button onclick="if(confirm('Discard all recorded data and start a new experiment?')) newExperiment()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow transition">New Experiment</button>
+          </div>
+        </div>
+        <div id="stepper" class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 text-[11px] font-semibold shrink-0"></div>
+        <div id="benchArea" class="flex-1 relative flex flex-col overflow-hidden" style="background:#0b101b">
+          <div id="waitCard" class="hidden absolute top-3 right-3 z-20 bg-slate-900/90 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 backdrop-blur w-60">
+            <div id="waitTitle" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold font-mono">Waiting</div>
+            <div id="waitClock" class="seg text-3xl text-amber-400 mt-1" style="text-shadow:0 0 10px rgba(251,191,36,.6)">00:00</div>
+            <div class="h-1.5 bg-slate-700 rounded mt-2 overflow-hidden"><div id="waitBar" class="h-full bg-amber-400 w-0"></div></div>
+            <button onclick="skipWait()" class="mt-2 w-full py-1 text-[11px] rounded bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold">⏩ Skip waiting</button>
+          </div>
+          <svg id="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" class="w-full block flex-1 min-h-0"></svg>
+          <div class="mx-2 mb-2 rounded-lg bg-slate-900 border border-slate-700 shrink-0"><div class="px-3 pt-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold flex justify-between"><span>Kymograph record (S = standard, T = test, mL)</span><span>scroll →</span></div><div id="kymoStrip" class="overflow-x-auto scroll-thin"></div></div>
+          <div id="actionFeedback" class="m-2 mt-0 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between shadow-lg border border-slate-700 shrink-0">
+            <div class="flex items-center space-x-2">
+              <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
+              <span id="feedbackText">Ready.</span>
+            </div>
+            <span id="phaseIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline"></span>
+          </div>
+        </div>
+      </div>
+      <div class="w-full lg:w-80 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 shrink-0 overflow-y-auto">
+        <div id="obPanel" class="flex flex-col gap-2"></div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Responses (current bath)</h3>
+          <div class="mt-1.5 border border-slate-200 rounded-lg overflow-hidden max-h-44 overflow-y-auto">
+            <table class="w-full text-[11px] text-center"><thead class="bg-slate-50 text-slate-500 sticky top-0"><tr><th class="p-1">#</th><th class="p-1">Dose mIU</th><th class="p-1">mL</th><th class="p-1">Ht mm</th></tr></thead><tbody id="liveTable" class="font-mono divide-y divide-slate-100"></tbody></table>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+          <b>How to:</b> record the standard at four or more volumes, then switch to the test sample. The test response must land <b>between</b> two standard responses for interpolation to work. Keep the 3-min time cycle throughout.
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2 mt-auto">
+
+          <button onclick="switchTab('observation')" class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition">Open Observation Sheet →</button>
+        </div>
+      </div>
+    </div>
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Oxytocin Bioassay by Interpolation</h2>
+            <p class="text-xs text-slate-500">Rat uterus • De Jalon 32 °C, 10 mL bath • contact 30 s • 3-min cycle • standard 50 mIU/mL</p>
+          </div>
+          <div class="flex items-center space-x-3 no-print">
+            <button onclick="if(confirm('Discard all recorded data?')) newExperiment()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Reset Data</button>
+            <button onclick="loadReferenceDataset()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Load Textbook Reference Dataset</button>
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="stdBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="testBox"></div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Standard log dose–response line</div>
+            <svg id="chartLog" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Strength from each test volume</div>
+            <svg id="chartBar" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div>
+            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Record at least four standard doses and one bracketed test dose.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="space-y-1"><h3 class="text-sm font-bold text-slate-800">Report the strength of the test sample</h3><p class="text-xs text-slate-600">Interpolate from your own standard line and enter the strength of the unknown.</p></div>
+          <div class="flex items-center gap-2"><input id="answerIn" type="number" step="0.001" class="w-28 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-mono" placeholder="mIU/mL">
+          <button onclick="verifyNumber('answerIn','answerOut',TRUE_TEST,10,'(mIU/mL)')" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify</button></div>
+          <div id="answerOut" class="w-full text-xs"></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Oxytocin Bioassay (Interpolation) Practical Evaluation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results & Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #45 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Oxytocin Bioassay on Rat Uterus: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/organ-bath.js"></script>
+  <script>
+    // True strength of the sealed test ampoule (mIU/mL), hidden from the student.
+    const TRUE_TEST = +(30 + Math.random() * 60).toFixed(1);
+    const STD_CONC = 50;                       // mIU/mL of the standard solution
+    const MODS = { none: { label: 'De Jalon solution', tag: 'De Jalon', short: 'De Jalon', shift: 1, color: '#a78bfa' } };
+    const STD_VOLS = [0.1, 0.2, 0.3, 0.4, 0.6, 0.8];
+    function init() {
+      OB.init({
+        tissue: 'Rat uterus', pss: 'De Jalon', temp: '32 °C • aerated', gas: 'O₂', bathMl: 10, jacket: true,
+        contact: 30, rest: 150, tau: 5.5, emax: 80, hill: 1.0, ec50: 1.2, maxVol: 1, noise: 0.045,
+        tissueColor: '#e9a7bb', tissueLen: 105, tissueW: 10, unit: 'mIU',
+        stocks: [
+          { k: 'STD', label: `Oxytocin standard ${STD_CONC} mIU/mL`, short: 'Standard', chip: 'Standard', conc: STD_CONC },
+          { k: 'TEST', label: 'Test sample (strength unknown)', short: 'Test', chip: 'Test', conc: TRUE_TEST, hidden: true }
+        ],
+        volumes: STD_VOLS, mods: MODS,
+        labelFor: r => (r.sk === 'STD' ? 'S ' : 'T ') + r.vol,
+        onUpdate: renderAll, onModSync: () => { }
+      });
+      OB.stock = 'STD'; OB.vol = 0.2; OB.renderPanel();
+      showFeedback('Uterus equilibrated in De Jalon at 32 °C. Record responses to a range of standard doses first, then the test sample.');
+      renderAll(); startLoop((dt, dtR) => OB.tick(dt, dtR));
+    }
+    const stdSeries = () => drcSeries(r => r.sk === 'STD');
+    const testSeries = () => drcSeries(r => r.sk === 'TEST', 'vol');
+    // mIU of standard that would give response h, by interpolation on the log dose line
+    function equivDose(h) {
+      const s = stdSeries();
+      for (let i = 0; i < s.length - 1; i++) {
+        const a = s[i], b = s[i + 1];
+        if ((h >= a.h && h <= b.h) || (h <= a.h && h >= b.h)) {
+          if (b.h === a.h) continue;
+          const f = (h - a.h) / (b.h - a.h);
+          return Math.pow(10, log10(a.dose) + f * (log10(b.dose) - log10(a.dose)));
+        }
+      }
+      return NaN;
+    }
+    function analysis() {
+      const std = stdSeries(), test = testSeries();
+      const rows = test.map(t => {
+        const eq = equivDose(t.h);
+        return { vol: t.dose, h: t.h, n: t.n, eq, potency: eq / t.dose, bracketed: isFinite(eq) };
+      });
+      const good = rows.filter(r => r.bracketed);
+      return { std, rows, potency: good.length ? mean(good.map(r => r.potency)) : NaN, good };
+    }
+    function runSeries() { STD_VOLS.forEach(v => OB.instant('STD', v)); OB.finishInstant(); showFeedback('Standard dose series recorded. Now record the test sample at two or three volumes.'); }
+    function runAll() {
+      STD_VOLS.forEach(v => OB.instant('STD', v));
+      [0.2, 0.3, 0.4].forEach(v => { OB.instant('TEST', v); OB.instant('TEST', v); });
+      OB.finishInstant(); showFeedback('Standard and test responses recorded. Open the Observation Sheet to interpolate.');
+    }
+    function newExperiment() { OB.reset(); OB.renderPanel(); showFeedback('Fresh uterine horn mounted in De Jalon solution.'); renderAll(); }
+    function loadReferenceDataset() {
+      OB.reset();
+      const ideal = (conc, vol) => +(80 * (conc * vol / 10) / (conc * vol / 10 + 1.2)).toFixed(1);
+      STD_VOLS.forEach(v => OB.instant('STD', v, ideal(STD_CONC, v)));
+      [0.2, 0.3, 0.4].forEach(v => { OB.instant('TEST', v, ideal(TRUE_TEST, v)); OB.instant('TEST', v, ideal(TRUE_TEST, v)); });
+      OB.finishInstant(); renderObservation(); showFeedback('Noise-free reference dataset loaded for the same test ampoule.');
+    }
+    function renderAll() {
+      $('modBadge').innerText = 'De Jalon';
+      $('liveTable').innerHTML = obRespTable(OB.responses.slice().reverse());
+      const std = stdSeries(), test = testSeries();
+      renderSteps([
+        { t: 'Standard series (≥ 4 doses)', done: std.length >= 4 },
+        { t: 'Test sample recorded', done: test.length >= 1 },
+        { t: 'Test bracketed by standards', done: analysis().good.length >= 1 },
+        { t: 'Duplicate the test dose', done: test.some(t => t.n >= 2) },
+        { t: 'Interpolate → strength', done: false }
+      ]);
+    }
+    function renderObservation() {
+      const A = analysis();
+      $('stdBox').innerHTML = tableHTML(['Standard volume (mL)', 'Dose (mIU)', 'log dose', 'Mean height (mm)', 'SEM', 'n'],
+        A.std.map(p => [p.dose / STD_CONC, fx(p.dose, 2), fx(log10(p.dose), 3), fx(p.h, 1), fx(p.sem, 2), p.n]));
+      $('testBox').innerHTML = tableHTML(['Test volume (mL)', 'Mean height (mm)', 'n', 'Equivalent standard dose (mIU)', 'Strength (mIU/mL)'],
+        A.rows.map(r => [r.vol, fx(r.h, 1), r.n, r.bracketed ? fx(r.eq, 2) : 'not bracketed', r.bracketed ? fx(r.potency, 1) : '—']));
+      lineChart('chartLog', {
+        series: [{ name: 'Standard', color: PALETTE.teal, pts: A.std.map(p => [log10(p.dose), p.h, p.sem]) },
+        { name: 'Test (read off)', color: PALETTE.rose, noLine: true, hollow: true, pts: A.good.map(r => [log10(r.eq), r.h]) }],
+        xLabel: 'log dose of standard (mIU)', yLabel: 'Height of contraction (mm)', empty: 'Record the standard series first'
+      });
+      barChart('chartBar', {
+        bars: A.rows.map(r => ({ label: r.vol + ' mL', v: r.potency, color: PALETTE.indigo, note: isFinite(r.potency) ? fx(r.potency, 0) : '' })),
+        yLabel: 'Strength (mIU/mL)', empty: 'No bracketed test responses yet'
+      });
+      if (!isFinite(A.potency)) { $('lblInference').innerText = 'Pending'; return; }
+      $('lblInference').innerText = `Test = ${fx(A.potency, 1)} mIU/mL`;
+      $('lblInferenceDetail').innerHTML = `Each test response was read off the standard log dose–response line to give the equivalent standard dose, then divided by the volume injected. Mean of ${A.good.length} bracketed reading(s): <b>${fx(A.potency, 1)} mIU/mL</b> (${fx(A.potency / STD_CONC, 2)} × the standard). A test response above the largest or below the smallest standard response cannot be interpolated: adjust the volume so it falls inside the bracket.`;
+    }
+    function buildResults() {
+      const A = analysis();
+      return {
+        rows: [['Tissue', 'Rat uterus, De Jalon 32 °C'], ['Standard', STD_CONC + ' mIU/mL'], ['Standard doses recorded', A.std.length], ['Test readings bracketed', A.good.length + ' / ' + A.rows.length], ['Strength of test', fx(A.potency, 1) + ' mIU/mL'], ['True strength', fx(TRUE_TEST, 1) + ' mIU/mL']],
+        text: 'The uterus responds to oxytocin with graded contractions over a narrow dose range. Reading the test response off the standard log dose–response line (interpolation) gives the strength of the unknown directly, provided the test response lies between two standard responses recorded on the same tissue under an unchanged time cycle.'
+      };
+    }
+    window.MCP_PROBE = function () { const e = document.getElementById('answerIn'); return { given: e ? e.value : '', truth: TRUE_TEST, kind: 'number', tol: 10 }; };
+    const QUIZ = [
+      { q: 'The physiological salt solution used for the rat uterus is:', o: ['Tyrode', 'De Jalon', 'Ringer–Locke', 'Krebs–Henseleit'], a: 1, e: 'De Jalon solution has a low calcium content, which keeps the uterus quiescent so that oxytocin-induced contractions can be measured.' },
+      { q: 'The uterus is kept at 32 °C rather than 37 °C because:', o: ['Oxytocin decomposes at 37 °C', 'Spontaneous motility is reduced, giving a steadier baseline', 'De Jalon boils at 37 °C', 'It has no effect'], a: 1 },
+      { q: 'Rats are pre-treated with stilboestrol (DES) before the assay to:', o: ['Prevent pregnancy', 'Bring all animals into a comparable oestrous state and sensitise the uterus', 'Anaesthetise the animal', 'Block oxytocin receptors'], a: 1 },
+      { q: 'In the interpolation method the strength of the test is found by:', o: ['Matching the test response to an equal standard response', 'Reading the test response off the standard log dose–response line', 'Giving two standards and two tests', 'Measuring the LD50'], a: 1 },
+      { q: 'A test response that is larger than every standard response is:', o: ['Still valid', 'Not interpolable: it lies outside the bracket, so repeat with a smaller volume', 'Proof of high potency', 'Evidence the tissue is dead'], a: 1 },
+      { q: 'Oxytocin contracts uterine smooth muscle mainly by:', o: ['Blocking muscarinic receptors', 'Acting on Gq-coupled oxytocin receptors, raising intracellular Ca²⁺', 'Inhibiting phosphodiesterase', 'Opening potassium channels'], a: 1 },
+      { q: 'Oxytocin activity is expressed in units because:', o: ['It is a mixture of salts', 'It is a peptide standardised against an international biological standard rather than by weight', 'Its molecular weight is unknown', 'Units are easier to write'], a: 1 },
+      { q: 'Why must every dose be given on the same time cycle?', o: ['To save solution', 'Uterine sensitivity depends on the rest since the last dose, so an irregular cycle adds variation unrelated to dose', 'Oxytocin decomposes in 3 min', 'The lever requires it'], a: 1 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

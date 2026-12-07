@@ -96,7 +96,7 @@ class PublicTests(Base):
         for text in ['Replacement', 'Reduction', 'Refinement', 'Read about ethical use of animals', '/accounts/trial/', '/accounts/signup/', '/accounts/login/', '/modules/', '/documentation/']:
             self.assertContains(home, text)
         self.assertContains(home, 'class="expCard', count=6)
-        self.assertContains(self.client.get('/modules/'), 'class="expCard', count=45)
+        self.assertContains(self.client.get('/modules/'), 'class="expCard', count=72)
         docs = self.client.get('/documentation/')
         self.assertContains(docs, 'id="exp-18"')
         self.assertContains(docs, 'Exam mode')
@@ -127,7 +127,7 @@ class PublicTests(Base):
 
     def test_maze_modules_are_catalogued_and_mark_the_unknown(self):
         modules = self.client.get('/modules/')
-        self.assertContains(modules, 'xh-tag-neuro', count=7)
+        self.assertContains(modules, 'xh-tag-neuro', count=8)
         self.assertContains(modules, 'Neurobehavioural experiments')
         self.login(self.st)
         for no, title in ((28, 'Y-Maze'), (29, 'Radial Arm Maze'), (30, 'Light-Dark Box'), (31, 'Morris Water Maze'), (32, 'Barnes Maze'), (33, 'Pole Climbing'), (34, 'Forced Swim Test')):
@@ -139,7 +139,9 @@ class PublicTests(Base):
             self.assertContains(r, 'mysteryKey')
 
     def test_modules_page_is_grouped_by_level(self):
-        expected = {no: 'Research' if no in (26, 27, 35, 37, 39, 40, 43) else 'Advanced' if 28 <= no <= 36 and no != 30 else 'Basic' for no in range(1, 46)}
+        research = (26, 27, 35, 37, 39, 40, 43, 68, 69, 70, 71, 72)
+        advanced = (48, 49, 64, 65, 66, 67)
+        expected = {no: 'Research' if no in research else 'Advanced' if ((28 <= no <= 36 and no != 30) or no in advanced) else 'Basic' for no in range(1, 73)}
         self.assertEqual(dict(Experiment.objects.values_list('no', 'level')), expected)
         page = self.client.get('/modules/').content.decode()
         positions = [page.index(f'<section class="xh-level levelSection" data-level="{level}">') for level in ('Basic', 'Advanced', 'Research')]
@@ -148,7 +150,7 @@ class PublicTests(Base):
         self.assertLess(page.index('Light-Dark Box'), positions[1])
         self.assertTrue(positions[1] < page.index('Barnes Maze') < positions[2])
         self.assertGreater(page.index('MTT Assay'), positions[2])
-        self.assertEqual(page.count('class="catBtn"'), 2 + 3 + 10)
+        self.assertEqual(page.count('class="catBtn"'), 2 + 3 + 11)
 
     def test_case_worksheet_modules_open(self):
         self.login(self.st)
@@ -1600,7 +1602,7 @@ class FreeYearInvitationTests(Base):
         self.invite('a@college.edu')
         msg = mail.outbox[0]
         html = msg.alternatives[0][0]
-        for text in ('The Management and Administration', 'About XPRISM', 'Modules in XPRISM (44)', 'Isolated tissue experiments', 'Aaron Innovations', 'Kolkata, India', 'developed by Dr. Vara Prasad Saka', self.e14.title):
+        for text in ('The Management and Administration', 'About XPRISM', 'Modules in XPRISM (71)', 'Isolated tissue experiments', 'Aaron Innovations', 'Kolkata, India', 'developed by Dr. Vara Prasad Saka', self.e14.title):
             self.assertIn(text, html)
         self.assertNotIn('New Delhi', html)
         self.assertNotIn('Castor Oil', html)

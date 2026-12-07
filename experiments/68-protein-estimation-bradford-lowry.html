@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 68: Protein Estimation: Bradford and Lowry Methods • XPRISM</title>
+  <meta name="description" content="Protein estimation practical: bovine serum albumin standard curves by Bradford dye binding at 595 nm and Lowry Folin phenol at 660 nm, then protein in tissue homogenates by both methods.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <span class="text-[10px] uppercase font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full border border-indigo-200 font-display tracking-wide">M.Pharm</span>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="67-rat-ecg-effects-of-drugs.html" title="Previous: Exp #67 Rat ECG: Effects of Drugs on Lead II">‹</a><a class="site-nav-btn" href="69-enzyme-assays-ache-amylase.html" title="Next: Exp #69 Enzyme Assays: Acetylcholinesterase and α-Amylase">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #68</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 68</span>
+      <span>Examination 68: To Estimate Protein in a Tissue Homogenate by the Bradford and Lowry Methods</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Protein Estimation: Bradford and Lowry Methods</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Almost every enzyme assay reports its activity per milligram of protein, so the protein estimation underlies the whole result. You run a Bradford plate, fit a bovine serum albumin standard curve, calculate protein in three liver homogenates, then compare those values with what the Lowry method gives on the same samples.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">Bradford</h3><p class="text-xs text-slate-600 leading-relaxed">Coomassie Brilliant Blue G-250 binds mainly to arginine and to aromatic residues. Binding shifts its absorbance maximum from 465 nm to 595 nm. It is fast, needs no heating, and is finished in five minutes.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Lowry</h3><p class="text-xs text-slate-600 leading-relaxed">Copper chelates the peptide bonds in alkali, and the reduced copper-protein complex then reduces the Folin-Ciocalteu reagent to a blue product read at 660 nm. It is more sensitive but takes longer and more reagents interfere.</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Calculation</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">corrected A = A − A_blank<br>A = slope × µg + intercept<br>µg = (A − intercept) ÷ slope<br>mg/mL = µg ÷ volume(µL) × dilution</p></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+    </div>
+
+    <!-- TAB 2: WORKSHEET -->
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
+        <div id="caseBody" style="padding:14px 16px"></div>
+        <div class="xb-fb" id="actionFeedback"><div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">ℹ</span><span id="feedbackText">Ready.</span></div></div>
+      </div>
+      <aside class="xb-side">
+        <div class="xb-now" id="progressBox"></div>
+        <details class="xb-card xb-man" open><summary>Quick reference</summary>
+          <table>
+            <tr><td>Bradford read at</td><td class="mono">595 nm</td></tr>
+            <tr><td>Bradford dye</td><td class="mono">Coomassie G-250</td></tr>
+            <tr><td>Lowry read at</td><td class="mono">660 nm</td></tr>
+            <tr><td>Lowry reagents</td><td class="mono">alkaline Cu²⁺ + Folin</td></tr>
+            <tr><td>Standard</td><td class="mono">BSA</td></tr>
+            <tr><td>Sample volume</td><td class="mono">20 µL per well</td></tr>
+            <tr><td>Homogenate dilution</td><td class="mono">1 in 20</td></tr>
+            <tr><td>From µg to mg/mL</td><td class="mono">µg ÷ 20 µL × 20</td></tr>
+          </table>
+          <p style="font-size:10.5px;color:#64748b;margin-top:4px">Each well holds 20 µL of sample, so a reading of 20 µg means 1 µg/µL in the diluted homogenate, which is 20 mg/mL before dilution.</p>
+        </details>
+        <div style="padding-top:2px;display:flex;flex-direction:column;gap:6px">
+          <button class="xb-btn" onclick="submitEvaluation()">Check my answers</button>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet →</button>
+            <button class="xb-btn sec" onclick="if(confirm('Clear all your answers?')) newWorksheet()">Restart</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div id="speedBtns" hidden></div>
+
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="border-b pb-4"><h2 class="text-xl font-bold text-slate-900">Observation Table: Protein Estimation</h2><p class="text-xs text-slate-500">BSA standard curves and homogenate samples • values come from your worksheet</p></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="rawBox"></div>
+        <div id="extraBox"></div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">Bradford standard curve: corrected A595 against BSA</div><svg id="chartA" viewBox="0 0 420 260" class="w-full"></svg></div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">Protein in each homogenate by the two methods</div><svg id="chartB" viewBox="0 0 420 260" class="w-full"></svg></div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div><div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div><p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p></div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Protein Estimation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #68 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Protein Estimation: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/worksheet.js"></script>
+  <script>
+    let PR = null;
+    const CONFIG = {
+      start: 'Run the Bradford plate in the right order, then work out the protein in each homogenate.',
+      good: 'Well done. Your standard curve and protein values match your plate.',
+      review: 'Check the items outlined in red. The usual slips are forgetting the blank and forgetting the 1 in 20 dilution.',
+      note: 'Bradford is quick and tolerates reducing agents, but the dye binds different proteins unequally, so the answer depends on the standard chosen. Lowry is more sensitive and less protein-dependent, but takes half an hour and is upset by detergents, sucrose and EDTA. Both are relative methods: they report protein as the amount of bovine serum albumin that would give the same colour, which is why the standard must always be stated with the result.',
+      protocol: { title: 'Run the Bradford plate',
+        steps: ['Dilute the BSA stock to make the standard series', 'Dilute each liver homogenate 1 in 20 in buffer', 'Pipette 20 µL of each standard and sample into the plate in duplicate', 'Add 200 µL of Bradford reagent to every well', 'Mix and leave at room temperature for 5 minutes', 'Read the plate at 595 nm'],
+        traps: [{ t: 'Read the plate at 280 nm', note: 'wrong wavelength', why: 'The protein-dye complex absorbs at 595 nm; 280 nm reads the aromatic residues instead.' },
+                { t: 'Leave the plate for an hour before reading', note: 'colour left too long', why: 'The Coomassie complex drifts and begins to precipitate after about 20 minutes.' },
+                { t: 'Add the Bradford reagent before the samples', note: 'reagent added first', why: 'Dispensing protein into reagent already in the well makes mixing uneven and the duplicates disagree.' }] },
+      build(errs) {
+        const sd0 = 0.008 + errs * 0.018;
+        const blank = r3(0.082 + Math.random() * 0.02, 3);
+        const slope = r3(0.0168 * (1 + gauss() * 0.05), 5);              // A per µg
+        const ugs = [2, 4, 6, 8, 10, 15, 20];
+        const stdA = ugs.map(u => r3(blank + slope * u * (1 + gauss() * sd0) , 3));
+        const corr = stdA.map(a => r3(a - blank, 3));
+        const fit = linreg(ugs, corr), S1 = r3(fit.slope, 5), I1 = r3(fit.intercept, 3);
+        // three homogenates, 20 µL per well, diluted 1 in 20
+        const names = ['Control liver', 'Injured liver', 'Treated liver'];
+        const trueMg = [18.4, 12.1, 16.2].map(v => r3(v * (1 + gauss() * 0.03), 2));   // mg/mL in the neat homogenate
+        const ugWell = trueMg.map(m => m / 20 * 20);                       // mg/mL -> µg in 20 µL of a 1:20 dilution
+        const sampA = ugWell.map(u => r3(blank + slope * u * (1 + gauss() * (sd0 + 0.015)), 3));
+        const ugRead = sampA.map(a => r3(((a - blank) - I1) / S1, 2));
+        const mgMl = ugRead.map(u => r3(u / 20 * 20, 2));
+        // Lowry on the same samples: a little higher, as it usually reads
+        const lowry = mgMl.map(v => r3(v * (1.06 + Math.random() * 0.06), 2));
+        const diffPct = r3((lowry[0] - mgMl[0]) / mgMl[0] * 100, 1);
+        PR = { ugs, corr, fit, names, mgMl, lowry };
+        return [
+          { tab: 'Curve', title: 'Fit the BSA standard curve',
+            visual: () => plateSVG([[blank, ...stdA], [null, ...sampA, null, null, null, null]], { colLabels: ['Blank', '2', '4', '6', '8', '10', '15', '20'], rowLabels: 'SH', values: true, dp: 3, max: Math.max(...stdA), hue: 'blue', cell: 40 }),
+            text: `Row S is the BSA standard series in µg per well, row H the three homogenates. Readings are A595.${tableHTML(['BSA (µg/well)', 'Blank', ...ugs], [['A595', blank, ...stdA]])}<p style="margin-top:6px">Subtract the blank from each standard, then regress corrected A595 (y) against µg of BSA (x).</p>`,
+            fields: [
+              Object.assign(num('sl', 'Slope', S1, Math.abs(S1) * 0.04, 'A per µg', 'Use blank-corrected absorbances for y.'), { short: 'Slope' }),
+              Object.assign(num('in', 'Intercept', I1, 0.012, 'A', 'The y-intercept of the same regression.'), { short: 'Intercept' })
+            ] },
+          { tab: 'Samples', title: 'Protein in each homogenate',
+            text: `Each well held <b>20 µL</b> of homogenate diluted <b>1 in 20</b>.${tableHTML(['Sample', ...names], [['A595', ...sampA]])}<p style="margin-top:6px">Read each one from your curve to get µg per well, then convert to mg/mL in the original homogenate.</p>`,
+            fields: [
+              ...names.map((nm, i) => Object.assign(num('u' + i, `${nm}: protein per well`, ugRead[i], Math.max(ugRead[i] * 0.07, 0.6), 'µg', '(A − blank − intercept) ÷ slope.'), { short: nm + ' µg' })),
+              ...names.map((nm, i) => Object.assign(num('m' + i, `${nm}: protein in the homogenate`, mgMl[i], Math.max(mgMl[i] * 0.07, 0.6), 'mg/mL', 'µg per well ÷ 20 µL × 20 for the dilution.'), { short: nm + ' mg/mL' }))
+            ] },
+          { tab: 'Lowry', title: 'Compare with the Lowry method',
+            text: `The same three homogenates were assayed by the Lowry method and read at 660 nm.${tableHTML(['Sample', ...names], [['Lowry (mg/mL)', ...lowry]])}`,
+            fields: [
+              Object.assign(num('df', 'Difference for the control sample, Lowry against Bradford', diffPct, Math.max(Math.abs(diffPct) * 0.25, 3), '%', '(Lowry − Bradford) ÷ Bradford × 100.'), { short: 'Difference (%)' }),
+              pickF('wv', 'The Lowry colour is read at:', ['450 nm', '540 nm', '595 nm', '660 nm'], '660 nm'),
+              pickF('rg', 'The reagent reduced in the Lowry method is:', ['Folin-Ciocalteu', 'Coomassie G-250', 'Ellman reagent', 'DNS reagent'], 'Folin-Ciocalteu'),
+              pickF('ch', 'Which method would you choose when the buffer contains a detergent?', ['Bradford, because detergents interfere badly with Lowry', 'Lowry, because detergents help the colour', 'Either, detergents do not matter', 'Neither can be used at all'], 'Bradford, because detergents interfere badly with Lowry')
+            ] }
+        ];
+      },
+      chart() {
+        if (!S.built || !PR) { lineChart('chartA', { series: [], empty: 'Complete the protocol to see the curve' }); barChart('chartB', { bars: [], empty: '' }); return; }
+        lineChart('chartA', { xLabel: 'BSA (µg per well)', yLabel: 'Corrected A595', xMin: 0, yMin: 0, series: [
+          { color: PALETTE.sky, noLine: true, pts: PR.ugs.map((u, i) => [u, PR.corr[i]]), line: { slope: PR.fit.slope, intercept: PR.fit.intercept, x1: 0, x2: 20 } }] });
+        barChart('chartB', { yLabel: 'Protein (mg/mL)', bars: PR.names.flatMap((nm, i) => [
+          { label: nm.split(' ')[0] + ' B', v: PR.mgMl[i], color: PALETTE.sky, note: fx(PR.mgMl[i], 1) },
+          { label: nm.split(' ')[0] + ' L', v: PR.lowry[i], color: PALETTE.amber, note: fx(PR.lowry[i], 1) }]) });
+      },
+      summary() { return PR ? [['Standard', 'Bovine serum albumin'], ['Bradford', '595 nm, Coomassie G-250'], ['Lowry', '660 nm, alkaline copper and Folin']] : []; }
+    };
+    window.MCP_PROBE = function () { return wsProbe('Samples', 'm0', 12); };
+    const QUIZ = [
+      { q: 'The Bradford assay is read at:', o: ['280 nm', '450 nm', '595 nm', '660 nm'], a: 2 },
+      { q: 'The dye used in the Bradford method is:', o: ['Coomassie Brilliant Blue G-250', 'Sulforhodamine B', 'Bromophenol blue', 'Methylene blue'], a: 0 },
+      { q: 'Coomassie binds mainly to:', o: ['Arginine and aromatic residues', 'Peptide bonds', 'Free amino groups', 'Disulphide bridges'], a: 0 },
+      { q: 'In the Lowry method, copper reacts with:', o: ['The peptide bonds in alkali', 'The side chains only', 'The sugar residues', 'Lipids'], a: 0 },
+      { q: 'The Folin-Ciocalteu reagent in the Lowry method is:', o: ['Reduced to a blue product', 'Oxidised to a red product', 'Unchanged', 'Precipitated'], a: 0 },
+      { q: 'The protein standard used in both methods is usually:', o: ['Bovine serum albumin', 'Casein', 'Gelatin', 'Haemoglobin'], a: 0 },
+      { q: 'A blank is read so that:', o: ['The absorbance of the reagent itself is subtracted', 'The plate is warmed', 'The dye is diluted', 'The pH is set'], a: 0 },
+      { q: 'Detergents in the buffer interfere most with:', o: ['The Lowry method', 'The Bradford method', 'Neither method', 'Both equally'], a: 0 },
+      { q: 'Enzyme activity is normally expressed:', o: ['Per mg of protein', 'Per mL of buffer', 'Per well', 'Per minute only'], a: 0 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

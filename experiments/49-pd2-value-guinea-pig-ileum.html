@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 49: pD2 Values of Agonists: Guinea-Pig Ileum • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: record cumulative dose-response curves for histamine, acetylcholine and carbachol on guinea-pig ileum, convert EC50 to molarity and calculate pD2 values.">
+    <meta name="theme-color" content="#0a1f44">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .svg-btn { cursor: pointer; }
+    .chip { padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 600; color: #334155; transition: all .12s; }
+    .chip:hover { border-color: #9b33d9; }
+    .chip.on { background: #7e13b5; border-color: #7e13b5; color: #fff; }
+    .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .btn { border-radius: 8px; font-size: 12px; font-weight: 600; transition: all .12s; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    #viewExperiment svg text { user-select: none; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="48-pa2-prazosin-rat-anococcygeus.html" title="Previous: Exp #48 pA2 of Prazosin: Rat Anococcygeus">‹</a><a class="site-nav-btn" href="50-spasmogens-spasmolytics-rabbit-jejunum.html" title="Next: Exp #50 Spasmogens and Spasmolytics: Rabbit Jejunum">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #49</span>
+      </div>
+    </div>
+  </header>
+  <!-- SUB-HEADER / VIEW TABS -->
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 49</span>
+      <span>Examination 49: To Determine the pD2 Values of Histamine, Acetylcholine and Carbachol Using Isolated Guinea-Pig Ileum</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">pD2 (Agonist Potency) on Isolated Guinea-Pig Ileum</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Record a full <strong>dose–response curve</strong> for each of three agonists on the same guinea-pig ileum. Read the <strong>EC50</strong> from each curve, convert it from µg/mL to <strong>molar concentration</strong> using the molecular weight, and calculate <strong>pD<sub>2</sub> = −log EC50(M)</strong> to rank the agonists by potency.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <h3 class="text-sm font-bold text-sky-950">Principle</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">An agonist occupies its receptor according to the law of mass action, so the response is a straight-line function of log concentration in the middle of its range. The concentration giving half the maximum (<strong>EC50</strong>) measures potency.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <h3 class="text-sm font-bold text-amber-950">pD<sub>2</sub></h3>
+            <p class="text-xs text-slate-600 leading-relaxed"><span class="font-mono">pD<sub>2</sub> = −log<sub>10</sub> EC50 (mol/L)</span><br>A <strong>higher pD<sub>2</sub> means a more potent agonist</strong>. Expressing potency in molar terms removes the effect of molecular weight, so drugs can be compared directly.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
+            <h3 class="text-sm font-bold text-emerald-950">Potency vs efficacy</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Agonists that reach the <strong>same maximum</strong> are full agonists and differ only in potency (pD<sub>2</sub>). An agonist that cannot reach that maximum however large the dose is a <strong>partial agonist</strong>: it differs in efficacy.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4"><li>Guinea-pig ileum, 2–3 cm segment from above the ileocaecal junction</li><li>Organ bath 20 mL, Tyrode solution, 37 °C, aerated</li><li>Isotonic frontal writing lever (0.5 g) and kymograph</li><li>Histamine acid phosphate (MW of base 111.15), 1 and 10 µg/mL</li><li>Acetylcholine chloride (MW 181.66), 1 and 10 µg/mL</li><li>Carbachol (MW 182.65), 1 and 10 µg/mL</li><li>Semi-log graph paper or a spreadsheet</li></ul>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
+            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4"><li>Mount the ileum under 0.5 g tension in Tyrode at 37 °C and equilibrate for 30 min.</li><li>Record responses to increasing doses of the first agonist until the maximum is reached, 30 s contact on a 3-min cycle.</li><li>Wash thoroughly and repeat with the second and third agonists on the same tissue.</li><li>Express each response as a percentage of the largest response obtained.</li><li>Plot % response against log molar bath concentration and read the EC50 at 50%.</li><li>Calculate pD<sub>2</sub> = −log EC50(M) for each agonist and rank them by potency.</li></ol>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6">
+        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
+          <span>Go to Experiment Stage</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[620px]">
+      <div class="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
+        <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Bath solution:</label>
+            <select id="modSelect" onchange="OB.requestMod(this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-1.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="none">Tyrode solution</option>
+            </select>
+            <span id="modBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Control</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-medium text-slate-500">Speed:</span>
+            <div class="flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm" id="speedBtns"></div>
+            <button onclick="if(confirm('Discard all recorded data and start a new experiment?')) newExperiment()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow transition">New Experiment</button>
+          </div>
+        </div>
+        <div id="stepper" class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 text-[11px] font-semibold shrink-0"></div>
+        <div id="benchArea" class="flex-1 relative flex flex-col overflow-hidden" style="background:#0b101b">
+          <div id="waitCard" class="hidden absolute top-3 right-3 z-20 bg-slate-900/90 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 backdrop-blur w-60">
+            <div id="waitTitle" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold font-mono">Waiting</div>
+            <div id="waitClock" class="seg text-3xl text-amber-400 mt-1" style="text-shadow:0 0 10px rgba(251,191,36,.6)">00:00</div>
+            <div class="h-1.5 bg-slate-700 rounded mt-2 overflow-hidden"><div id="waitBar" class="h-full bg-amber-400 w-0"></div></div>
+            <button onclick="skipWait()" class="mt-2 w-full py-1 text-[11px] rounded bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold">⏩ Skip waiting</button>
+          </div>
+          <svg id="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" class="w-full block flex-1 min-h-0"></svg>
+          <div class="mx-2 mb-2 rounded-lg bg-slate-900 border border-slate-700 shrink-0"><div class="px-3 pt-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold flex justify-between"><span>Kymograph record (agonist and dose in µg)</span><span>scroll →</span></div><div id="kymoStrip" class="overflow-x-auto scroll-thin"></div></div>
+          <div id="actionFeedback" class="m-2 mt-0 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between shadow-lg border border-slate-700 shrink-0">
+            <div class="flex items-center space-x-2">
+              <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
+              <span id="feedbackText">Ready.</span>
+            </div>
+            <span id="phaseIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline"></span>
+          </div>
+        </div>
+      </div>
+      <div class="w-full lg:w-80 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 shrink-0 overflow-y-auto">
+        <div id="obPanel" class="flex flex-col gap-2"></div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Responses (current bath)</h3>
+          <div class="mt-1.5 border border-slate-200 rounded-lg overflow-hidden max-h-44 overflow-y-auto">
+            <table class="w-full text-[11px] text-center"><thead class="bg-slate-50 text-slate-500 sticky top-0"><tr><th class="p-1">#</th><th class="p-1">Dose µg</th><th class="p-1">mL</th><th class="p-1">Ht mm</th></tr></thead><tbody id="liveTable" class="font-mono divide-y divide-slate-100"></tbody></table>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+          <b>How to:</b> pick an agonist from the drug chips, then record a complete curve from the smallest dose to the maximum before switching to the next agonist. The bath concentration (µg/mL) must be converted to molarity before taking the log.
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2 mt-auto">
+
+          <button onclick="switchTab('observation')" class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition">Open Observation Sheet →</button>
+        </div>
+      </div>
+    </div>
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Agonist Potency (pD2) on Guinea-Pig Ileum</h2>
+            <p class="text-xs text-slate-500">Guinea-pig ileum • Tyrode 37 °C, 20 mL bath • contact 30 s • 3-min cycle</p>
+          </div>
+          <div class="flex items-center space-x-3 no-print">
+            <button onclick="if(confirm('Discard all recorded data?')) newExperiment()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Reset Data</button>
+            <button onclick="loadReferenceDataset()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Load Textbook Reference Dataset</button>
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="drcBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="pd2Box"></div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Log molar concentration–response curves</div>
+            <svg id="chartLog" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">pD₂ of each agonist</div>
+            <svg id="chartBar" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div>
+            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Record at least one complete agonist curve.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="space-y-1"><h3 class="text-sm font-bold text-slate-800">Report the pD₂ of histamine</h3><p class="text-xs text-slate-600">Read the EC50 off your own histamine curve, convert it to molarity and enter the pD₂.</p></div>
+          <div class="flex items-center gap-2"><input id="answerIn" type="number" step="0.01" class="w-28 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-mono" placeholder="pD₂">
+          <button onclick="verifyNumber('answerIn','answerOut',TRUE_PD2_H,3,'(pD₂ units)')" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify</button></div>
+          <div id="answerOut" class="w-full text-xs"></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • pD2 of Agonists (Guinea-Pig Ileum) Practical Evaluation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results & Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #49 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">pD2 and Agonist Potency: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/organ-bath.js"></script>
+  <script>
+    // Molecular weights (g/mol) used to turn the bath concentration into molarity
+    const DRUGS = {
+      H: { name: 'Histamine', short: 'Histamine', mw: 111.15, ec50: 0.0122, color: PALETTE.teal, rec: 'H₁' },
+      A: { name: 'Acetylcholine chloride', short: 'Acetylcholine', mw: 181.66, ec50: 0.0100, color: PALETTE.indigo, rec: 'M₃' },
+      C: { name: 'Carbachol', short: 'Carbachol', mw: 182.65, ec50: 0.0146, color: PALETTE.rose, rec: 'M₃' }
+    };
+    const DRUG_OF = { H1: 'H', H10: 'H', A1: 'A', A10: 'A', C1: 'C', C10: 'C' };
+    const TRUE_PD2 = Object.fromEntries(Object.entries(DRUGS).map(([k, d]) => [k, +(-log10(d.ec50 * 1e-3 / d.mw)).toFixed(2)]));
+    const TRUE_PD2_H = TRUE_PD2.H;
+    const MODS = { none: { label: 'Tyrode solution', tag: 'Tyrode', short: 'Tyrode', shift: 1, color: '#a78bfa' } };
+    const DOSE_VOLS = [0.05, 0.1, 0.2, 0.4, 0.8, 1.6];
+    function init() {
+      OB.init({
+        tissue: 'Guinea-pig ileum', pss: 'Tyrode', temp: '37 °C • aerated', gas: 'Air', bathMl: 20, jacket: true,
+        contact: 30, rest: 150, tau: 4.5, emax: 84, hill: 1.0, ec50: 0.012, maxVol: 2, noise: 0.03,
+        tissueColor: '#f1bda8', tissueLen: 110, tissueW: 8,
+        stocks: Object.keys(DRUG_OF).map(k => {
+          const d = DRUGS[DRUG_OF[k]], c = k.endsWith('10') ? 10 : 1;
+          return { k, label: `${d.name} ${c} µg/mL`, short: d.short, chip: `${d.short} ${c}`, conc: c, ec50: d.ec50 };
+        }),
+        volumes: DOSE_VOLS, mods: MODS,
+        labelFor: r => DRUGS[DRUG_OF[r.sk]].short.slice(0, 4) + ' ' + (+r.dose.toPrecision(3)),
+        onUpdate: renderAll, onModSync: () => { }
+      });
+      OB.stock = 'H1'; OB.vol = 0.1; OB.renderPanel();
+      showFeedback('Ileum equilibrated in Tyrode at 37 °C. Record a full dose–response curve for each agonist in turn.');
+      renderAll(); startLoop((dt, dtR) => OB.tick(dt, dtR));
+    }
+    const seriesOf = k => drcSeries(r => DRUG_OF[r.sk] === k, 'conc');   // grouped by bath concentration (µg/mL)
+    const molar = (ugml, mw) => ugml * 1e-3 / mw;
+    function analysis() {
+      const out = {};
+      let maxAll = 0;
+      Object.keys(DRUGS).forEach(k => { const s = seriesOf(k); if (s.length) maxAll = Math.max(maxAll, ...s.map(p => p.h)); });
+      Object.keys(DRUGS).forEach(k => {
+        const s = seriesOf(k), top = s.length ? Math.max(...s.map(p => p.h)) : NaN;
+        const ec50 = ec50Of(s, Math.max(top, maxAll * 0.98));
+        const M = molar(ec50, DRUGS[k].mw);
+        out[k] = { s, top, ec50, M, pD2: -log10(M) };
+      });
+      return { out, maxAll };
+    }
+    function runSeries() { const k = DRUG_OF[OB.stock]; curveFor(k); OB.finishInstant(); showFeedback(`${DRUGS[k].name} curve recorded.`); }
+    function curveFor(k, ideal) {
+      const lo = k === 'H' ? 'H1' : k === 'A' ? 'A1' : 'C1', hi = lo.replace('1', '10');
+      [[lo, 0.05], [lo, 0.1], [lo, 0.2], [lo, 0.4], [lo, 0.8], [lo, 1.6], [hi, 0.4], [hi, 0.8], [hi, 1.6]].forEach(([sk, v]) => {
+        const c = (sk.endsWith('10') ? 10 : 1) * v / 20;
+        OB.instant(sk, v, ideal ? +(84 * c / (c + DRUGS[k].ec50)).toFixed(1) : undefined);
+      });
+    }
+    function runAll() { Object.keys(DRUGS).forEach(k => { if (!seriesOf(k).length) curveFor(k); }); OB.finishInstant(); showFeedback('All three agonist curves recorded. Open the Observation Sheet.'); }
+    function newExperiment() { OB.reset(); OB.renderPanel(); showFeedback('Fresh ileum mounted in Tyrode.'); renderAll(); }
+    function loadReferenceDataset() { OB.reset(); Object.keys(DRUGS).forEach(k => curveFor(k, true)); OB.finishInstant(); renderObservation(); showFeedback('Noise-free reference dataset loaded.'); }
+    function renderAll() {
+      $('modBadge').innerText = DRUGS[DRUG_OF[OB.stock]].short;
+      $('liveTable').innerHTML = obRespTable(OB.responses.filter(r => DRUG_OF[r.sk] === DRUG_OF[OB.stock]).slice().reverse());
+      renderSteps(Object.keys(DRUGS).map(k => ({ t: DRUGS[k].short + ' curve', done: seriesOf(k).length >= 6 })).concat([{ t: 'Read EC50 → pD2', done: false }]));
+    }
+    function renderObservation() {
+      const A = analysis();
+      const concs = [...new Set(Object.keys(DRUGS).flatMap(k => A.out[k].s.map(p => +p.dose.toPrecision(4))))].sort((a, b) => a - b);
+      $('drcBox').innerHTML = tableHTML(['Bath conc. (µg/mL)', 'log conc.', ...Object.keys(DRUGS).map(k => DRUGS[k].short + ' (mm)')],
+        concs.map(c => [c, fx(log10(c), 2), ...Object.keys(DRUGS).map(k => { const p = A.out[k].s.find(q => Math.abs(q.dose - c) / c < 1e-3); return p ? fx(p.h, 1) : ''; })]));
+      $('pd2Box').innerHTML = tableHTML(['Agonist', 'Receptor', 'MW (g/mol)', 'EC50 (µg/mL)', 'EC50 (M)', 'pD<sub>2</sub> = −log EC50', 'Relative potency (ACh = 1)'],
+        Object.keys(DRUGS).filter(k => A.out[k].s.length).map(k => {
+          const rel = isFinite(A.out.A.M) && isFinite(A.out[k].M) ? A.out.A.M / A.out[k].M : NaN;
+          return [DRUGS[k].name, DRUGS[k].rec, DRUGS[k].mw, fx(A.out[k].ec50, 4), A.out[k].M ? A.out[k].M.toExponential(2) : '—', `<b>${fx(A.out[k].pD2, 2)}</b>`, fx(rel, 2)];
+        }));
+      lineChart('chartLog', {
+        series: Object.keys(DRUGS).map(k => ({ name: DRUGS[k].short, color: DRUGS[k].color, pts: A.out[k].s.map(p => [log10(molar(p.dose, DRUGS[k].mw)), p.h / (A.maxAll || 1) * 100, p.sem / (A.maxAll || 1) * 100]) })).filter(s => s.pts.length),
+        xLabel: 'log molar bath concentration', yLabel: '% of maximum', yMin: 0, yMax: 115, hlines: [{ y: 50, label: 'EC50' }], empty: 'Record an agonist curve'
+      });
+      barChart('chartBar', {
+        bars: Object.keys(DRUGS).map(k => ({ label: DRUGS[k].short.slice(0, 8), v: A.out[k].pD2, color: DRUGS[k].color, note: fx(A.out[k].pD2, 2) })),
+        yLabel: 'pD₂', yMin: 0, empty: 'No curves yet'
+      });
+      const done = Object.keys(DRUGS).filter(k => isFinite(A.out[k].pD2));
+      if (!done.length) { $('lblInference').innerText = 'Pending'; return; }
+      const best = done.slice().sort((a, b) => A.out[b].pD2 - A.out[a].pD2)[0];
+      $('lblInference').innerText = done.map(k => `${DRUGS[k].short}: pD₂ ${fx(A.out[k].pD2, 2)}`).join(' • ');
+      $('lblInferenceDetail').innerHTML = `pD<sub>2</sub> = −log of the molar concentration giving half the maximum response, so a <b>higher pD<sub>2</sub> means a more potent agonist</b>. On this tissue <b>${DRUGS[best].short}</b> is the most potent of those tested (pD<sub>2</sub> ${fx(A.out[best].pD2, 2)}). All the agonists reach a similar maximum, so they behave as full agonists and differ in potency, not efficacy. Remember to convert µg/mL to molarity with the molecular weight before taking the logarithm.`;
+    }
+    function buildResults() {
+      const A = analysis();
+      return {
+        rows: [['Tissue', 'Guinea-pig ileum, Tyrode 37 °C'], ...Object.keys(DRUGS).filter(k => A.out[k].s.length).map(k => [`pD₂ ${DRUGS[k].short}`, fx(A.out[k].pD2, 2)]), ['True pD₂ histamine', fx(TRUE_PD2.H, 2)]],
+        text: 'pD2 is the negative logarithm of the molar concentration of an agonist that produces 50% of its maximum response, so it measures potency on a logarithmic scale and is independent of the units used to make up the solutions. Because all three agonists here reach the same maximum they are full agonists on this tissue, and the differences in pD2 reflect differences in affinity and coupling, not efficacy.'
+      };
+    }
+    window.MCP_PROBE = function () { const e = document.getElementById('answerIn'); return { given: e ? e.value : '', truth: TRUE_PD2_H, kind: 'number', tol: 3 }; };
+    const QUIZ = [
+      { q: 'pD₂ is defined as:', o: ['The negative log of the molar EC50 of an agonist', 'The dose giving the maximum response', 'The negative log of the antagonist concentration doubling the agonist dose', 'The slope of the log dose–response curve'], a: 0 },
+      { q: 'A drug with pD₂ = 7.3 has an EC50 of:', o: ['7.3 M', '5 × 10⁻⁸ M', '10⁻⁷·³ M ≈ 50 nM', 'Both the second and third are the same value'], a: 3, e: '10^−7.3 M = 5.0 × 10⁻⁸ M = 50 nM, so the last two options describe the same concentration.' },
+      { q: 'Between two full agonists, the one with the higher pD₂ is:', o: ['Less potent', 'More potent', 'More efficacious', 'A partial agonist'], a: 1 },
+      { q: 'To convert 0.012 µg/mL of histamine (MW 111) to molarity you:', o: ['Multiply by 111', 'Divide by 111 after converting µg/mL to g/L (×10⁻³)', 'Divide by 1000 only', 'Multiply by Avogadro\u2019s number'], a: 1 },
+      { q: 'pD₂ is preferred to EC50 in µg/mL because it:', o: ['Is easier to measure', 'Is independent of molecular weight and compares drugs on a molar, logarithmic scale', 'Needs no tissue', 'Has no units'], a: 1 },
+      { q: 'Two agonists reaching the same maximum but with different pD₂ differ in:', o: ['Efficacy', 'Potency', 'Receptor type', 'Both efficacy and potency'], a: 1 },
+      { q: 'A partial agonist on the same tissue would show:', o: ['A higher maximum', 'A lower maximum however large the dose', 'No response at all', 'A steeper curve'], a: 1 },
+      { q: 'Carbachol is less rapidly destroyed than acetylcholine because it:', o: ['Is given in larger doses', 'Resists hydrolysis by cholinesterase owing to its carbamate group', 'Binds nicotinic receptors only', 'Is more lipid soluble'], a: 1 },
+      { q: 'The guinea-pig ileum is a standard tissue for this work because:', o: ['It responds to both histamine and cholinergic agonists with graded, reproducible contractions', 'It has no receptors', 'It is insensitive to drugs', 'It survives without oxygen'], a: 0 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

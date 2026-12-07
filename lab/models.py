@@ -105,6 +105,7 @@ CATEGORIES = [('In-vivo', 'In-vivo simulations', 'Behavioural, anticonvulsant, a
               ('Ethics and clinical', 'Ethics, pharmacovigilance and clinical trials', 'Animal ethics review, adverse drug reaction reporting and clinical trial design'),
               ('Biochemical assays', 'Biochemical and immunoassays', 'Serum biochemistry, ELISA and oxidative stress markers'),
               ('Laboratory foundations', 'Laboratory foundations', 'Laboratory animals, equipment, salt solutions and organ bath setup'),
+              ('Calculations and statistics', 'Calculations and statistics', 'Dose conversion and dilutions, LD50, pharmacokinetic parameters and the statistical tests used on experimental data'),
               ('In silico', 'In silico methods', 'Computer-based drug discovery, including molecular docking')]
 
 

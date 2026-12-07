@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 47: Acetylcholine Four-Point Bioassay: Rat Ileum • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: assay an unknown acetylcholine solution on isolated rat ileum with two standard and two test doses in a 4 x 4 Latin square, check parallelism and calculate the potency ratio.">
+    <meta name="theme-color" content="#0a1f44">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .svg-btn { cursor: pointer; }
+    .chip { padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 600; color: #334155; transition: all .12s; }
+    .chip:hover { border-color: #9b33d9; }
+    .chip.on { background: #7e13b5; border-color: #7e13b5; color: #fff; }
+    .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .btn { border-radius: 8px; font-size: 12px; font-weight: 600; transition: all .12s; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    #viewExperiment svg text { user-select: none; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="46-serotonin-bioassay-rat-fundus-three-point.html" title="Previous: Exp #46 Serotonin Bioassay: Rat Fundus (Three-Point)">‹</a><a class="site-nav-btn" href="48-pa2-prazosin-rat-anococcygeus.html" title="Next: Exp #48 pA2 of Prazosin: Rat Anococcygeus">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #47</span>
+      </div>
+    </div>
+  </header>
+  <!-- SUB-HEADER / VIEW TABS -->
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 47</span>
+      <span>Examination 47: To Estimate the Strength of an Unknown Acetylcholine Solution on Isolated Rat Ileum by the Four-Point Bioassay</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Four-Point (2 + 2) Bioassay of Acetylcholine on Rat Ileum</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Choose <strong>two doses of standard</strong> (s1, s2) and <strong>two doses of test</strong> (t1, t2) with the <strong>same dose ratio d</strong> (s2/s1 = t2/t1 = 2). All four responses must lie on the straight part of the log dose–response line. Give them in <strong>4 × 4 Latin-square order</strong>, check that the two lines are parallel and calculate the potency ratio M.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <h3 class="text-sm font-bold text-sky-950">Principle</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">If test and standard contain the same active substance, their log dose–response lines are <strong>parallel</strong>. The horizontal distance between the two lines is the log of the potency ratio M.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <h3 class="text-sm font-bold text-amber-950">Formula</h3>
+            <p class="text-xs text-slate-600 leading-relaxed"><span class="font-mono">log M = [(T1 + T2) − (S1 + S2)] / [(S2 − S1) + (T2 − T1)] × log d</span><br><span class="font-mono">Conc. of test = antilog(log M) × (s1 / t1) × conc. of standard</span></p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
+            <h3 class="text-sm font-bold text-emerald-950">Parallelism &amp; time cycle</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">The slopes (S2 − S1) and (T2 − T1) can be compared to <strong>test parallelism</strong>, which validates the assay. The Latin square cancels sequence and drift effects. Contact <b>30 s</b>, wash, next dose <b>3 min</b> after the last.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4"><li>Rat ileum segment 2–3 cm, flushed and mounted</li><li>Organ bath 20 mL, Tyrode solution, 37 °C, aerated</li><li>Isotonic frontal writing lever (0.5 g) and kymograph</li><li>Acetylcholine standard 1 µg/mL</li><li>Test acetylcholine solution of unknown strength</li><li>Semi-log graph paper or a spreadsheet</li></ul>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
+            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4"><li>Mount the ileum under 0.5 g tension in Tyrode at 37 °C and equilibrate for 30 min.</li><li>Fix s1 = 0.1 mL and s2 = 0.2 mL of the standard, giving sub-maximal responses in the straight part of the curve.</li><li>Take t1 = 0.1 mL and t2 = 0.2 mL of the test, so that d = 2 for both preparations.</li><li>Give the four doses in 4 × 4 Latin-square order, 30 s contact, 3-min cycle, for four complete rows.</li><li>Take the mean height for each of S1, S2, T1 and T2.</li><li>Check parallelism, then calculate log M and the strength of the test.</li></ol>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6">
+        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
+          <span>Go to Experiment Stage</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[620px]">
+      <div class="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
+        <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Bath solution:</label>
+            <select id="modSelect" onchange="OB.requestMod(this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-1.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="none">Tyrode solution</option>
+            </select>
+            <span id="modBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Control</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-medium text-slate-500">Speed:</span>
+            <div class="flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm" id="speedBtns"></div>
+            <button onclick="if(confirm('Discard all recorded data and start a new experiment?')) newExperiment()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow transition">New Experiment</button>
+          </div>
+        </div>
+        <div id="stepper" class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 text-[11px] font-semibold shrink-0"></div>
+        <div id="benchArea" class="flex-1 relative flex flex-col overflow-hidden" style="background:#0b101b">
+          <div id="waitCard" class="hidden absolute top-3 right-3 z-20 bg-slate-900/90 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 backdrop-blur w-60">
+            <div id="waitTitle" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold font-mono">Waiting</div>
+            <div id="waitClock" class="seg text-3xl text-amber-400 mt-1" style="text-shadow:0 0 10px rgba(251,191,36,.6)">00:00</div>
+            <div class="h-1.5 bg-slate-700 rounded mt-2 overflow-hidden"><div id="waitBar" class="h-full bg-amber-400 w-0"></div></div>
+            <button onclick="skipWait()" class="mt-2 w-full py-1 text-[11px] rounded bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold">⏩ Skip waiting</button>
+          </div>
+          <svg id="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" class="w-full block flex-1 min-h-0"></svg>
+          <div class="mx-2 mb-2 rounded-lg bg-slate-900 border border-slate-700 shrink-0"><div class="px-3 pt-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold flex justify-between"><span>Kymograph record (S1, S2, T1, T2 in Latin-square order)</span><span>scroll →</span></div><div id="kymoStrip" class="overflow-x-auto scroll-thin"></div></div>
+          <div id="actionFeedback" class="m-2 mt-0 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between shadow-lg border border-slate-700 shrink-0">
+            <div class="flex items-center space-x-2">
+              <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
+              <span id="feedbackText">Ready.</span>
+            </div>
+            <span id="phaseIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline"></span>
+          </div>
+        </div>
+      </div>
+      <div class="w-full lg:w-80 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 shrink-0 overflow-y-auto">
+        <div id="obPanel" class="flex flex-col gap-2"></div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Responses (current bath)</h3>
+          <div class="mt-1.5 border border-slate-200 rounded-lg overflow-hidden max-h-44 overflow-y-auto">
+            <table class="w-full text-[11px] text-center"><thead class="bg-slate-50 text-slate-500 sticky top-0"><tr><th class="p-1">#</th><th class="p-1">Dose µg</th><th class="p-1">mL</th><th class="p-1">Ht mm</th></tr></thead><tbody id="liveTable" class="font-mono divide-y divide-slate-100"></tbody></table>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+          <b>How to:</b> S1 = 0.1 mL and S2 = 0.2 mL standard; T1 = 0.1 mL and T2 = 0.2 mL test, so d = 2 for both. Give them in Latin-square order on a strict 3-min cycle, four rows in all.
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2 mt-auto">
+
+          <button onclick="switchTab('observation')" class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition">Open Observation Sheet →</button>
+        </div>
+      </div>
+    </div>
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Four-Point Bioassay of Acetylcholine</h2>
+            <p class="text-xs text-slate-500">Rat ileum • Tyrode 37 °C, 20 mL bath • contact 30 s • 3-min cycle • standard 1 µg/mL • d = 2</p>
+          </div>
+          <div class="flex items-center space-x-3 no-print">
+            <button onclick="if(confirm('Discard all recorded data?')) newExperiment()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Reset Data</button>
+            <button onclick="loadReferenceDataset()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Load Textbook Reference Dataset</button>
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="lsBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="calcBox"></div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Parallel log dose–response lines</div>
+            <svg id="chartLog" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Mean responses</div>
+            <svg id="chartBar" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div>
+            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Record all four doses at least once.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="space-y-1"><h3 class="text-sm font-bold text-slate-800">Report the strength of the test solution</h3><p class="text-xs text-slate-600">Work out log M from your own mean heights and enter the strength of the unknown.</p></div>
+          <div class="flex items-center gap-2"><input id="answerIn" type="number" step="0.001" class="w-28 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-mono" placeholder="µg/mL">
+          <button onclick="verifyNumber('answerIn','answerOut',TRUE_TEST,10,'(µg/mL)')" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify</button></div>
+          <div id="answerOut" class="w-full text-xs"></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Four-Point Acetylcholine Bioassay Practical Evaluation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results & Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #47 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Four-Point Bioassay on Rat Ileum: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/organ-bath.js"></script>
+  <script>
+    // Sealed test ampoule: true strength in µg/mL, hidden from the student.
+    const STD_CONC = 1;                                    // µg/mL acetylcholine standard
+    const TRUE_TEST = +(0.6 + Math.random() * 1.0).toFixed(3);
+    const S1_VOL = 0.1, S2_VOL = 0.2, T1_VOL = 0.1, T2_VOL = 0.2;   // 2 + 2 design, same ratio d = 2
+    const D_RATIO = S2_VOL / S1_VOL;
+    const MODS = { none: { label: 'Tyrode solution', tag: 'Tyrode', short: 'Tyrode', shift: 1, color: '#a78bfa' } };
+    const CODES = ['S1', 'S2', 'T1', 'T2'];
+    const DOSE = { S1: ['STD', S1_VOL], S2: ['STD', S2_VOL], T1: ['TEST', T1_VOL], T2: ['TEST', T2_VOL] };
+    const SQUARE = [['S1', 'S2', 'T1', 'T2'], ['S2', 'T1', 'T2', 'S1'], ['T1', 'T2', 'S1', 'S2'], ['T2', 'S1', 'S2', 'T1']];
+    function init() {
+      OB.init({
+        tissue: 'Rat ileum', pss: 'Tyrode', temp: '37 °C • aerated', gas: 'Air', bathMl: 20, jacket: true,
+        contact: 30, rest: 150, tau: 4.5, emax: 82, hill: 1.0, ec50: 0.0105, maxVol: 1, noise: 0.035,
+        tissueColor: '#f6c0b0', tissueLen: 110, tissueW: 8,
+        stocks: [
+          { k: 'STD', label: `Acetylcholine standard ${STD_CONC} µg/mL`, short: 'Standard', chip: 'Standard', conc: STD_CONC },
+          { k: 'TEST', label: 'Test acetylcholine solution (unknown)', short: 'Test', chip: 'Test', conc: TRUE_TEST, hidden: true }
+        ],
+        volumes: [0.05, 0.1, 0.2, 0.4], mods: MODS,
+        labelFor: r => codeOf(r) || ((r.sk === 'STD' ? 'S ' : 'T ') + r.vol),
+        onUpdate: renderAll, onModSync: () => { }
+      });
+      OB.stock = 'STD'; OB.vol = S1_VOL; OB.renderPanel();
+      showFeedback('Ileum equilibrated in Tyrode at 37 °C. Give S1, S2, T1 and T2 in 4 × 4 Latin-square order on a strict 3-min cycle.');
+      renderAll(); startLoop((dt, dtR) => OB.tick(dt, dtR));
+    }
+    function codeOf(r) {
+      const near = (a, b) => Math.abs(a - b) < 1e-6;
+      if (r.sk === 'STD') return near(r.vol, S1_VOL) ? 'S1' : near(r.vol, S2_VOL) ? 'S2' : '';
+      if (r.sk === 'TEST') return near(r.vol, T1_VOL) ? 'T1' : near(r.vol, T2_VOL) ? 'T2' : '';
+      return '';
+    }
+    const heights = c => OB.responses.filter(r => !r.flag && codeOf(r) === c).map(r => r.h);
+    function analysis() {
+      const m = {}; CODES.forEach(c => m[c] = mean(heights(c)));
+      const slopeS = m.S2 - m.S1, slopeT = m.T2 - m.T1;
+      const logM = ((m.T1 + m.T2) - (m.S1 + m.S2)) / (slopeS + slopeT) * log10(D_RATIO);
+      const conc = Math.pow(10, logM) * (S1_VOL / T1_VOL) * STD_CONC;
+      const ratio = slopeT / slopeS;
+      return { m, slopeS, slopeT, ratio, logM, conc, parallel: isFinite(ratio) && Math.abs(ratio - 1) <= 0.3, n: Object.fromEntries(CODES.map(c => [c, heights(c).length])) };
+    }
+    function runSeries() { SQUARE[0].forEach(c => OB.instant(...DOSE[c])); OB.finishInstant(); showFeedback('One Latin-square row recorded. Four rows give the full 4 × 4 design.'); }
+    function runAll() { SQUARE.forEach(row => row.forEach(c => OB.instant(...DOSE[c]))); OB.finishInstant(); showFeedback('Full 4 × 4 Latin square (16 responses) recorded. Open the Observation Sheet.'); }
+    function newExperiment() { OB.reset(); OB.renderPanel(); showFeedback('Fresh ileum mounted. Begin the Latin square again.'); renderAll(); }
+    function loadReferenceDataset() {
+      OB.reset();
+      const ideal = (conc, vol) => { const c = conc * vol / 20; return +(82 * c / (c + 0.0105)).toFixed(1); };
+      SQUARE.forEach(row => row.forEach(c => { const [sk, v] = DOSE[c]; OB.instant(sk, v, ideal(sk === 'STD' ? STD_CONC : TRUE_TEST, v)); }));
+      OB.finishInstant(); renderObservation(); showFeedback('Noise-free reference dataset loaded for the same test solution.');
+    }
+    function renderAll() {
+      $('modBadge').innerText = 'Tyrode';
+      $('liveTable').innerHTML = obRespTable(OB.responses.slice().reverse());
+      const A = analysis();
+      const rows = Math.min(...CODES.map(c => A.n[c]));
+      renderSteps([
+        { t: 'All four doses given', done: CODES.every(c => A.n[c] >= 1) },
+        { t: '4 × 4 Latin square complete', done: rows >= 4 },
+        { t: 'Lines parallel', done: A.parallel },
+        { t: 'Calculate potency ratio M', done: false }
+      ]);
+    }
+    function renderObservation() {
+      const A = analysis();
+      const sets = Math.max(...CODES.map(c => A.n[c]));
+      const rows = [];
+      for (let i = 0; i < sets; i++) rows.push(['Row ' + (i + 1), ...CODES.map(c => fx(heights(c)[i], 1))]);
+      rows.push(['<b>Mean</b>', ...CODES.map(c => `<b>${fx(A.m[c], 1)}</b>`)]);
+      $('lsBox').innerHTML = tableHTML(['Latin-square row', `S1 (${S1_VOL} mL std)`, `S2 (${S2_VOL} mL std)`, `T1 (${T1_VOL} mL test)`, `T2 (${T2_VOL} mL test)`], rows);
+      $('calcBox').innerHTML = tableHTML(['Quantity', 'Value'], [
+        ['Dose ratio d', fx(D_RATIO, 2)], ['Standard slope (S2 − S1)', fx(A.slopeS, 1) + ' mm'], ['Test slope (T2 − T1)', fx(A.slopeT, 1) + ' mm'],
+        ['Slope ratio (test / standard)', fx(A.ratio, 2) + (A.parallel ? ' — parallel' : ' — not parallel')],
+        ['(T1 + T2) − (S1 + S2)', fx((A.m.T1 + A.m.T2) - (A.m.S1 + A.m.S2), 1) + ' mm'],
+        ['log M', fx(A.logM, 4)], ['Potency ratio M', fx(Math.pow(10, A.logM), 3)],
+        ['<b>Strength of test</b>', `<b>${fx(A.conc, 3)} µg/mL</b>`]]);
+      lineChart('chartLog', {
+        series: [{ name: 'Standard', color: PALETTE.teal, pts: [[log10(S1_VOL * STD_CONC), A.m.S1], [log10(S2_VOL * STD_CONC), A.m.S2]].filter(p => isFinite(p[1])) },
+        { name: 'Test', color: PALETTE.rose, dash: '5 3', pts: isFinite(A.conc) ? [[log10(T1_VOL * A.conc), A.m.T1], [log10(T2_VOL * A.conc), A.m.T2]].filter(p => isFinite(p[1])) : [] }],
+        xLabel: 'log dose of acetylcholine (µg)', yLabel: 'Height of contraction (mm)', empty: 'Record the four doses'
+      });
+      barChart('chartBar', {
+        bars: CODES.map((c, i) => ({ label: c, v: A.m[c], color: i < 2 ? PALETTE.teal : PALETTE.rose, note: fx(A.m[c], 0) })),
+        yLabel: 'Mean height (mm)', empty: 'No responses yet'
+      });
+      if (!isFinite(A.conc)) { $('lblInference').innerText = 'Pending'; return; }
+      $('lblInference').innerText = `Test = ${fx(A.conc, 3)} µg/mL`;
+      $('lblInferenceDetail').innerHTML = `log M = [(T1 + T2) − (S1 + S2)] / [(S2 − S1) + (T2 − T1)] × log d = ${fx(A.logM, 4)}, so M = ${fx(Math.pow(10, A.logM), 3)} and the test contains <b>${fx(A.conc, 3)} µg/mL</b>. Slope ratio ${fx(A.ratio, 2)}: ${A.parallel ? 'the two lines are parallel, so the test behaves as a dilution of the standard and the assay is valid.' : '<b>the lines are not parallel</b>, so the potency cannot be expressed as a single ratio. Check that all four responses lie on the straight part of the curve.'}`;
+    }
+    function buildResults() {
+      const A = analysis();
+      return {
+        rows: [['Tissue', 'Rat ileum, Tyrode 37 °C'], ['Design', '2 + 2 (four-point), 4 × 4 Latin square'], ['Responses recorded', OB.responses.filter(r => !r.flag).length + ' / 16'], ['Mean S1 / S2', `${fx(A.m.S1, 1)} / ${fx(A.m.S2, 1)} mm`], ['Mean T1 / T2', `${fx(A.m.T1, 1)} / ${fx(A.m.T2, 1)} mm`], ['Slope ratio', fx(A.ratio, 2)], ['Parallel', A.parallel ? 'Yes' : 'No'], ['Strength of test', fx(A.conc, 3) + ' µg/mL'], ['True strength', fx(TRUE_TEST, 3) + ' µg/mL']],
+        text: 'In the four-point assay two standard and two test doses are given with the same dose ratio. The horizontal distance between the parallel log dose–response lines is the log of the potency ratio M. Because the slopes can be compared, the assay also tests its own validity: non-parallel lines mean the test is not simply a dilution of the standard.'
+      };
+    }
+    window.MCP_PROBE = function () { const e = document.getElementById('answerIn'); return { given: e ? e.value : '', truth: TRUE_TEST, kind: 'number', tol: 10 }; };
+    const QUIZ = [
+      { q: 'The four doses in a 4-point assay are:', o: ['s1, s2, s3 and t', 's1, s2, t1, t2 with s2/s1 = t2/t1', 'Four test doses', 's1, t1, t2, t3'], a: 1 },
+      { q: 'A 4 × 4 Latin square contains how many responses?', o: ['4', '8', '12', '16'], a: 3 },
+      { q: 'S1 = 20, S2 = 40, T1 = 30, T2 = 50 mm; d = 2 and s1 = t1. log M is:', o: ['0', '0.1505', '0.301', '0.602'], a: 1, e: '[(80) − (60)] / [(20) + (20)] × 0.301 = 0.5 × 0.301 = 0.1505, so M = 1.41.' },
+      { q: 'Parallel standard and test lines indicate that:', o: ['The test contains a different drug', 'The test behaves as a dilution of the standard', 'The tissue is dead', 'An antagonist is present'], a: 1 },
+      { q: 'The four-point assay is better than the three-point assay because it:', o: ['Uses fewer doses', 'Is more precise and allows a check of parallelism', 'Needs no standard', 'Avoids the time cycle'], a: 1 },
+      { q: 'If the test line is not parallel to the standard, the assay is:', o: ['Valid', 'Invalid: the potency cannot be expressed as a single ratio', 'More accurate', 'Unaffected'], a: 1 },
+      { q: 'Which statement about dose spacing is correct?', o: ['Any spacing will do', 'The ratio between the high and low dose must be the same for standard and test', 'Test doses must be larger', 'Doses must be maximal'], a: 1 },
+      { q: 'Acetylcholine contracts the ileum through:', o: ['Nicotinic receptors on smooth muscle', 'M₃ muscarinic receptors coupled to G<sub>q</sub>', 'β₂ adrenoceptors', 'H₂ receptors'], a: 1 },
+      { q: 'Why must every dose be given on the same time cycle?', o: ['To save Tyrode', 'Tissue sensitivity depends on the rest since the last dose, so an irregular cycle adds variation unrelated to dose', 'Acetylcholine decomposes in 3 min', 'The kymograph needs it'], a: 1 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

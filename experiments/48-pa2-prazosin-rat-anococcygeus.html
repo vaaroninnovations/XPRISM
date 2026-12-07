@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 48: pA2 of Prazosin: Rat Anococcygeus • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: record noradrenaline dose-response curves on isolated rat anococcygeus muscle with three concentrations of prazosin, build the Schild plot and read the pA2 value.">
+    <meta name="theme-color" content="#0a1f44">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .svg-btn { cursor: pointer; }
+    .chip { padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 600; color: #334155; transition: all .12s; }
+    .chip:hover { border-color: #9b33d9; }
+    .chip.on { background: #7e13b5; border-color: #7e13b5; color: #fff; }
+    .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .btn { border-radius: 8px; font-size: 12px; font-weight: 600; transition: all .12s; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    #viewExperiment svg text { user-select: none; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="47-acetylcholine-four-point-bioassay-rat-ileum.html" title="Previous: Exp #47 Acetylcholine Four-Point Bioassay: Rat Ileum">‹</a><a class="site-nav-btn" href="49-pd2-value-guinea-pig-ileum.html" title="Next: Exp #49 pD2 Values of Agonists: Guinea-Pig Ileum">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #48</span>
+      </div>
+    </div>
+  </header>
+  <!-- SUB-HEADER / VIEW TABS -->
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 48</span>
+      <span>Examination 48: To Determine the pA2 Value of Prazosin Against Noradrenaline Using Rat Anococcygeus Muscle (Schild Plot)</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">pA2 of Prazosin on Rat Anococcygeus Muscle</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Record the <strong>noradrenaline log dose–response curve</strong> on isolated rat anococcygeus muscle, then repeat it with <strong>three increasing concentrations of prazosin</strong> in the bath. From the parallel right shifts calculate <strong>dose ratios (DR)</strong>, draw the <strong>Schild plot</strong> (log(DR − 1) vs log[B]) and read <strong>pA2</strong>, the negative log of the molar antagonist concentration giving DR = 2.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <h3 class="text-sm font-bold text-sky-950">Principle</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Noradrenaline contracts the anococcygeus through <strong>α<sub>1</sub> adrenoceptors</strong>. For a competitive antagonist the Schild equation holds: <strong>DR − 1 = [B] / K<sub>B</sub></strong>, so log(DR − 1) = log[B] − log K<sub>B</sub> is a straight line of slope ≈ 1.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <h3 class="text-sm font-bold text-amber-950">pA2</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">pA2 = −log of the molar antagonist concentration that needs a doubling of the agonist dose (DR = 2). It is the <strong>x-intercept</strong> of the Schild plot with the sign reversed. For a competitive antagonist of slope 1, pA2 = pK<sub>B</sub>. Prazosin at α<sub>1</sub>: ≈ 8.7.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
+            <h3 class="text-sm font-bold text-emerald-950">Why this tissue</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">The anococcygeus is thin, has almost no spontaneous tone and its contraction is almost purely <strong>α<sub>1</sub>-mediated</strong>, so shifts in the noradrenaline curve can be attributed to one receptor. Ascorbic acid is added to Krebs to stop noradrenaline oxidising.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4"><li>Paired anococcygeus muscles from a male rat</li><li>Organ bath 20 mL, Krebs solution, 37 °C, carbogen (95% O<sub>2</sub> + 5% CO<sub>2</sub>)</li><li>Isotonic lever (0.5 g) and kymograph, or an isometric transducer</li><li>Noradrenaline bitartrate 1, 10, 100 and 1000 µg/mL, with ascorbic acid as antioxidant</li><li>Prazosin giving 10<sup>−9</sup>, 3 × 10<sup>−9</sup> and 10<sup>−8</sup> M in the bath</li><li>Graph paper or a spreadsheet for linear regression</li></ul>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
+            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4"><li>Mount the muscle under 0.5 g tension in Krebs at 37 °C and equilibrate for 45 min.</li><li>Record a control noradrenaline dose–response curve up to the maximum, 30 s contact on a 3-min cycle.</li><li>Change to Krebs containing prazosin 10<sup>−9</sup> M, equilibrate 15 min and repeat the curve.</li><li>Repeat with 3 × 10<sup>−9</sup> M and then 10<sup>−8</sup> M prazosin, in increasing order and without washout.</li><li>Read the EC50 of each curve and calculate DR = EC50(B) ÷ EC50(control).</li><li>Plot log(DR − 1) against log[B], fit a straight line and take pA2 = −(x-intercept).</li></ol>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6">
+        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
+          <span>Go to Experiment Stage</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[620px]">
+      <div class="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
+        <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Bath solution:</label>
+            <select id="modSelect" onchange="OB.requestMod(this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-1.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="none">Plain Krebs (control)</option>
+              <option value="b1">Prazosin 1 × 10⁻⁹ M</option>
+              <option value="b2">Prazosin 3 × 10⁻⁹ M</option>
+              <option value="b3">Prazosin 1 × 10⁻⁸ M</option>
+            </select>
+            <span id="modBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Control</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-medium text-slate-500">Speed:</span>
+            <div class="flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm" id="speedBtns"></div>
+            <button onclick="if(confirm('Discard all recorded data and start a new experiment?')) newExperiment()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow transition">New Experiment</button>
+          </div>
+        </div>
+        <div id="stepper" class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 text-[11px] font-semibold shrink-0"></div>
+        <div id="benchArea" class="flex-1 relative flex flex-col overflow-hidden" style="background:#0b101b">
+          <div id="waitCard" class="hidden absolute top-3 right-3 z-20 bg-slate-900/90 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 backdrop-blur w-60">
+            <div id="waitTitle" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold font-mono">Waiting</div>
+            <div id="waitClock" class="seg text-3xl text-amber-400 mt-1" style="text-shadow:0 0 10px rgba(251,191,36,.6)">00:00</div>
+            <div class="h-1.5 bg-slate-700 rounded mt-2 overflow-hidden"><div id="waitBar" class="h-full bg-amber-400 w-0"></div></div>
+            <button onclick="skipWait()" class="mt-2 w-full py-1 text-[11px] rounded bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold">⏩ Skip waiting</button>
+          </div>
+          <svg id="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" class="w-full block flex-1 min-h-0"></svg>
+          <div class="mx-2 mb-2 rounded-lg bg-slate-900 border border-slate-700 shrink-0"><div class="px-3 pt-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold flex justify-between"><span>Kymograph record (noradrenaline dose in µg)</span><span>scroll →</span></div><div id="kymoStrip" class="overflow-x-auto scroll-thin"></div></div>
+          <div id="actionFeedback" class="m-2 mt-0 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between shadow-lg border border-slate-700 shrink-0">
+            <div class="flex items-center space-x-2">
+              <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
+              <span id="feedbackText">Ready.</span>
+            </div>
+            <span id="phaseIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline"></span>
+          </div>
+        </div>
+      </div>
+      <div class="w-full lg:w-80 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 shrink-0 overflow-y-auto">
+        <div id="obPanel" class="flex flex-col gap-2"></div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Responses (current bath)</h3>
+          <div class="mt-1.5 border border-slate-200 rounded-lg overflow-hidden max-h-44 overflow-y-auto">
+            <table class="w-full text-[11px] text-center"><thead class="bg-slate-50 text-slate-500 sticky top-0"><tr><th class="p-1">#</th><th class="p-1">Dose µg</th><th class="p-1">mL</th><th class="p-1">Ht mm</th></tr></thead><tbody id="liveTable" class="font-mono divide-y divide-slate-100"></tbody></table>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+          <b>How to:</b> record the control curve to its maximum, then switch the bath to each prazosin concentration in increasing order. Wait for the 15-min equilibration, then repeat the noradrenaline series with larger doses until the maximum is regained.
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2 mt-auto">
+
+          <button onclick="switchTab('observation')" class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition">Open Observation Sheet →</button>
+        </div>
+      </div>
+    </div>
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Dose Ratios and Schild Plot for Prazosin vs Noradrenaline</h2>
+            <p class="text-xs text-slate-500">Rat anococcygeus • Krebs 37 °C, 20 mL bath • contact 30 s • 3-min cycle • 15-min antagonist equilibration</p>
+          </div>
+          <div class="flex items-center space-x-3 no-print">
+            <button onclick="if(confirm('Discard all recorded data?')) newExperiment()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Reset Data</button>
+            <button onclick="loadReferenceDataset()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Load Textbook Reference Dataset</button>
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="drcBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="schildBox"></div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Log DRCs of NA ± prazosin</div>
+            <svg id="chartLog" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Schild plot: log(DR − 1) vs log[B]</div>
+            <svg id="chartSchild" viewBox="0 0 420 260" class="w-full"></svg>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div>
+            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Record the control and at least two prazosin curves.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="space-y-1"><h3 class="text-sm font-bold text-slate-800">Report your pA2</h3><p class="text-xs text-slate-600">Calculate pA2 from your own Schild plot and verify it against the true value for this tissue.</p></div>
+          <div class="flex items-center gap-2"><input id="answerIn" type="number" step="0.01" class="w-28 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-mono" placeholder="pA2">
+          <button onclick="verifyNumber('answerIn','answerOut',TRUE_PA2,3.5,'(pA2 units)')" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify</button></div>
+          <div id="answerOut" class="w-full text-xs"></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • pA2 of Prazosin (Schild Plot) Practical Evaluation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results & Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #48 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">pA2 of Prazosin on Anococcygeus: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/organ-bath.js"></script>
+  <script>
+    // True pA2 of prazosin at the α1 adrenoceptor on this tissue, hidden from the student.
+    const TRUE_PA2 = +(8.55 + Math.random() * 0.35).toFixed(2);
+    const KB = Math.pow(10, -TRUE_PA2);
+    const BCONC = { none: 0, b1: 1e-9, b2: 3e-9, b3: 1e-8 };
+    const shiftOf = m => 1 + BCONC[m] / KB;
+    const MODS = {
+      none: { label: 'Plain Krebs', tag: 'Krebs', short: 'Control', shift: 1, color: '#a78bfa' },
+      b1: { label: 'Prazosin 1 × 10⁻⁹ M', tag: 'Prazosin 10⁻⁹ M', short: 'Prazosin 1 nM', shift: shiftOf('b1'), equil: 900, color: '#fb923c' },
+      b2: { label: 'Prazosin 3 × 10⁻⁹ M', tag: 'Prazosin 3×10⁻⁹ M', short: 'Prazosin 3 nM', shift: shiftOf('b2'), equil: 900, color: '#f97316' },
+      b3: { label: 'Prazosin 1 × 10⁻⁸ M', tag: 'Prazosin 10⁻⁸ M', short: 'Prazosin 10 nM', shift: shiftOf('b3'), equil: 900, color: '#ea580c' }
+    };
+    const SER = ['none', 'b1', 'b2', 'b3'];
+    const SER_COL = { none: PALETTE.teal, b1: PALETTE.amber, b2: PALETTE.rose, b3: PALETTE.violet };
+    const BASE = [0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8, 25.6];
+    function dosesFor(m) { const k = Math.round(Math.log2(MODS[m].shift)); const f = Math.pow(2, Math.max(0, k)); return BASE.map(d => d * f).filter(d => d <= 1600); }
+    function stockFor(d) { for (const [k, c] of [['N1', 1], ['N10', 10], ['N100', 100], ['N1000', 1000]]) { const v = d / c; if (v <= 1.6 + 1e-9) return [k, +v.toFixed(4)]; } return ['N1000', d / 1000]; }
+    const sci = x => { if (!x) return '0'; const e = Math.floor(log10(x)); const m = x / Math.pow(10, e); return `${+m.toFixed(1) === 1 ? '' : +m.toFixed(1) + '×'}10<sup>${e}</sup>`; };
+    function init() {
+      OB.init({
+        tissue: 'Rat anococcygeus', pss: 'Krebs', temp: '37 °C • carbogen', gas: 'O₂/CO₂', bathMl: 20, jacket: true,
+        contact: 30, rest: 180, tau: 7, emax: 78, hill: 1.0, ec50: 0.085, maxVol: 2, noise: 0.03,
+        tissueColor: '#c98b94', tissueLen: 112, tissueW: 9,
+        stocks: [['N1', 1], ['N10', 10], ['N100', 100], ['N1000', 1000]].map(([k, c]) => ({ k, label: `Noradrenaline ${c >= 1000 ? c / 1000 + ' mg' : c + ' µg'}/mL`, short: 'NA', conc: c })),
+        volumes: [0.05, 0.1, 0.2, 0.4, 0.8, 1.6], mods: MODS,
+        labelFor: r => +r.dose.toPrecision(3) + '',
+        onUpdate: renderAll, onModSync: () => { $('modSelect').value = OB.mod; }
+      });
+      OB.stock = 'N1'; OB.vol = 0.2; OB.renderPanel();
+      showFeedback('Anococcygeus muscle equilibrated in Krebs at 37 °C. Record the control noradrenaline DRC first.');
+      renderAll(); startLoop((dt, dtR) => OB.tick(dt, dtR));
+    }
+    function runSeries() { dosesFor(OB.mod).forEach(d => { const [k, v] = stockFor(d); OB.instant(k, v); }); OB.finishInstant(); showFeedback(`Series recorded in ${MODS[OB.mod].label}.`); }
+    function runAll() {
+      SER.forEach(m => { if (!OB.responses.some(r => r.mod === m)) { if (OB.mod !== m) OB.instantMod(m); dosesFor(m).forEach(d => { const [k, v] = stockFor(d); OB.instant(k, v); }); } });
+      OB.finishInstant(); $('modSelect').value = OB.mod; showFeedback('All four curves recorded. Open the Observation Sheet for the Schild plot.');
+    }
+    function newExperiment() { OB.reset(); OB.renderPanel(); $('modSelect').value = 'none'; showFeedback('Fresh anococcygeus muscle mounted. Record the control DRC.'); renderAll(); }
+    function loadReferenceDataset() {
+      OB.reset();
+      SER.forEach(m => { if (m !== 'none') OB.instantMod(m); dosesFor(m).forEach(d => { const [k, v] = stockFor(d); const sh = m === 'none' ? 1 : 1 + BCONC[m] / 1e-9; const c = d / 20, ec = 0.085 * sh; OB.instant(k, v, +(78 * c / (c + ec)).toFixed(1)); }); });
+      OB.finishInstant(); $('modSelect').value = OB.mod; renderObservation(); showFeedback('Reference dataset loaded (ideal tissue, pA2 = 9.00).');
+    }
+    function renderAll() {
+      $('modBadge').innerText = MODS[OB.mod].short;
+      $('liveTable').innerHTML = obRespTable(OB.responses.filter(r => r.mod === OB.mod).slice().reverse());
+      const has = m => drcSeries(r => r.mod === m).length >= 5;
+      renderSteps([{ t: 'Control DRC', done: has('none') }, { t: 'Prazosin 1 nM', done: has('b1') }, { t: 'Prazosin 3 nM', done: has('b2') }, { t: 'Prazosin 10 nM', done: has('b3') }, { t: 'Schild plot → pA2', done: false }]);
+    }
+    function analysis() {
+      const ctrl = drcSeries(r => r.mod === 'none');
+      const max = ctrl.length ? Math.max(...ctrl.map(p => p.h)) : NaN;
+      const out = {}; SER.forEach(m => { const s = drcSeries(r => r.mod === m); out[m] = { s, ec50: ec50Of(s, max), max: s.length ? Math.max(...s.map(p => p.h)) : NaN }; });
+      const e0 = out.none.ec50;
+      const pts = SER.slice(1).map(m => { const dr = out[m].ec50 / e0; return { m, B: BCONC[m], dr, x: log10(BCONC[m]), y: dr > 1 ? log10(dr - 1) : NaN }; }).filter(p => isFinite(p.y));
+      const reg = pts.length >= 2 ? linreg(pts.map(p => p.x), pts.map(p => p.y)) : null;
+      const pA2 = reg ? reg.intercept / reg.slope : (pts.length === 1 ? pts[0].y - pts[0].x : NaN);
+      return { max, out, e0, pts, reg, pA2 };
+    }
+    function renderObservation() {
+      const A = analysis();
+      const allDoses = [...new Set(SER.flatMap(m => A.out[m].s.map(p => +p.dose.toPrecision(4))))].sort((a, b) => a - b);
+      $('drcBox').innerHTML = tableHTML(['NA dose (µg)', 'log dose', ...SER.map(m => MODS[m].short + ' (mm)')], allDoses.map(d => [d, fx(log10(d), 2), ...SER.map(m => { const p = A.out[m].s.find(q => Math.abs(q.dose - d) / d < 1e-3); return p ? fx(p.h, 1) : ''; })]));
+      $('schildBox').innerHTML = tableHTML(['Series', '[B] (M)', 'log[B]', 'EC50 (µg)', 'Dose ratio', 'DR − 1', 'log(DR − 1)', 'pA<sub>x</sub> = log(DR−1) − log[B]'],
+        SER.filter(m => A.out[m].s.length).map(m => { const dr = A.out[m].ec50 / A.e0; return [MODS[m].short, m === 'none' ? '—' : sci(BCONC[m]), m === 'none' ? '—' : fx(log10(BCONC[m]), 2), fx(A.out[m].ec50, 3), m === 'none' ? '1' : fx(dr, 2), m === 'none' ? '—' : fx(dr - 1, 2), m === 'none' ? '—' : fx(log10(dr - 1), 3), m === 'none' ? '—' : fx(log10(dr - 1) - log10(BCONC[m]), 2)]; }));
+      lineChart('chartLog', { series: SER.map(m => ({ name: MODS[m].short, color: SER_COL[m], pts: A.out[m].s.map(p => [log10(p.dose), p.h / A.max * 100]) })).filter(s => s.pts.length), xLabel: 'log dose NA (µg)', yLabel: '% control max', yMin: 0, yMax: 115, hlines: [{ y: 50 }], empty: 'Record the control DRC' });
+      if (A.pts.length) {
+        const xs = A.pts.map(p => p.x), xLo = Math.min(...xs, A.reg ? -A.pA2 : Infinity) - 0.25, xHi = Math.max(...xs) + 0.25;
+        lineChart('chartSchild', {
+          series: [{ color: PALETTE.indigo, noLine: true, pts: A.pts.map(p => [p.x, p.y]), line: A.reg ? { slope: A.reg.slope, intercept: A.reg.intercept, x1: xLo, x2: xHi } : null }],
+          xLabel: 'log [prazosin] (M)', yLabel: 'log (DR − 1)', xMin: xLo, xMax: xHi, yMin: Math.min(-0.3, ...A.pts.map(p => p.y)) - 0.1, yMax: Math.max(...A.pts.map(p => p.y)) + 0.3,
+          hlines: [{ y: 0, label: 'DR = 2' }], vlines: isFinite(A.pA2) ? [{ x: -A.pA2, color: PALETTE.rose, label: `pA2 = ${fx(A.pA2, 2)}` }] : []
+        });
+      } else emptyChart($('chartSchild'), 'Needs control + prazosin curves');
+      if (!isFinite(A.pA2)) { $('lblInference').innerText = 'Pending'; return; }
+      $('lblInference').innerText = `pA2 = ${fx(A.pA2, 2)}`;
+      $('lblInferenceDetail').innerHTML = A.reg ? `Schild regression: log(DR−1) = ${fx(A.reg.slope, 2)}·log[B] + ${fx(A.reg.intercept, 2)} (r² = ${fx(A.reg.r2, 3)}). The x-intercept gives pA2 = ${fx(A.pA2, 2)}, i.e. ${fx(Math.pow(10, -A.pA2) * 1e9, 2)} nM prazosin doubles the noradrenaline dose needed. ${Math.abs(A.reg.slope - 1) < 0.25 ? 'Slope ≈ 1 with parallel shifts and an unchanged maximum: simple competitive antagonism at the α<sub>1</sub> adrenoceptor (pA2 = pK<sub>B</sub>).' : 'Slope deviates from unity: check the EC50 readings, the equilibration time or extend the dose range.'}` : `Single-concentration estimate pA<sub>x</sub> = ${fx(A.pA2, 2)}. Record more prazosin concentrations to construct the Schild plot.`;
+    }
+    function buildResults() {
+      const A = analysis();
+      return {
+        rows: [['Tissue', 'Rat anococcygeus, Krebs 37 °C'], ['Agonist', 'Noradrenaline (α₁)'], ['Curves recorded', SER.filter(m => A.out[m].s.length).length + ' / 4'], ['Control EC50', fx(A.e0, 3) + ' µg'], ...A.pts.map(p => [`DR at ${MODS[p.m].short}`, fx(p.dr, 2)]), ['Schild slope', A.reg ? fx(A.reg.slope, 2) : '—'], ['pA2 (experimental)', fx(A.pA2, 2)], ['True pA2', fx(TRUE_PA2, 2)]],
+        text: 'Prazosin produced concentration-dependent, parallel right shifts of the noradrenaline log dose–response curve with no fall in the maximum. The Schild plot is linear with a slope close to 1, so the antagonism is simple and competitive, and pA2 ≈ 8.7 reflects the high affinity of prazosin for the α₁ adrenoceptor. The rat anococcygeus is used because it is a thin, almost purely α₁-innervated smooth muscle with a low spontaneous tone.'
+      };
+    }
+    window.MCP_PROBE = function () { const e = document.getElementById('answerIn'); return { given: e ? e.value : '', truth: TRUE_PA2, kind: 'number', tol: 3.5 }; };
+    const QUIZ = [
+      { q: 'The rat anococcygeus muscle is chosen for this assay because:', o: ['It is the largest smooth muscle in the rat', 'It is thin, quiescent and responds to noradrenaline almost entirely through α₁ adrenoceptors', 'It needs no oxygenation', 'It contains only β receptors'], a: 1 },
+      { q: 'pA2 is defined as:', o: ['−log of the agonist concentration giving 50% response', '−log of the molar antagonist concentration that makes a doubling of the agonist dose necessary', 'The slope of the Schild plot', 'log of the dose ratio'], a: 1 },
+      { q: 'Prazosin is selective for:', o: ['α₁ adrenoceptors', 'α₂ adrenoceptors', 'β₁ adrenoceptors', 'Muscarinic receptors'], a: 0 },
+      { q: 'In a Schild plot the y-axis is:', o: ['log dose ratio', 'log (DR − 1)', 'Response (mm)', 'log [agonist]'], a: 1 },
+      { q: 'For simple competitive antagonism the Schild slope is:', o: ['0', '0.5', '1', '2'], a: 2, e: 'With a slope of 1, pA2 equals pK\u2082, the negative log of the antagonist dissociation constant.' },
+      { q: 'If prazosin 10⁻⁹ M gives DR = 2, the single-point pA\u2093 is:', o: ['8', '9', '10', '11'], a: 1, e: 'log(DR − 1) − log[B] = log 1 − (−9) = 0 + 9 = 9.' },
+      { q: 'A fall in the maximum response with increasing antagonist would suggest:', o: ['Simple competitive antagonism', 'Non-competitive or irreversible antagonism', 'A more accurate pA2', 'Partial agonism of prazosin'], a: 1 },
+      { q: 'Why are the antagonist concentrations given in increasing order without washout?', o: ['Prazosin dissociates slowly, so washout is incomplete and later shifts would be underestimated', 'Prazosin is unstable', 'To save tissue', 'The Schild equation requires it'], a: 0 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

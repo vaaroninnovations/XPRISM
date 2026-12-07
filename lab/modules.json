@@ -352,11 +352,227 @@
   "description": "Choose the right sampling site for each species, calculate safe blood volumes, pick the correct tube and anticoagulant, and refine your technique."
  },
  {
-   "no": 51,
-   "level": "Basic",
-   "cat": "Isolated tissue",
-   "title": "Drugs on the Isolated Frog Heart",
-   "slug": "51-drugs-on-isolated-frog-heart",
-   "description": "Force and rate of the perfused frog heart under adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors."
-  }
+  "no": 45,
+  "level": "Basic",
+  "cat": "Bioassay",
+  "title": "Oxytocin Bioassay: Rat Uterus (Interpolation)",
+  "slug": "45-oxytocin-bioassay-rat-uterus-interpolation",
+  "description": "Graded oxytocin responses on isolated rat uterus; strength of an unknown sample read off the standard line."
+ },
+ {
+  "no": 46,
+  "level": "Basic",
+  "cat": "Bioassay",
+  "title": "Serotonin Bioassay: Rat Fundus (Three-Point)",
+  "slug": "46-serotonin-bioassay-rat-fundus-three-point",
+  "description": "Two standard doses and one test dose in a Latin square; potency by the three-point formula."
+ },
+ {
+  "no": 47,
+  "level": "Basic",
+  "cat": "Bioassay",
+  "title": "Acetylcholine Four-Point Bioassay: Rat Ileum",
+  "slug": "47-acetylcholine-four-point-bioassay-rat-ileum",
+  "description": "Two standard and two test doses in a 4 x 4 Latin square; parallelism check and potency ratio."
+ },
+ {
+  "no": 48,
+  "level": "Advanced",
+  "cat": "Isolated tissue",
+  "title": "pA2 of Prazosin: Rat Anococcygeus",
+  "slug": "48-pa2-prazosin-rat-anococcygeus",
+  "description": "Noradrenaline curves against three prazosin concentrations; Schild plot and pA2 value."
+ },
+ {
+  "no": 49,
+  "level": "Advanced",
+  "cat": "Isolated tissue",
+  "title": "pD2 Values of Agonists: Guinea-Pig Ileum",
+  "slug": "49-pd2-value-guinea-pig-ileum",
+  "description": "EC50 of histamine, acetylcholine and carbachol converted to molar pD2 values."
+ },
+ {
+  "no": 50,
+  "level": "Basic",
+  "cat": "Isolated tissue",
+  "title": "Spasmogens and Spasmolytics: Rabbit Jejunum",
+  "slug": "50-spasmogens-spasmolytics-rabbit-jejunum",
+  "description": "ACh, histamine and BaCl2 against atropine, mepyramine and papaverine; neurotropic vs musculotropic block."
+ },
+ {
+  "no": 51,
+  "level": "Basic",
+  "cat": "Isolated tissue",
+  "title": "Drugs on the Isolated Frog Heart",
+  "slug": "51-drugs-on-isolated-frog-heart",
+  "description": "Force and rate of the perfused frog heart under adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors."
+ },
+ {
+  "no": 52,
+  "level": "Basic",
+  "cat": "In-vivo",
+  "title": "Diuretic Activity: Lipschitz Test in Rats",
+  "slug": "52-diuretic-activity-lipschitz-test",
+  "description": "Urine volume and sodium and potassium excretion over 5 h after a saline load in rats given furosemide, hydrochlorothiazide or a test drug; Lipschitz value and saluretic index."
+ },
+ {
+  "no": 53,
+  "level": "Basic",
+  "cat": "In-vivo",
+  "title": "Analgesic Activity: Acetic Acid Writhing Test",
+  "slug": "53-analgesic-activity-acetic-acid-writhing",
+  "description": "Writhes counted for 20 min after 0.6% acetic acid i.p. in mice pretreated with aspirin, diclofenac or a test drug; percentage protection against peripheral pain."
+ },
+ {
+  "no": 54,
+  "level": "Basic",
+  "cat": "Calculations and statistics",
+  "title": "Dose Calculation in Pharmacological Experiments",
+  "slug": "54-dose-calculation-pharmacological-experiments",
+  "description": "Human to animal dose conversion by body surface area, dosing volumes from body weight, stock solutions and serial dilutions for an organ bath."
+ },
+ {
+  "no": 55,
+  "level": "Basic",
+  "cat": "Calculations and statistics",
+  "title": "Acute Oral Toxicity: LD50 from Given Data",
+  "slug": "55-ld50-from-given-data",
+  "description": "LD50 from mortality data by the arithmetical method of Karber and by Miller and Tainter probit analysis, with its 95% confidence limits."
+ },
+ {
+  "no": 56,
+  "level": "Basic",
+  "cat": "Calculations and statistics",
+  "title": "Pharmacokinetic Parameters from Plasma Data",
+  "slug": "56-pharmacokinetic-parameters-from-plasma-data",
+  "description": "Elimination rate constant, half-life, AUC by the trapezoidal rule, clearance, volume of distribution and oral bioavailability from plasma concentration-time data."
+ },
+ {
+  "no": 57,
+  "level": "Basic",
+  "cat": "Calculations and statistics",
+  "title": "Biostatistics I: Student's t-Test and ANOVA",
+  "slug": "57-biostatistics-t-test-anova",
+  "description": "Unpaired and paired Student's t-tests and one-way ANOVA with Dunnett's comparison on experimental pharmacology data."
+ },
+ {
+  "no": 58,
+  "level": "Basic",
+  "cat": "Calculations and statistics",
+  "title": "Biostatistics II: Chi-Square and Wilcoxon Signed-Rank Tests",
+  "slug": "58-biostatistics-chi-square-wilcoxon",
+  "description": "Chi-square test on a 2 × 2 table of protected animals, and the Wilcoxon signed-rank test on paired scores, with degrees of freedom and critical values."
+ },
+ {
+  "no": 59,
+  "level": "Basic",
+  "cat": "In-vivo",
+  "title": "Insulin Hypoglycaemia in Rabbits",
+  "slug": "59-insulin-hypoglycaemia-in-rabbits",
+  "description": "Blood glucose from the marginal ear vein of fasted rabbits for 5 h after standard and test insulin s.c.; fall in glucose, hypoglycaemic signs and relative potency."
+ },
+ {
+  "no": 60,
+  "level": "Basic",
+  "cat": "In-vivo",
+  "title": "Test for Pyrogens: Rabbit Method",
+  "slug": "60-test-for-pyrogens-rabbit-method",
+  "description": "Rectal temperature of three rabbits for 3 h after the test solution i.v.; the pass and fail limits of the pharmacopoeial pyrogen test, with a retest on five more rabbits."
+ },
+ {
+  "no": 61,
+  "level": "Basic",
+  "cat": "Isolated tissue",
+  "title": "Agonists and Antagonists on Guinea-Pig Ileum",
+  "slug": "61-agonists-antagonists-guinea-pig-ileum",
+  "description": "Acetylcholine and histamine responses of the guinea-pig ileum before and after atropine, mepyramine and papaverine; competitive versus non-competitive antagonism."
+ },
+ {
+  "no": 62,
+  "level": "Basic",
+  "cat": "Isolated tissue",
+  "title": "Saline Purgatives on Frog Intestine",
+  "slug": "62-saline-purgatives-frog-intestine",
+  "description": "Ligated sacs of frog intestine filled with magnesium sulphate, sodium sulphate or saline and weighed over 60 min; water drawn in by osmosis."
+ },
+ {
+  "no": 63,
+  "level": "Basic",
+  "cat": "Cell culture",
+  "title": "Antiallergic Activity: Mast Cell Stabilisation",
+  "slug": "63-antiallergic-mast-cell-stabilisation",
+  "description": "Rat peritoneal mast cells challenged with compound 48/80 after sodium cromoglycate or a test drug; intact and degranulated cells counted under the microscope and percentage protection."
+ },
+ {
+  "no": 64,
+  "level": "Advanced",
+  "cat": "In-vivo",
+  "title": "Oral Glucose Tolerance Test in Rats",
+  "slug": "64-oral-glucose-tolerance-test",
+  "description": "Tail-vein glucose at 0, 30, 60, 90 and 120 min after an oral glucose load in rats given glibenclamide, metformin or a test drug; area under the curve."
+ },
+ {
+  "no": 65,
+  "level": "Advanced",
+  "cat": "Neurobehavioural",
+  "title": "Irwin Test: Behavioural Observation Battery",
+  "slug": "65-irwin-test-observation-battery",
+  "description": "Scored observations of alertness, motor activity, posture, reflexes and autonomic signs in mice after graded doses; the profile of a CNS depressant and a stimulant."
+ },
+ {
+  "no": 66,
+  "level": "Advanced",
+  "cat": "In-vivo",
+  "title": "Acute Oral Toxicity: OECD 423 Acute Toxic Class",
+  "slug": "66-acute-oral-toxicity-oecd-423",
+  "description": "Stepwise dosing of three female rats at a time at 5, 50, 300 or 2000 mg/kg with 14-day observation, leading to the GHS category and LD50 cut-off."
+ },
+ {
+  "no": 67,
+  "level": "Advanced",
+  "cat": "In-vivo",
+  "title": "Rat ECG: Effects of Drugs on Lead II",
+  "slug": "67-rat-ecg-effects-of-drugs",
+  "description": "Lead II ECG of anaesthetised rats before and after adrenaline, propranolol, digoxin, verapamil and a test drug; heart rate, PR, QRS, QT and QTc."
+ },
+ {
+  "no": 68,
+  "level": "Research",
+  "cat": "Biochemical assays",
+  "title": "Protein Estimation: Bradford and Lowry Methods",
+  "slug": "68-protein-estimation-bradford-lowry",
+  "description": "Bovine serum albumin standard curves by Coomassie dye binding at 595 nm and Folin phenol at 660 nm; protein in tissue homogenates by both methods."
+ },
+ {
+  "no": 69,
+  "level": "Research",
+  "cat": "Biochemical assays",
+  "title": "Enzyme Assays: Acetylcholinesterase and α-Amylase",
+  "slug": "69-enzyme-assays-ache-amylase",
+  "description": "Ellman acetylcholinesterase activity at 412 nm and α-amylase activity by DNS reducing sugar at 540 nm; enzyme units and inhibition by donepezil and acarbose."
+ },
+ {
+  "no": 70,
+  "level": "Research",
+  "cat": "Cell culture",
+  "title": "SRB Assay: Cytotoxicity and GI50",
+  "slug": "70-srb-assay-cytotoxicity-gi50",
+  "description": "Sulforhodamine B staining of fixed cells in a 96-well plate after 48 h with a test compound; growth inhibition, GI50, TGI and LC50 by the NCI method."
+ },
+ {
+  "no": 71,
+  "level": "Research",
+  "cat": "Biochemical assays",
+  "title": "Enzyme Inhibition: IC50 and Type of Inhibition",
+  "slug": "71-enzyme-inhibition-ic50-kinetics",
+  "description": "Initial rates at several substrate and inhibitor concentrations; IC50, Michaelis-Menten constants, Lineweaver-Burk plots and the type of inhibition with Ki."
+ },
+ {
+  "no": 72,
+  "level": "Research",
+  "cat": "Molecular biology",
+  "title": "DNA Fragmentation Assay: Agarose Gel Laddering",
+  "slug": "72-dna-fragmentation-gel-laddering",
+  "description": "DNA from treated cells run on agarose with a ladder; apoptotic laddering in 180-bp steps against a necrotic smear, and the percentage of fragmented DNA."
+ }
 ]

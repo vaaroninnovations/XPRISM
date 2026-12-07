@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 57: Biostatistics I: Student's t-Test and ANOVA • XPRISM</title>
+  <meta name="description" content="Biostatistics practical: unpaired and paired Student's t-tests and one-way ANOVA with Dunnett's comparison applied to experimental pharmacology data.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="56-pharmacokinetic-parameters-from-plasma-data.html" title="Previous: Exp #56 Pharmacokinetic Parameters from Plasma Data">‹</a><a class="site-nav-btn" href="58-biostatistics-chi-square-wilcoxon.html" title="Next: Exp #58 Biostatistics II: Chi-Square and Wilcoxon Signed-Rank Tests">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #57</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 57</span>
+      <span>Examination 57: To Apply Student's t-Test and One-Way ANOVA to Experimental Pharmacology Data</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Student's t-Test and One-Way ANOVA</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">An effect you can see in a bar chart still has to be tested. This worksheet takes you through the three tests used on most undergraduate pharmacology data: the unpaired t-test for two independent groups, the paired t-test for before-and-after readings in the same animals, and one-way ANOVA with Dunnett's test when several treatments are compared against one control.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">Choosing the test</h3><p class="text-xs text-slate-600 leading-relaxed">Two independent groups: unpaired t. The same animals measured twice: paired t. Three or more groups: ANOVA first, and only then a post-hoc test. Running several t-tests instead inflates the false-positive rate.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">The formulae</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">SD = √(Σ(x−x̄)² ÷ (n−1))<br>SEM = SD ÷ √n<br>t = (x̄₁−x̄₂) ÷ SE(diff)<br>df = n₁+n₂−2<br>F = MS_between ÷ MS_within</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Reading the result</h3><p class="text-xs text-slate-600 leading-relaxed">Compare your calculated value with the critical value at the right degrees of freedom. p &lt; 0.05 means a difference this large would arise by chance less than once in twenty times if the groups were really alike.</p></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+    </div>
+
+    <!-- TAB 2: WORKSHEET -->
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
+        <div id="caseBody" style="padding:14px 16px"></div>
+        <div class="xb-fb" id="actionFeedback"><div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">ℹ</span><span id="feedbackText">Ready.</span></div></div>
+      </div>
+      <aside class="xb-side">
+        <div class="xb-now" id="progressBox"></div>
+        <details class="xb-card xb-man" open><summary>Quick reference</summary>
+          <table>
+            <tr><td>SD</td><td class="mono">√(Σ(x−x̄)²/(n−1))</td></tr>
+            <tr><td>SEM</td><td class="mono">SD/√n</td></tr>
+            <tr><td>Pooled SD²</td><td class="mono">((n₁−1)s₁²+(n₂−1)s₂²)/df</td></tr>
+            <tr><td>SE of difference</td><td class="mono">√(sp²(1/n₁+1/n₂))</td></tr>
+            <tr><td>t (unpaired), df 10</td><td class="mono">2.228 at p=0.05</td></tr>
+            <tr><td>t (paired), df 5</td><td class="mono">2.571 at p=0.05</td></tr>
+            <tr><td>F, df 2 and 15</td><td class="mono">3.68 at p=0.05</td></tr>
+            <tr><td>Dunnett, 2 vs control, df 15</td><td class="mono">2.44 at p=0.05</td></tr>
+          </table>
+          <p style="font-size:10.5px;color:#64748b;margin-top:4px">Enter t and F as positive numbers. All data are from a worked carrageenan paw oedema experiment with six rats per group.</p>
+        </details>
+        <div style="padding-top:2px;display:flex;flex-direction:column;gap:6px">
+          <button class="xb-btn" onclick="submitEvaluation()">Check my answers</button>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet →</button>
+            <button class="xb-btn sec" onclick="if(confirm('Clear all your answers?')) newWorksheet()">Restart</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div id="speedBtns" hidden></div>
+
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="border-b pb-4"><h2 class="text-xl font-bold text-slate-900">Observation Table: Significance Testing</h2><p class="text-xs text-slate-500">Worked data from a paw oedema experiment • values come from your worksheet</p></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="rawBox"></div>
+        <div id="extraBox"></div>
+        <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">Group means with SEM (paw oedema at 3 h, mL)</div><svg id="chartA" viewBox="0 0 640 240" class="w-full"></svg></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div><div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div><p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p></div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Biostatistics I</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #57 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">t-Test and ANOVA: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/worksheet.js"></script>
+  <script>
+    let ST = null;
+    const sumsq = (a, m) => a.reduce((s, x) => s + (x - m) ** 2, 0);
+    const CONFIG = {
+      start: 'Four parts: descriptive statistics, the unpaired t-test, the paired t-test, then one-way ANOVA.',
+      good: 'Well done. Your t and F values and your conclusions match the data.',
+      review: 'Check the items outlined in red. Most errors come from dividing by n instead of n−1, or from the wrong degrees of freedom.',
+      note: "The t-test asks whether two means differ by more than their scatter would explain. With three or more groups, ANOVA tests them together and keeps the overall false-positive rate at 5%; Dunnett's test then compares each treatment with the control only, which is the comparison an experiment of this design was built to make. A result that is statistically significant is not automatically important: always report the size of the effect alongside the p value.",
+      build(errs) {
+        const sd0 = 0.09 + errs * 0.03;
+        const g = (m, n = 6) => Array.from({ length: n }, () => r3(m + gauss() * sd0, 2));
+        const ctrl = g(0.62), t1 = g(0.41), t2 = g(0.30);
+        const mC = r3(mean(ctrl), 3), mT1 = r3(mean(t1), 3), mT2 = r3(mean(t2), 3);
+        const sC = r3(sd(ctrl), 3), sT1 = r3(sd(t1), 3), semC = r3(sem(ctrl), 4);
+        // unpaired t: control vs treatment 1
+        const n = 6, df = 2 * n - 2;
+        const sp2 = ((n - 1) * sC ** 2 + (n - 1) * sT1 ** 2) / df, se = Math.sqrt(sp2 * (2 / n));
+        const tU = r3(Math.abs(mC - mT1) / se, 3);
+        // paired t: writhing before and after in the same 6 mice
+        const before = g(28, 6).map(v => Math.round(v));
+        const after = before.map(v => Math.round(v - 9 - Math.random() * 5));
+        const d = before.map((v, i) => v - after[i]), mD = r3(mean(d), 3), sD = r3(sd(d), 3);
+        const tP = r3(mD / (sD / Math.sqrt(6)), 3), dfP = 5;
+        // one-way ANOVA on the three groups
+        const all = [ctrl, t1, t2], N = 18, kG = 3;
+        const grand = mean(all.flat());
+        const ssB = r3(all.reduce((s, a) => s + a.length * (mean(a) - grand) ** 2, 0), 4);
+        const ssW = r3(all.reduce((s, a) => s + sumsq(a, mean(a)), 0), 4);
+        const dfB = kG - 1, dfW = N - kG;
+        const msB = r3(ssB / dfB, 4), msW = r3(ssW / dfW, 4), F = r3(msB / msW, 3);
+        ST = { ctrl, t1, t2, mC, mT1, mT2, semC, sem1: r3(sem(t1), 4), sem2: r3(sem(t2), 4) };
+        const tbl = (head, rows) => tableHTML(head, rows);
+        return [
+          { tab: 'Descriptive', title: 'Mean, SD and SEM',
+            text: `Paw oedema at 3 h (mL) in six rats per group.${tbl(['Group', ...Array.from({ length: 6 }, (_, i) => 'R' + (i + 1))], [['Control', ...ctrl], ['Indomethacin', ...t1], ['Test drug', ...t2]])}`,
+            fields: [
+              Object.assign(num('mc', 'Control mean', mC, 0.006, 'mL'), { short: 'Mean control' }),
+              Object.assign(num('sc', 'Control standard deviation', sC, Math.max(sC * 0.06, 0.006), 'mL', 'Divide the sum of squared deviations by n−1, not n.'), { short: 'SD control' }),
+              Object.assign(num('ec', 'Control SEM', semC, Math.max(semC * 0.08, 0.004), 'mL', 'SD ÷ √6.'), { short: 'SEM control' }),
+              Object.assign(num('m1', 'Indomethacin mean', mT1, 0.006, 'mL'), { short: 'Mean indo' }),
+              Object.assign(num('m2', 'Test drug mean', mT2, 0.006, 'mL'), { short: 'Mean test' })
+            ] },
+          { tab: 'Unpaired t', title: 'Unpaired t-test: control against indomethacin',
+            text: 'Two independent groups of six rats. Pool the variances, find the standard error of the difference, then t.',
+            fields: [
+              Object.assign(num('df', 'Degrees of freedom', df, 0, '', 'n₁ + n₂ − 2.'), { short: 'df (unpaired)' }),
+              Object.assign(num('t', 'Calculated t', tU, Math.max(tU * 0.06, 0.15), '', 'Difference between the means ÷ the standard error of that difference.'), { short: 't (unpaired)' }),
+              pickF('sig', 'Against the critical value of 2.228, the difference is:', ['Significant, p < 0.05', 'Not significant, p > 0.05'], tU > 2.228 ? 'Significant, p < 0.05' : 'Not significant, p > 0.05', 'A calculated t above the critical value means p is below 0.05.')
+            ] },
+          { tab: 'Paired t', title: 'Paired t-test: before and after in the same animals',
+            text: `Writhes in 20 min, counted in the same six mice before and after a test drug.${tbl(['Mouse', ...Array.from({ length: 6 }, (_, i) => 'M' + (i + 1))], [['Before', ...before], ['After', ...after]])}<p style="margin-top:6px">Work on the six differences, not on the two sets of counts.</p>`,
+            fields: [
+              Object.assign(num('md', 'Mean of the differences', mD, Math.max(Math.abs(mD) * 0.03, 0.1), 'writhes'), { short: 'Mean diff' }),
+              Object.assign(num('sd', 'SD of the differences', sD, Math.max(sD * 0.07, 0.15), 'writhes'), { short: 'SD diff' }),
+              Object.assign(num('tp', 'Calculated paired t', tP, Math.max(tP * 0.07, 0.2), '', 'Mean difference ÷ (SD of differences ÷ √6).'), { short: 't (paired)' }),
+              Object.assign(num('dp', 'Degrees of freedom', dfP, 0, '', 'Number of pairs − 1.'), { short: 'df (paired)' })
+            ] },
+          { tab: 'ANOVA', title: 'One-way ANOVA across the three groups',
+            text: 'Use the paw oedema data from the first tab. Partition the total variation into the part between groups and the part within groups.',
+            fields: [
+              Object.assign(num('ssb', 'Sum of squares between groups', ssB, Math.max(ssB * 0.05, 0.004), '', 'Σ n(group mean − grand mean)².'), { short: 'SS between' }),
+              Object.assign(num('ssw', 'Sum of squares within groups', ssW, Math.max(ssW * 0.05, 0.004), '', 'Σ of squared deviations from each group’s own mean.'), { short: 'SS within' }),
+              Object.assign(num('f', 'F ratio', F, Math.max(F * 0.07, 0.5), '', 'MS between ÷ MS within, with df 2 and 15.'), { short: 'F' }),
+              pickF('fa', 'Against the critical F of 3.68, the groups:', ['Differ significantly', 'Do not differ significantly'], F > 3.68 ? 'Differ significantly' : 'Do not differ significantly'),
+              pickF('ph', 'Which post-hoc test compares several treatments against one control?', ["Dunnett's test", "Tukey's test", 'Chi-square test', 'Wilcoxon test'], "Dunnett's test", "Tukey compares every pair; Dunnett compares each treatment with the control only.")
+            ] }
+        ];
+      },
+      chart() {
+        if (!S.built || !ST) { barChart('chartA', { bars: [], empty: 'Work part 1 to see the groups' }); return; }
+        barChart('chartA', { yLabel: 'Paw oedema at 3 h (mL)', bars: [
+          { label: 'Control', v: ST.mC, e: ST.semC, color: PALETTE.slate, note: fx(ST.mC, 2) },
+          { label: 'Indomethacin', v: ST.mT1, e: ST.sem1, color: PALETTE.teal, note: fx(ST.mT1, 2) },
+          { label: 'Test drug', v: ST.mT2, e: ST.sem2, color: PALETTE.indigo, note: fx(ST.mT2, 2) }] });
+      },
+      summary() { return ST ? [['Design', 'Three groups, six rats each'], ['Error bars', 'Mean ± SEM']] : []; }
+    };
+    window.MCP_PROBE = function () { return wsProbe('Unpaired t', 't', 10); };
+    const QUIZ = [
+      { q: 'The standard deviation divides the sum of squared deviations by:', o: ['n', 'n − 1', 'n + 1', '√n'], a: 1 },
+      { q: 'The standard error of the mean equals:', o: ['SD × √n', 'SD ÷ √n', 'SD ÷ n', 'SD²'], a: 1 },
+      { q: 'Readings taken before and after treatment in the same animals are analysed by:', o: ['Unpaired t-test', 'Paired t-test', 'Chi-square test', 'One-way ANOVA'], a: 1 },
+      { q: 'Degrees of freedom for an unpaired t-test with six animals per group are:', o: ['5', '10', '11', '12'], a: 1 },
+      { q: 'Running several t-tests instead of ANOVA:', o: ['Raises the chance of a false positive', 'Is more sensitive', 'Needs fewer animals', 'Has no drawback'], a: 0 },
+      { q: 'The F ratio in one-way ANOVA is:', o: ['MS between ÷ MS within', 'MS within ÷ MS between', 'SS between ÷ SS within', 'Mean ÷ SD'], a: 0 },
+      { q: "Dunnett's test is used to compare:", o: ['Every pair of groups', 'Each treatment with the control', 'Two time points', 'Proportions'], a: 1 },
+      { q: 'p < 0.05 means:', o: ['The result is biologically important', 'A difference this large would arise by chance less than 5% of the time', 'The null hypothesis is proved false', 'The experiment is repeatable'], a: 1 },
+      { q: 'Error bars drawn as SEM rather than SD are:', o: ['Always larger', 'Smaller, and describe the precision of the mean', 'The same', 'Unrelated to n'], a: 1 }
+    ];
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>
