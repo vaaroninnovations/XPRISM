@@ -181,7 +181,7 @@ const ok = (name, cond, extra = '') => { results.push([cond ? 'PASS' : 'FAIL', n
   ok('student: forced password change', p.url().includes('/accounts/password/force/'));
   await gates(p, 'Riya@Student2026');
   ok('student: lands on assignments', p.url().endsWith('/student/'));
-  ok('student: sees 2 assignments', (await p.$$('text=/EXP #1[48]/')).length >= 2);
+  ok('student: sees 2 assignments', (await p.$$('text=/^Exp 1[48]$/')).length >= 2);
   await snap(p, 'student_dashboard');
   await p.click('a:has-text("Start")'); await p.waitForTimeout(1200);   // first in due order
   let bar = await p.textContent('#mcpBar');
@@ -218,8 +218,9 @@ const ok = (name, cond, extra = '') => { results.push([cond ? 'PASS' : 'FAIL', n
     await snap(p, 'student_exam');
     await p.click('#mcpSubmit'); await p.waitForSelector('#mcpModal:not(.hidden)');
     await p.click('#mcpModal [data-go]'); await p.waitForSelector('#mcpModal >> text=Submitted', { timeout: 10000 });
-    const exTxt = await p.textContent('#mcpModal');
-    ok('exam: submitted, answer within 10% accepted, viva scored', exTxt.includes('✓') && /Viva(\d+)\/\1/.test(exTxt.replace(/\s+/g, '')), exTxt.replace(/\s+/g, ' ').slice(0, 100));
+    // the feedback report: one .fb-part per scored part, its label in the h3 and its result in .fb-val
+    const exParts = await p.$$eval('#mcpModal .fb-part', ls => Object.fromEntries(ls.map(l => [l.querySelector('h3').firstChild.textContent.trim(), l.querySelector('.fb-val').textContent.trim()])));
+    ok('exam: submitted, answer within 10% accepted, viva scored', exParts.Unknown === 'Correct' && /^(\d+)\/\1$/.test(exParts.Viva || ''), JSON.stringify(exParts));
   }
   if (isExamFirst) { await doExam(); } else { await doPractical(); }
   await p.goto(BASE + '/student/');
