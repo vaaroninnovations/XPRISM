@@ -132,3 +132,43 @@ function labDrumTick(running, neutral, travel) {
   label.setAttribute('fill', colour);
   if (!LAB_STILL) document.getElementById('drumStripes').setAttribute('transform', `translate(${(-(travel % 20)).toFixed(1)} 0)`);
 }
+// Animals drawn inside a cage (<g class="labCageIn" data-w="cage width"> in the cage's own coordinates) are kept clear
+// of its walls: any animal whose body or tail would poke through the side of the tub is slid back inside. It runs on
+// every redraw, so modules can place their animals loosely.
+function labFitCages(root) {
+  (root || document).querySelectorAll('g.labCageIn').forEach(g => {
+    const w = +g.dataset.w, pad = +(g.dataset.pad || 10);
+    if (!w) return;
+    for (const c of g.children) {
+      const t = c.getAttribute('transform') || '';
+      if (c._lcfT === t) continue;
+      let b; try { b = c.getBBox(); } catch (e) { continue; }
+      if (!b || !b.width) continue;                          // not laid out yet (hidden tab): try again on the next redraw
+      const cm = c.transform && c.transform.baseVal.consolidate(), m = cm ? cm.matrix : { a: 1, c: 0, e: 0 };
+      const xs = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => m.a * x + m.c * y + m.e);
+      const L = Math.min(...xs), R = Math.max(...xs);
+      const dx = R - L > w - 2 * pad ? w / 2 - (L + R) / 2 : L < pad ? pad - L : R > w - pad ? w - pad - R : 0;
+      const nt = Math.abs(dx) > 0.5 ? `translate(${dx.toFixed(1)} 0) ${t}` : t;
+      if (nt !== t) c.setAttribute('transform', nt);
+      c._lcfT = nt;
+    }
+  });
+}
+if (typeof MutationObserver === 'function' && typeof document !== 'undefined') {
+  let labCageQ = false;
+  const labCageRun = () => { labCageQ = false; labFitCages(); };
+  const labCageObs = new MutationObserver(list => {
+    if (labCageQ) return;
+    for (const r of list) {
+      const n = r.target;
+      if (r.type === 'childList' ? r.addedNodes.length && n.closest && (n.closest('g.labCageIn') || n.querySelector && n.querySelector('g.labCageIn')) : n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('labCageIn')) {
+        labCageQ = true; queueMicrotask(labCageRun); return;
+      }
+    }
+  });
+  const labCageStart = () => labCageObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['transform'] });
+  if (document.body) labCageStart(); else document.addEventListener('DOMContentLoaded', labCageStart);
+  // a tab or station shown after drawing: lay out first, then fit
+  document.addEventListener('click', () => setTimeout(labFitCages, 0), true);
+  window.addEventListener('load', () => labFitCages());
+}

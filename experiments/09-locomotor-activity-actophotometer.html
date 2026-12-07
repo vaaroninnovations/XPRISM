@@ -901,10 +901,13 @@
         <g class="hot" data-act="${act}"><polygon points="${x},${y} ${x + w},${y} ${x + w - 8},${y + h} ${x + 8},${y + h}" fill="#0f172a" opacity=".35"/>
         <polygon points="${x + 10},${y + h - 26} ${x + w - 10},${y + h - 26} ${x + w - 8},${y + h} ${x + 8},${y + h}" fill="url(#bedding)"/>
         <polygon points="${x + 10},${y + h - 26} ${x + w - 10},${y + h - 26} ${x + w - 8},${y + h} ${x + 8},${y + h}" filter="url(#beddingF)"/></g>`;
+      // the side-view mouse runs about 39 units either side of its origin (tail included): keep every one clear of the walls
+      const sc = 1.3, ext = 39 * sc, lo = x + 12 + ext, hi = x + w - 12 - ext;
+      const per = Math.max(1, Math.ceil(mice.length / Math.ceil(mice.length / 5))), gap = per > 1 ? (hi - lo) / (per - 1) : 0;
       mice.forEach((m, k) => {
-        const per = Math.max(1, Math.floor((w - 30) / 44)), row = Math.floor(k / per), col = k % per;
-        const mx = x + 32 + col * ((w - 64) / Math.max(1, per - 1 || 1)) + (row % 2) * 16, my = y + h - 16 - row * 22;
-        s += `<g class="hot" data-act="${m.num && act !== 'stock' ? 'hm:' + m.id : act}" transform="translate(${mx.toFixed(1)} ${my}) scale(${mice.length > 6 ? 1.25 : 1.5})"><title>${m.num ? 'Mouse no. ' + m.num + ' — ' + MARKS[m.num].t : 'Unmarked mouse'}${m.dose ? ' • dosed ' + clockStr(m.dose.t) : ''}</title>${sideMouse(m, (k + m.id) % 2)}</g>`;
+        const row = Math.floor(k / per), col = k % per;
+        const mx = per === 1 ? (lo + hi) / 2 : Math.min(hi, lo + col * gap + (row % 2) * gap / 2), my = y + h - 16 - row * 22;
+        s += `<g class="hot" data-act="${m.num && act !== 'stock' ? 'hm:' + m.id : act}" transform="translate(${mx.toFixed(1)} ${my}) scale(${sc})"><title>${m.num ? 'Mouse no. ' + m.num + ' — ' + MARKS[m.num].t : 'Unmarked mouse'}${m.dose ? ' • dosed ' + clockStr(m.dose.t) : ''}</title>${sideMouse(m, (k + m.id) % 2)}</g>`;
       });
       s += `<g pointer-events="none"><polygon points="${x},${y} ${x + w},${y} ${x + w - 8},${y + h} ${x + 8},${y + h}" fill="url(#polyc)" stroke="#e2e8f0" stroke-width="1.6"/>
         <polygon points="${x + 14},${y + 6} ${x + 30},${y + 6} ${x + 22},${y + h - 6} ${x + 12},${y + h - 6}" fill="#fff" opacity=".16"/></g>
