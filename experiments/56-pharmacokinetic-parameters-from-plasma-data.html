@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Trapezoidal rule</h3><p class="text-xs text-slate-600 leading-relaxed">AUC to the last sample is the sum of the trapezoids between consecutive points. The tail beyond the last point is added as C_last ÷ k to give AUC from zero to infinity.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -260,7 +260,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let PK = null;
     // AUC to the last point by the trapezoidal rule
@@ -350,6 +353,38 @@
       { q: 'Tmax is:', o: ['The time of the highest plasma concentration', 'The half-life', 'The last sampling time', 'The time to steady state'], a: 0 },
       { q: 'A low oral bioavailability is most often explained by:', o: ['Incomplete absorption and first-pass metabolism', 'A long half-life', 'A large Cmax', 'A small Vd'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.start = 'Run the study on the bench, then work the four parts in order: each one uses a number from the one before it.';
+    CONFIG.protocol = { title: 'Run the pharmacokinetic study',
+      steps: ['Weigh each cannulated rat and work out its dose', 'Give the intravenous dose through the tail vein and start the clock', 'Take 0.2 mL of blood into heparinised tubes at each sampling time for 12 h', 'Centrifuge the samples and separate the plasma', 'Assay each plasma sample against the calibration standards', 'Repeat with the oral dose after a washout of one week', 'Plot ln C against time and fit the elimination line'],
+      traps: [{ t: 'Stop sampling once the peak has passed', note: 'sampling cut short', why: 'The late samples define the elimination rate; without them k and the tail of the AUC are guesses.' },
+              { t: 'Let the blood clot in plain tubes before spinning', note: 'samples clotted', why: 'Drug is trapped in the clot and the serum volume varies, so the concentrations scatter.' },
+              { t: 'Give the oral dose the day after the intravenous dose', note: 'no washout', why: 'Drug left from the first dose adds to the second curve and inflates the oral AUC.' }] };
+    CONFIG.bench = {
+      room: 'Pharmacokinetics laboratory', clock: [8, 0],
+      items: [
+        { id: 'bal', name: 'Animal balance', art: st => WB.balance({ kind: 'rat', g: st.show('bal').g, dp: 0 }) },
+        { id: 'syr', name: 'I.v. dose', art: () => WB.syringes({ n: 2, vials: [{ label: 'Drug 5 mg/mL i.v.' }] }) },
+        { id: 'tubes', name: 'Blood tubes', art: st => { const l = st.live('tubes'), k = l.frac != null ? Math.ceil(l.frac * 8) : st.did(2) ? 8 : 0; return WB.tubeRack({ n: 8, colors: Array.from({ length: 8 }, (_, i) => (i < k ? '#b91c1c' : null)), caps: '#16a34a', fill: 0.35 }); } },
+        { id: 'cent', name: 'Centrifuge', art: () => WB.centrifuge({ rpm: '4000' }) },
+        { id: 'hplc', name: 'HPLC', art: st => { const r = st.show('hplc').read; return WB.meter({ title: 'HPLC · UV DETECTOR', rows: r ? [[r[0].replace('Plasma, ', ''), r[1], 'µg/mL']] : [['Samples run', st.did(4) ? '24/24' : '0/24', '']] }); } },
+        { id: 'gav', name: 'Oral gavage', art: () => WB.syringes({ n: 2, gavage: true, vials: [{ label: 'Drug oral 5 mg/mL', color: '#fde68a' }] }) },
+        { id: 'pc', name: 'Computer', art: st => WB.computer({ chart: 'semilog', title: 'ln C vs time', drawn: st.did(6) }) }
+      ],
+      at: [
+        ['bal', 10, { type: 'weigh', kind: 'rat', who: ['cannulated rat'], range: [220, 260], say: 'Weigh the cannulated rat and write its weight to the nearest gram.' }],
+        ['syr', 2, () => ({ type: 'dose', from: 'w', who: ['cannulated rat'], drug: 'the intravenous dose', mgkg: PK.Dvi, conc: 5, say: `The intravenous dose is ${PK.Dvi} mg/kg from a 5 mg/mL solution. Work out the volume.` })],
+        ['tubes', 720, { type: 'wait', mins: 720, say: 'Sample 0.2 mL of blood at 0.5, 1, 2, 4, 6, 8 and 12 h. Watch the tubes fill as the day goes on.' }],
+        ['cent', 20, { type: 'wait', mins: 20, item: 'cent', say: 'Spin the samples for 20 min and separate the plasma.' }],
+        ['hplc', 120, () => ({ type: 'read', rows: [1, 2, 3, 4].map(i => [`Plasma, ${PK.T[i]} h`, PK.iv[i], 'µg/mL', 2]), say: 'The HPLC reports each plasma concentration. Write the first four in the notebook.' })],
+        ['gav', 10080, () => [
+          { type: 'wait', mins: 10080, item: 'gav', say: 'Wash out for one week before the oral dose.' },
+          { type: 'dose', from: 'w', who: ['cannulated rat'], drug: 'the oral dose', mgkg: PK.Dpo, conc: 5, say: `The oral dose is ${PK.Dpo} mg/kg from a 5 mg/mL suspension. Work out the volume.` }
+        ]],
+        ['pc', 20]
+      ],
+      traps: ['tubes', 'tubes', 'gav']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

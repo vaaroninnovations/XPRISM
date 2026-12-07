@@ -140,7 +140,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -161,10 +161,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Reading the pattern</h3><p class="text-xs text-slate-600 leading-relaxed">Competitive: Km rises, Vmax unchanged, lines meet on the y-axis. Non-competitive: Vmax falls, Km unchanged, lines meet on the x-axis. Uncompetitive: both fall, lines are parallel.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -262,7 +262,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let EK = null;
     const KINDS = { comp: 'Competitive', non: 'Non-competitive', un: 'Uncompetitive' };
@@ -304,7 +307,7 @@
         const lb = vs => { const f = linreg(S_.map(s => 1 / s), vs.map(v => 1 / v)); return { Vm: r3(1 / f.intercept, 1), Km: r3(f.slope / f.intercept, 1), f }; };
         const A = lb(vNo), B = lb(vWith);
         const KiCalc = kind === 'comp' ? r3(Iuse / (B.Km / A.Km - 1), 2) : null;
-        EK = { conc, inh, ic50, S_, vNo, vWith, A, B, kind, Iuse };
+        EK = { conc, vi, v0, inh, ic50, S_, vNo, vWith, A, B, kind, Iuse };
         const fields3 = [
           pickF('kind', 'From the way Km and Vmax moved, the inhibition is:', Object.values(KINDS), KINDS[kind],
                 'Competitive raises Km and leaves Vmax; non-competitive lowers Vmax and leaves Km; uncompetitive lowers both.'),
@@ -359,6 +362,31 @@
       { q: 'IC50 differs from Ki because IC50:', o: ['Depends on the substrate concentration used', 'Is always smaller', 'Cannot be measured', 'Applies only to competitive inhibitors'], a: 0 },
       { q: 'Competitive inhibition can be overcome by:', o: ['Raising the substrate concentration', 'Lowering the temperature', 'Adding more inhibitor', 'Diluting the enzyme'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.start = 'Run the assays on the bench, then three parts: the inhibition curve and IC50, the kinetics with and without inhibitor, then the diagnosis.';
+    CONFIG.protocol = { title: 'Run the inhibition assays',
+      steps: ['Make the inhibitor dilution series in assay buffer', 'Pre-incubate the enzyme with each inhibitor concentration at 37 °C for 10 min', 'Start each reaction with substrate and read the initial rate', 'Run the substrate series without inhibitor and again with a fixed inhibitor concentration', 'Express each rate as percentage inhibition of the uninhibited control', 'Plot inhibition against log concentration, and 1/v against 1/[S]'],
+      traps: [{ t: 'Read the rate after the reaction has slowed down', note: 'rate not initial', why: 'Once the substrate is being used up the rate falls for reasons that have nothing to do with the inhibitor.' },
+              { t: 'Leave out the tube without inhibitor', note: 'no uninhibited control', why: 'Percentage inhibition is measured against the uninhibited rate; without it there is nothing to compare with.' },
+              { t: 'Plot inhibition against concentration on a linear axis', note: 'linear concentration axis', why: 'The curve is sigmoid only against log concentration; on a linear axis the IC50 cannot be read reliably.' }] };
+    CONFIG.bench = {
+      room: 'Enzymology bench', clock: [9, 0],
+      items: [
+        { id: 'inh', name: 'Inhibitor series', art: () => WB.tubeRack({ n: 7, colors: ['#faf5ff', '#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc', '#a855f7', '#9333ea'], caps: '#7c3aed' }) },
+        { id: 'bath', name: 'Water bath, 37 °C', art: () => WB.waterBath({ temp: 37, tubes: 6, color: '#e9d5ff' }) },
+        { id: 'spec', name: 'Spectrophotometer', art: st => { const r = st.show('spec').read; return WB.spectro({ nm: st.did(2) || r ? 405 : '---', abs: r ? r[1] : undefined }); } },
+        { id: 'sub', name: 'Substrate series', art: () => WB.tubeRack({ n: 6, colors: ['#fefce8', '#fef9c3', '#fef08a', '#fde047', '#facc15', '#eab308'], caps: '#ca8a04' }) },
+        { id: 'calc', name: 'Calculator', art: () => WB.calculator() },
+        { id: 'pc', name: 'Computer', art: st => WB.computer({ chart: st.did(5) ? 'lb' : 'line', title: 'Lineweaver–Burk', drawn: st.did(5) }) }
+      ],
+      at: [
+        ['inh', 15],
+        ['bath', 10, { type: 'wait', mins: 10, say: 'Pre-incubate the enzyme with each inhibitor concentration for 10 min at 37 °C.' }],
+        ['spec', 20, () => ({ type: 'read', rows: [['Rate, no inhibitor', EK.v0, 'µmol/min', 2], ...[0, 2, 4, 6].map(i => [`Rate, ${EK.conc[i]} µM`, EK.vi[i], 'µmol/min', 2])], say: 'Start each reaction with substrate and read the initial rate.' })],
+        ['sub', 40], ['calc', 10], ['pc', 15]
+      ],
+      traps: ['spec', 'inh', 'pc']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

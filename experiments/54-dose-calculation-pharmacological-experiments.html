@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Dosing volume limits</h3><p class="text-xs text-slate-600 leading-relaxed">CCSEA limits: 10 mL/kg orally in rodents, 10 mL/kg i.p., 5 mL/kg s.c. and 5 mL/kg i.v. If your volume exceeds the limit, make the solution stronger rather than giving more.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -259,7 +259,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     // Paget and Barnes conversion factors: multiply a human mg/kg dose by the factor for the species.
     const SPECIES = [
@@ -268,7 +271,7 @@
       { k: 'gp', name: 'Guinea pig (400 g)', f: 5.2, wt: 0.4 },
       { k: 'rabbit', name: 'Rabbit (1.5 kg)', f: 3.1, wt: 1.5 }
     ];
-    let PLOT = null;
+    let PLOT = null, DC = null;
     const CONFIG = {
       start: 'Work through the four parts. Every figure you need is on the tab or in the quick reference.',
       good: 'Well done. Your conversions, volumes and dilutions are right.',
@@ -293,6 +296,7 @@
         const molW = 181.7, molar = r3(bathConc / 1000 / molW, 9);   // ACh chloride, g/mol; µg/mL -> g/L -> mol/L
         const dilFrom = stkUgMl, dilTo = r3(stkUgMl / 10, 2), dilVol = 10;
         const takeMl = r3(dilTo * dilVol / dilFrom, 2);
+        DC = { ratDose, ratWt, stock, humanMg };
         return [
           { tab: 'Species', title: 'Convert a human dose to each animal species',
             text: `A drug is given to adults at <b>${humanMg} mg</b> for a ${humanKg} kg person. Convert that to a dose per kg for each species using the Paget and Barnes factors in the quick reference.`,
@@ -342,6 +346,33 @@
       { q: 'A concentration in µg/mL is the same number as:', o: ['mg/L', 'g/L', 'mol/L', 'mg/mL'], a: 0 },
       { q: 'A dose converted by surface area should be treated as:', o: ['The final therapeutic dose', 'A starting dose for a pilot study', 'The toxic dose', 'The maximum tolerated dose'], a: 1 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.start = 'Prepare the doses on the bench, then work the four parts. Every figure you need is on the tab or in the quick reference.';
+    CONFIG.protocol = { title: 'Prepare the doses',
+      steps: ['Read the human dose and the conversion factor for the species off the chart', 'Weigh the rat on the animal balance', 'Read the strength of the solution on the stock bottle', 'Work out the dose in mg and the volume to inject', 'Draw the volume into a 1 mL syringe and expel the air', 'Weigh the powder and make the solution up to the mark in a volumetric flask', 'Add the acetylcholine to the organ bath and note the bath volume'],
+      traps: [{ t: 'Divide the human dose by 70 and give the rat the same mg/kg', note: 'mg/kg copied across species', why: 'Small animals clear drugs faster for their size; the dose is converted with the surface-area factor, not copied per kilogram.' },
+              { t: 'Enter the rat\'s weight in grams as if it were kilograms', note: 'grams taken as kilograms', why: 'A 200 g rat weighs 0.2 kg; using 200 makes the dose a thousand times too large.' },
+              { t: 'Dissolve the powder in the full final volume of water', note: 'solvent added before making up', why: 'The powder adds volume of its own, so the strength comes out low; dissolve it in part of the solvent and then make up to the mark.' }] };
+    CONFIG.bench = {
+      room: 'Dispensing bench', clock: [9, 0], calm: true,
+      items: [
+        { id: 'chart', name: 'Conversion chart', row: 'shelf', art: () => WB.poster({ title: 'Paget and Barnes', lines: ['human ↔ rat, mouse,', 'guinea pig, rabbit,', 'monkey, dog', 'dose by body surface'] }) },
+        { id: 'bal', name: 'Animal balance', art: st => WB.balance({ kind: 'rat', g: st.show('bal').g, dp: 0 }) },
+        { id: 'stock', name: 'Stock solution', art: st => WB.row([WB.bottle({ label: DC && st.did(1) ? `Drug ${DC.stock} mg/mL` : 'Drug stock solution', amber: true, color: '#a16207' }), WB.bottle({ label: 'ACh stock', color: '#f1f5f9' })], 6) },
+        { id: 'calc', name: 'Calculator', art: st => WB.row([WB.calculator(), WB.clipboard({ title: 'Dose sheet', written: st.did(3) ? 5 : 0, w: 90, h: 116 })], 8) },
+        { id: 'syr', name: 'Syringes', art: () => WB.syringes({ n: 2, fill: 0.3 }) },
+        { id: 'flask', name: 'Volumetric flask', art: () => WB.flask({ label: 'make up to mark', fill: 0.6, h: 110 }) },
+        { id: 'bath', name: 'Organ bath', art: () => WB.organBath() }
+      ],
+      at: [
+        ['chart', 5],
+        ['bal', 5, () => ({ type: 'weigh', kind: 'rat', who: ['rat'], weights: [DC.ratWt], say: 'Put the rat on the balance and write its weight to the nearest gram.' })],
+        ['stock', 2, () => ({ type: 'read', rows: [['Strength on the label', DC.stock, 'mg/mL', 0]], say: 'Read the strength off the stock bottle label.' })],
+        ['calc', 10, () => ({ type: 'dose', from: [DC.ratWt], who: ['rat'], drug: 'the drug', mgkg: DC.ratDose, conc: DC.stock, say: `The rat is to get ${DC.ratDose} mg/kg from the ${DC.stock} mg/mL stock. Work out the volume to inject.` })],
+        ['syr', 3], ['flask', 15], ['bath', 2]
+      ],
+      traps: ['chart', 'calc', 'flask']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

@@ -140,7 +140,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -161,10 +161,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The NCI formula</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">If T ≥ T₀: growth% = (T−T₀)/(C−T₀) × 100<br>If T &lt; T₀: growth% = (T−T₀)/T₀ × 100<br>C = untreated control at 48 h</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -259,7 +259,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let SR = null;
     const CONFIG = {
@@ -304,7 +307,7 @@
         };
         const gi = cross(50), tgi = cross(0), lc = cross(-50);
         const cyto = !isFinite(lc);
-        SR = { conc, growth, logc, gi, tgi, lc };
+        SR = { conc, growth, logc, gi, tgi, lc, T0, C, T };
         const plate = [[T0, T0, C, C, ...T.slice(0, 4)], [T0, T0, C, C, ...T.slice(0, 3), T[4]]];
         return [
           { tab: 'Plate', title: 'Read the plate',
@@ -356,6 +359,29 @@
       { q: 'A negative growth percentage means:', o: ['Less cell protein than at T₀, so cells have been lost', 'The reader is faulty', 'Growth was doubled', 'The blank was too high'], a: 0 },
       { q: 'Compared with MTT, SRB is not affected by:', o: ['Changes in metabolic rate', 'Cell number', 'Protein content', 'Incubation time'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.bench = {
+      room: 'Cell culture laboratory', clock: [9, 0],
+      items: [
+        { id: 'inc', name: 'CO₂ incubator', art: () => WB.oven({ co2: true, temp: 37, inside: 'plates' }) },
+        { id: 'tca', name: 'Cold TCA', art: () => WB.row([WB.iceBucket({ tubes: 3, cap: '#64748b' }), WB.bottle({ label: 'TCA 10%', color: '#f1f5f9' })], 4) },
+        { id: 'plate', name: 'Plate and pipette', art: st => WB.row([WB.pipette(), WB.plate({ cols: 12, color: st.did(5) ? ['#f9a8d4', '#f472b6', '#ec4899', '#db2777', '#be185d', '#9d174d'] : '#fde2e4' })], 6) },
+        { id: 'srb', name: 'SRB dye', art: () => WB.bottle({ label: 'SRB 0.4%', color: '#db2777' }) },
+        { id: 'wash', name: 'Wash bottles', art: () => WB.row([WB.bottle({ label: 'Acetic acid 1%', wash: true, color: '#f1f5f9' }), WB.bottle({ label: 'Water', wash: true, color: '#e0f2fe' })], 8) },
+        { id: 'reader', name: 'Tris and reader', art: st => { const on = st.did(7) || st.show('reader').read; return WB.row([WB.bottle({ label: 'Tris 10 mM', color: '#f1f5f9', w: 40, h: 76 }), WB.reader({ nm: on ? 565 : '---', wells: on ? '#ec4899' : '#cbd5e1' })], 6); } }
+      ],
+      at: [
+        ['inc', 1080, { type: 'wait', mins: 1080, say: 'Leave the cells overnight to attach.' }],
+        ['tca', 60, { type: 'wait', mins: 60, say: 'Fix the time-zero plate with cold TCA for 1 h.' }],
+        ['plate', 15],
+        ['inc', 2880, { type: 'wait', mins: 2880, say: 'Incubate for 48 h.' }],
+        ['tca', 60, { type: 'wait', mins: 60, say: 'Fix the cells with cold 10% TCA for 1 h.' }],
+        ['srb', 30, { type: 'wait', mins: 30, say: 'Stain with 0.4% SRB for 30 min.' }],
+        ['wash', 15],
+        ['reader', 15, () => ({ type: 'read', rows: [['Time-zero well', SR.T0, 'A565', 3], ['Untreated control well', SR.C, 'A565', 3], ...[0, 1, 2, 3].map(i => [`Drug ${SR.conc[i]} µM`, SR.T[i], 'A565', 3])], say: 'Dissolve the dye in Tris and read the wells at 565 nm.' })]
+      ],
+      traps: ['wash', 'tca', 'reader']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

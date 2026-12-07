@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Reading the result</h3><p class="text-xs text-slate-600 leading-relaxed">Compare your calculated value with the critical value at the right degrees of freedom. p &lt; 0.05 means a difference this large would arise by chance less than once in twenty times if the groups were really alike.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -257,7 +257,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let ST = null;
     const sumsq = (a, m) => a.reduce((s, x) => s + (x - m) ** 2, 0);
@@ -288,7 +291,7 @@
         const ssW = r3(all.reduce((s, a) => s + sumsq(a, mean(a)), 0), 4);
         const dfB = kG - 1, dfW = N - kG;
         const msB = r3(ssB / dfB, 4), msW = r3(ssW / dfW, 4), F = r3(msB / msW, 3);
-        ST = { ctrl, t1, t2, mC, mT1, mT2, semC, sem1: r3(sem(t1), 4), sem2: r3(sem(t2), 4) };
+        ST = { ctrl, t1, t2, before, mC, mT1, mT2, semC, sem1: r3(sem(t1), 4), sem2: r3(sem(t2), 4) };
         const tbl = (head, rows) => tableHTML(head, rows);
         return [
           { tab: 'Descriptive', title: 'Mean, SD and SEM',
@@ -347,6 +350,30 @@
       { q: 'p < 0.05 means:', o: ['The result is biologically important', 'A difference this large would arise by chance less than 5% of the time', 'The null hypothesis is proved false', 'The experiment is repeatable'], a: 1 },
       { q: 'Error bars drawn as SEM rather than SD are:', o: ['Always larger', 'Smaller, and describe the precision of the mean', 'The same', 'Unrelated to n'], a: 1 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.start = 'Collect and enter the data on the bench, then four parts: descriptive statistics, the unpaired t-test, the paired t-test, then one-way ANOVA.';
+    CONFIG.protocol = { title: 'Collect the data and choose the tests',
+      steps: ['Read each rat\'s paw volume at 3 h on the plethysmometer', 'Count the writhes in each mouse before and after the test drug', 'Enter every reading in the data sheet, one row per animal', 'Check each group for outliers and for similar spread', 'Choose the test from the design: two independent groups, paired readings, or more than two groups', 'Calculate each statistic and compare it with the critical value at P = 0.05'],
+      traps: [{ t: 'Compare the three paw groups with three separate t-tests', note: 'multiple t-tests', why: 'Each test carries a 5% false-positive risk, so three together run close to 14%; one-way ANOVA tests all three at once.' },
+              { t: 'Treat the before and after counts as two independent groups', note: 'pairing ignored', why: 'The same mice were counted twice; the unpaired test throws the pairing away and loses most of its power.' },
+              { t: 'Enter only each group\'s mean in the sheet', note: 'raw values lost', why: 'Every test needs the spread within the groups, which the means alone cannot give.' }] };
+    CONFIG.bench = {
+      room: 'Data room', clock: [11, 0],
+      items: [
+        { id: 'pleth', name: 'Plethysmometer', art: st => { const r = st.show('pleth').read; return WB.meter({ title: 'PLETHYSMOMETER', column: true, w: 170, rows: [['Volume', r ? r[1] : '0.00', 'mL']] }); } },
+        { id: 'jars', name: 'Writhing jars', art: st => { const l = st.live('jars'); return WB.jars(2, { state: l.m != null ? (l.on ? 'writhe' : null) : st.did(1) ? null : 'writhe' }); } },
+        { id: 'sheet', name: 'Data sheet', art: st => WB.clipboard({ title: 'Raw data', written: st.did(2) ? 8 : 0 }) },
+        { id: 'pc', name: 'Statistics PC', art: st => WB.computer({ chart: 'bars', title: 'Paw oedema, 3 h', drawn: st.did(3) }) },
+        { id: 'book', name: 'Statistics books', art: () => WB.books(['Statistical tables', 'Biostatistics']) },
+        { id: 'calc', name: 'Calculator', art: () => WB.calculator() }
+      ],
+      at: [
+        ['pleth', 30, () => ({ type: 'read', rows: [0, 1, 2].map(i => [`Paw volume, control rat ${i + 1}`, ST.ctrl[i], 'mL', 2]), say: 'Dip each control rat\'s paw to the ink mark and read the displaced volume.' })],
+        ['jars', 60, () => ({ type: 'count', mins: 20, item: 'jars', target: ST.before[0], what: 'writhes', label: 'mouse 1, before the drug', say: 'Count the writhes of mouse 1 for 20 min before it gets the test drug. Press <b>Count</b> or the Space bar for each one.' })],
+        ['sheet', 15], ['pc', 10], ['book', 5], ['calc', 20]
+      ],
+      traps: ['pc', 'book', 'sheet']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

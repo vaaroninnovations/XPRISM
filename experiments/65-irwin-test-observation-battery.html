@@ -140,7 +140,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -161,10 +161,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Why blind scoring</h3><p class="text-xs text-slate-600 leading-relaxed">The end point is a human judgement, so the observer must not know which animal had which dose. Unblinded scoring is the commonest source of a false positive in this test.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -263,6 +263,7 @@
   <script src="../assets/js/animal-art.js"></script>
   <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let IR = null;
     const SIGNS = [
@@ -366,6 +367,28 @@
       { q: 'Recording a sign as zero is:', o: ['A result that must be written down', 'Unnecessary', 'A sign of a failed experiment', 'Only done for controls'], a: 0 },
       { q: 'The reference depressant used is usually:', o: ['Diazepam', 'Amphetamine', 'Morphine', 'Atropine'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.bench = {
+      room: 'Behaviour room', clock: [9, 0],
+      items: [
+        { id: 'syr', name: 'Coded syringes', art: () => WB.syringes({ n: 4, vials: [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }] }) },
+        { id: 'bal', name: 'Animal balance', art: st => WB.balance({ kind: 'mouse', g: st.show('bal').g, dp: 1 }) },
+        { id: 'arena', name: 'Open arena', art: () => WB.arena() },
+        { id: 'grip', name: 'Grip grid', art: () => WB.grip() },
+        { id: 'sheet', name: 'Irwin score sheet', art: st => WB.clipboard({ title: 'Irwin scores', written: st.did(6) ? 8 : st.did(2) ? 3 : 0 }) },
+        { id: 'cage', name: 'Home cages', art: () => WB.cage({ kind: 'mouse', n: 3 }) }
+      ],
+      at: [
+        ['syr', 10],
+        ['bal', 10, { type: 'weigh', kind: 'mouse', n: 3, range: [22, 30], dp: 1, who: ['mouse A', 'mouse B', 'mouse C'], say: 'Weigh and mark three mice, to 0.1 g.' }],
+        ['arena', 2, { type: 'wait', mins: 2, say: 'Watch each mouse undisturbed for 2 min.' }],
+        ['syr', 2, { type: 'dose', from: 'w', who: ['mouse A', 'mouse B', 'mouse C'], drug: 'the coded dose', mlkg: 10, say: 'Every coded syringe is given at 10 mL/kg. Work out each volume.' }],
+        ['arena', 120, { type: 'wait', mins: 120, say: 'Observe in the arena at 15, 30, 60 and 120 min.' }],
+        ['grip', 5], ['sheet', 5],
+        ['cage', 1440, { type: 'wait', mins: 1440, say: 'Return the mice and look at them again at 24 h.' }]
+      ],
+      traps: ['syr', 'arena', 'sheet']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

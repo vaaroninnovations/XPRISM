@@ -140,7 +140,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -161,10 +161,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Calculation</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">corrected A = A − A_blank<br>A = slope × µg + intercept<br>µg = (A − intercept) ÷ slope<br>mg/mL = µg ÷ volume(µL) × dilution</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -261,7 +261,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let PR = null;
     const CONFIG = {
@@ -292,7 +295,7 @@
         // Lowry on the same samples: a little higher, as it usually reads
         const lowry = mgMl.map(v => r3(v * (1.06 + Math.random() * 0.06), 2));
         const diffPct = r3((lowry[0] - mgMl[0]) / mgMl[0] * 100, 1);
-        PR = { ugs, corr, fit, names, mgMl, lowry };
+        PR = { ugs, stdA, sampA, corr, fit, names, mgMl, lowry };
         return [
           { tab: 'Curve', title: 'Fit the BSA standard curve',
             visual: () => plateSVG([[blank, ...stdA], [null, ...sampA, null, null, null, null]], { colLabels: ['Blank', '2', '4', '6', '8', '10', '15', '20'], rowLabels: 'SH', values: true, dp: 3, max: Math.max(...stdA), hue: 'blue', cell: 40 }),
@@ -339,6 +342,24 @@
       { q: 'Detergents in the buffer interfere most with:', o: ['The Lowry method', 'The Bradford method', 'Neither method', 'Both equally'], a: 0 },
       { q: 'Enzyme activity is normally expressed:', o: ['Per mg of protein', 'Per mL of buffer', 'Per well', 'Per minute only'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.bench = {
+      room: 'Biochemistry bench', clock: [9, 30],
+      items: [
+        { id: 'std', name: 'BSA standards', art: () => WB.tubeRack({ n: 7, colors: ['#f8fafc'], caps: '#2563eb' }) },
+        { id: 'hom', name: 'Homogenates', art: () => WB.tubeRack({ n: 3, colors: ['#fecaca'], caps: '#b91c1c' }) },
+        { id: 'plate', name: 'Pipette and plate', art: st => WB.row([WB.pipette(), WB.plate({ cols: st.did(3) ? 10 : st.did(2) ? 10 : 0, color: st.did(3) ? ['#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#93c5fd', '#60a5fa', '#3b82f6'] : '#f1f5f9' })], 6) },
+        { id: 'reag', name: 'Bradford reagent', art: () => WB.bottle({ label: 'Bradford reagent', amber: true, color: '#7c2d12', w: 54, h: 96 }) },
+        { id: 'timer', name: 'Timer', art: st => { const l = st.live('timer'); return WB.timer({ text: l.m != null ? WB.mmss(l.m) : st.did(4) ? '05:00' : '00:00' }); } },
+        { id: 'reader', name: 'Plate reader', art: st => WB.reader({ nm: st.did(5) || st.show('reader').read ? 595 : '---', wells: st.did(5) || st.show('reader').read ? '#60a5fa' : '#cbd5e1' }) }
+      ],
+      at: [
+        ['std', 15], ['hom', 10], ['plate', 10], ['reag', 5],
+        ['timer', 5, { type: 'wait', mins: 5, say: 'Mix and leave at room temperature for 5 min.' }],
+        ['reader', 2, () => ({ type: 'read', rows: [...[0, 3, 6].map(i => [`BSA ${PR.ugs[i]} µg`, PR.stdA[i], 'A595', 3]), ...PR.names.map((n, i) => [n, PR.sampA[i], 'A595', 3])], say: 'Read the plate at 595 nm. Write down three of the standards and the three samples.' })]
+      ],
+      traps: ['reader', 'timer', 'reag']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

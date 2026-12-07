@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Magnesium and sulphate</h3><p class="text-xs text-slate-600 leading-relaxed">Both ions of magnesium sulphate are absorbed poorly, so the whole salt stays in the lumen. Magnesium also releases cholecystokinin, which adds a secretory and motor component in the intact animal.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -261,6 +261,7 @@
   <script src="../assets/js/animal-art.js"></script>
   <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let SP = null;
     const sacSVG = (sacs) => gutSacRack(sacs, { maxw: 560 });
@@ -348,6 +349,28 @@
       { q: 'Inconsistent blotting of the sacs causes:', o: ['Weight changes unrelated to osmosis', 'Tissue death', 'Leakage of the salt', 'No problem'], a: 0 },
       { q: 'In the intact animal magnesium salts also act by releasing:', o: ['Cholecystokinin', 'Gastrin', 'Insulin', 'Histamine'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    const SACS = [0, 1, 3, 4];                           // the four sacs on the bench: Ringer, MgSO₄, mannitol, NaCl
+    CONFIG.bench = {
+      room: 'Physiology bench', clock: [10, 0],
+      items: [
+        { id: 'tray', name: 'Dissection tray', art: st => WB.dissection({ frog: true, sacs: st.did(3) }) },
+        { id: 'ringer', name: 'Frog Ringer', art: () => WB.bottle({ label: 'Frog Ringer', color: '#dbeafe', w: 60, h: 110 }) },
+        { id: 'sols', name: 'Test solutions', art: () => WB.row(['Ringer', 'MgSO₄ 5%', 'Na₂SO₄ 5%', 'Mannitol 5%', 'NaCl 0.65%'].map(l => WB.bottle({ label: l, w: 40, h: 76, color: '#f1f5f9' })), 5) },
+        { id: 'bal', name: 'Analytical balance', art: st => { const r = st.show('bal').read; return WB.balance({ analytical: true, sac: !!r || !st.did(7), g: r ? r[1] : null }); } },
+        { id: 'beakers', name: 'Aerated beakers', art: st => { const l = st.live('beakers'), full = [0.05, 0.8, 0.7, 0.1], f = l.frac != null ? l.frac : st.did(7) ? 1 : st.did(6) ? 0.03 : 0; return WB.sacBeakers({ n: 4, swell: full.map(v => v * f), labels: ['Ringer', 'MgSO₄', 'Mannitol', 'NaCl'] }); } }
+      ],
+      at: [
+        ['tray', 5], ['ringer', 5], ['tray', 5], ['tray', 5], ['sols', 5],
+        ['bal', 5, () => ({ type: 'read', rows: SACS.map(i => [`${SP.SA[i].name.split(' (')[0]}, start`, SP.SA[i].start, 'g', 3]), say: 'Blot each sac and weigh it. Write each starting weight to 3 decimal places.' })],
+        ['beakers', 2],
+        ['bal', 60, () => [
+          { type: 'wait', mins: 60, item: 'beakers', say: 'Leave the sacs in aerated Ringer for 60 min. Watch them swell.' },
+          { type: 'read', rows: SACS.map(i => [`${SP.SA[i].name.split(' (')[0]}, 60 min`, SP.SA[i].wts[4], 'g', 3]), say: 'Remove, blot and weigh each sac at 60 min.' }
+        ]]
+      ],
+      traps: ['bal', 'sols', 'sols']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

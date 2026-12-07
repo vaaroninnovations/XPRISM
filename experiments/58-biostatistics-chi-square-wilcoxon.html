@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Direction of the test</h3><p class="text-xs text-slate-600 leading-relaxed">Chi-square is significant when the calculated value is <b>above</b> the critical value. Wilcoxon is the other way round: T must be <b>at or below</b> the critical value for significance.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -257,7 +257,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let CS = null;
     const CONFIG = {
@@ -335,6 +338,31 @@
       { q: 'The Wilcoxon statistic T is:', o: ['The smaller of the two signed-rank sums', 'The larger rank sum', 'The sum of all ranks', 'The mean rank'], a: 0 },
       { q: 'A Wilcoxon result is significant when T is:', o: ['At or below the critical value', 'Above the critical value', 'Equal to n', 'Zero only'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.start = 'Collect the data on the bench, then three parts: build the contingency table, calculate chi-square, then work the Wilcoxon signed-rank test.';
+    CONFIG.protocol = { title: 'Collect the counts and the scores',
+      steps: ['Give the test drug or vehicle to each group of mice and wait for the peak effect', 'Apply the corneal electrodes and deliver the maximal electroshock', 'Record each mouse as protected or not protected against hind-limb extension', 'Score stereotypy in the same eight rats before and after the test drug', 'Lay out the 2 × 2 table of protected and not protected counts', 'Look up the critical values for chi-square and the signed-rank test'],
+      traps: [{ t: 'Tabulate the percentage protected instead of the counts', note: 'percentages tabulated', why: 'Chi-square is calculated on counts; percentages hide the group sizes and give the wrong statistic.' },
+              { t: 'Shock the mice before the drug has reached its peak', note: 'shock given too early', why: 'Protection is tested at the time of peak effect; too early, and an active drug looks inactive.' },
+              { t: 'Analyse the stereotypy scores with a paired t-test', note: 'ordinal scores treated as measurements', why: 'Scores of 0 to 6 are ranks, not measurements; the signed-rank test makes no assumption about their spacing.' }] };
+    CONFIG.bench = {
+      room: 'Data room', clock: [9, 30], calm: true,
+      items: [
+        { id: 'syr', name: 'Drug and vehicle', art: () => WB.syringes({ n: 2, vials: [{ label: 'Vehicle' }, { label: 'Test drug' }] }) },
+        { id: 'ecs', name: 'Electroconvulsiometer', art: () => WB.meter({ title: 'ELECTROCONVULSIOMETER', knobs: true, leads: true, w: 200, rows: [['Current', '50', 'mA'], ['Duration', '0.2', 's']] }) },
+        { id: 'sheet', name: 'Record sheet', art: st => WB.clipboard({ title: 'Protected?', written: st.did(2) ? 8 : 0 }) },
+        { id: 'cage', name: 'Stereotypy cage', art: () => WB.cage({ kind: 'rat', n: 2 }) },
+        { id: 'pc', name: 'Computer', art: st => WB.computer({ chart: 'bars', title: '2 × 2 table', drawn: st.did(4) }) },
+        { id: 'book', name: 'Statistical tables', art: () => WB.books(['Statistical tables']) }
+      ],
+      at: [
+        ['syr', 60, { type: 'wait', mins: 60, say: 'Wait for the peak effect of the drug, 60 min after dosing.' }],
+        ['ecs', 10], ['sheet', 5],
+        ['cage', 90, { type: 'wait', mins: 90, say: 'Score the rats for 90 min after the drug.' }],
+        ['pc', 10], ['book', 5]
+      ],
+      traps: ['pc', 'ecs', 'book']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

@@ -140,7 +140,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -161,10 +161,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Where each drug acts</h3><p class="text-xs text-slate-600 leading-relaxed">Rate is set at the sinus node, PR at the AV node, QRS by His-Purkinje conduction and QT by ventricular repolarisation. Each interval points at a different part of the heart.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -264,6 +264,7 @@
   <script src="../assets/js/animal-art.js"></script>
   <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let EC = null;
     const CONFIG = {
@@ -353,6 +354,24 @@
       { q: 'Propranolol causes:', o: ['Bradycardia', 'Tachycardia', 'Widened QRS', 'No change in rate'], a: 0 },
       { q: 'The rat ECG characteristically lacks:', o: ['A distinct ST segment', 'A P wave', 'A QRS complex', 'A T wave'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.bench = {
+      room: 'Cardiovascular laboratory', clock: [10, 0],
+      items: [
+        { id: 'pad', name: 'Heating pad', art: st => WB.heatPad({ leads: st.did(1) }) },
+        { id: 'ecg', name: 'ECG recorder', art: st => WB.ecgRec({ trace: st.did(3) || st.live('ecg').frac != null, speed: st.did(2) ? '100 mm/s' : '25 mm/s' }) },
+        { id: 'syr', name: 'Drugs i.v.', art: () => WB.syringes({ n: 3, vials: [{ label: 'Adren-aline' }, { label: 'Propra-nolol' }, { label: 'Digoxin' }, { label: 'Vera-pamil' }] }) },
+        { id: 'sheet', name: 'Measuring sheet', art: st => WB.clipboard({ title: 'RR · PR · QRS · QT', graph: 'ecg', drawn: st.did(4), w: 120, h: 132 }) }
+      ],
+      at: [
+        ['pad', 15], ['pad', 5], ['ecg', 2], ['ecg', 1],
+        ['ecg', 2, { type: 'wait', mins: 2, say: 'Record a stable baseline for 2 min.' }],
+        ['syr', 1],
+        ['ecg', 5, { type: 'wait', mins: 5, say: 'Watch the trace and record at the peak of the response.' }],
+        ['sheet', 15]
+      ],
+      traps: ['ecg', 'pad', 'sheet']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

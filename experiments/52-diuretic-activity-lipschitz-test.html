@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">What the ions say</h3><p class="text-xs text-slate-600 leading-relaxed">A high Na⁺/K⁺ ratio marks a saluretic that spares potassium. A Cl⁻ loss well below Na⁺ + K⁺ points to carbonic anhydrase inhibition, since bicarbonate leaves instead of chloride.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -262,6 +262,7 @@
   <script src="../assets/js/animal-art.js"></script>
   <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let DI = null;
     const CONFIG = {
@@ -361,6 +362,40 @@
       { q: 'Urine volume is expressed per 100 g because:', o: ['Body weight determines basal urine output', 'The cage floor area varies', 'It simplifies the arithmetic', 'Of pharmacopoeial rules'], a: 0 },
       { q: 'Rats are fasted before the test to:', o: ['Stop food and faeces contaminating the urine', 'Increase the drug effect', 'Reduce body weight', 'Prevent vomiting'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    // one rat from each of three groups is followed by hand: control, furosemide and the test drug
+    const R3 = () => [DI.G[0], DI.G[1], DI.G[4]];
+    CONFIG.bench = {
+      room: 'Metabolism room', clock: [8, 30],
+      items: [
+        { id: 'stock', name: 'Stock cage', art: () => WB.cage({ kind: 'rat', n: 3 }) },
+        { id: 'bal', name: 'Animal balance', art: st => WB.balance({ kind: 'rat', g: st.show('bal').g, dp: 0 }) },
+        { id: 'drugs', name: 'Drugs and vehicle', art: () => WB.syringes({ n: 3, vials: [{ label: 'Furo 2 mg/mL' }, { label: 'HCTZ' }, { label: 'Urea' }, { label: 'Test 40 mg/mL' }] }) },
+        { id: 'saline', name: 'Saline load', art: () => WB.row([WB.flask({ label: 'Saline 0.9%' }), WB.syringes({ n: 2, gavage: true })], 4) },
+        { id: 'metab', name: 'Metabolism cages', art: st => {
+          const lv = st.live('metab'), full = DI && (st.did(5) || lv.frac != null) ? R3().map(g => g.ml) : null;
+          return WB.metabCages({ n: 3, ml: lv.frac != null && full ? full.map(v => v * lv.frac) : st.did(5) && full ? full : st.did(4) ? [0.1, 0.1, 0.1] : [] });
+        } },
+        { id: 'flame', name: 'Flame photometer', art: st => { const r = st.show('flame').read; return WB.meter({ title: 'FLAME PHOTOMETER', knobs: true, rows: r ? [[r[0].split(',')[0], r[1], 'mEq/L']] : st.did(6) && DI ? [['Na⁺ test', fx(DI.ion.tst.na, 0), 'mEq/L'], ['K⁺ test', fx(DI.ion.tst.k, 0), 'mEq/L']] : [['Na⁺', '- - -', 'mEq/L'], ['K⁺', '- - -', 'mEq/L']] }); } },
+        { id: 'book', name: 'Lab notebook', art: st => WB.clipboard({ title: 'Urine volumes', written: st.did(5) ? 6 : 0 }) }
+      ],
+      at: [
+        ['bal', 15, () => ({ type: 'weigh', kind: 'rat', who: ['control rat', 'furosemide rat', 'test-drug rat'], weights: R3().map(g => g.w[0]), say: 'Weigh one rat from each group (control, furosemide, test drug) and write each weight in the notebook to the nearest gram.' })],
+        ['stock', 1080, { type: 'wait', mins: 1080, say: 'Fast the rats for 18 h. Water stays in the cage. Speed the clock up if you like.' }],
+        ['drugs', 10, [
+          { type: 'dose', from: () => [DI.G[1].w[0]], kind: 'rat', who: ['furosemide rat'], drug: 'furosemide', mgkg: 10, conc: 2, say: 'Furosemide is given at 10 mg/kg from a 2 mg/mL solution. Work out the volume for the furosemide rat.' },
+          { type: 'dose', from: () => [DI.G[4].w[0]], kind: 'rat', who: ['test-drug rat'], drug: 'test drug', mgkg: 200, conc: 40, say: 'The test drug is given at 200 mg/kg from a 40 mg/mL suspension. Work out the volume for the test rat.' }
+        ]],
+        ['saline', 10, { type: 'dose', from: 'w', kind: 'rat', who: ['control rat', 'furosemide rat', 'test-drug rat'], drug: 'saline load', mlkg: 25, say: 'Every rat gets the same oral saline load of 25 mL/kg. Work out each volume.' }],
+        ['metab', 5],
+        ['metab', 300, () => [
+          { type: 'wait', mins: 300, item: 'metab', say: 'Collect urine for 5 h. Watch the cylinders fill.' },
+          { type: 'read', item: 'metab', rows: R3().map((g, i) => [`Cylinder ${i + 1}, ${['control', 'furosemide', 'test drug'][i]}`, g.ml, 'mL', 2]), say: 'Read each collecting cylinder and write the volume in the notebook.' }
+        ]],
+        ['flame', 40, () => ({ type: 'read', rows: [['Na⁺, control', DI.ion.ctl.na, 'mEq/L', 0], ['K⁺, control', DI.ion.ctl.k, 'mEq/L', 0], ['Na⁺, test drug', DI.ion.tst.na, 'mEq/L', 0], ['K⁺, test drug', DI.ion.tst.k, 'mEq/L', 0]], say: 'Aspirate each pooled urine sample and write the sodium and potassium readings in the notebook.' })]
+      ],
+      traps: ['saline', 'metab', 'book']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

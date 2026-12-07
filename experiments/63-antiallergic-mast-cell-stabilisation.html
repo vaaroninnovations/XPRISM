@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The arithmetic</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">degranulation% =<br>degranulated ÷ total × 100<br><br>protection% =<br>(Dc − Dt) ÷ Dc × 100</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -256,7 +256,10 @@
   </div>
 
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let MC = null;
     const CONFIG = {
@@ -347,6 +350,28 @@
       { q: 'An intact mast cell appears:', o: ['Round with a smooth outline and dense granules', 'Ragged with scattered granules', 'Without a nucleus', 'Colourless'], a: 0 },
       { q: 'Cromoglycate is given prophylactically because it:', o: ['Does not antagonise histamine already released', 'Is rapidly absorbed', 'Causes sedation', 'Is a bronchodilator'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    CONFIG.bench = {
+      room: 'Cell pharmacology bench', clock: [9, 0],
+      items: [
+        { id: 'rat', name: 'Peritoneal lavage', art: () => WB.dissection({ rat: true }) },
+        { id: 'tubes', name: 'Cell tubes', art: () => WB.tubeRack({ n: 5, colors: ['#f1f5f9'], caps: '#64748b' }) },
+        { id: 'bath', name: 'Water bath', art: () => WB.waterBath({ temp: 37, tubes: 5, color: '#f1f5f9' }) },
+        { id: 'c4880', name: 'Compound 48/80', art: () => WB.bottle({ label: 'Compound 48/80', w: 40, h: 74, color: '#f1f5f9', cap: '#991b1b' }) },
+        { id: 'ice', name: 'Ice bucket', art: () => WB.iceBucket({ tubes: 5 }) },
+        { id: 'stain', name: 'Toluidine blue', art: () => WB.bottle({ label: 'Toluidine blue', amber: true, color: '#4c1d95', w: 44, h: 82 }) },
+        { id: 'micro', name: 'Microscope', art: () => WB.microscope() }
+      ],
+      at: [
+        ['rat', 20], ['tubes', 5],
+        ['bath', 15, { type: 'wait', mins: 15, say: 'Incubate each drug tube with its drug for 15 min at 37 °C.' }],
+        ['c4880', 2],
+        ['ice', 10, { type: 'wait', mins: 10, item: 'bath', say: 'Incubate a further 10 min at 37 °C, then stop the tubes on ice.' }],
+        ['stain', 5],
+        ['micro', 30, () => ({ type: 'read', rows: [1, 4].flatMap(g => MC.G[g].fields.map((v, f) => [`${g === 1 ? 'Challenge only' : 'Test extract'}, field ${f + 1}`, v, 'of 100', 0])), say: 'Count 100 mast cells in each field and note how many are degranulated.' })]
+      ],
+      traps: ['c4880', 'ice', 'micro']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

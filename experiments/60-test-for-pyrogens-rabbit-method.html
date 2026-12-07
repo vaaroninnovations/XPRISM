@@ -139,7 +139,7 @@
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
     </div>
   </div>
@@ -160,10 +160,10 @@
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The modern alternative</h3><p class="text-xs text-slate-600 leading-relaxed">The LAL test detects bacterial endotoxin in vitro and has replaced the rabbit for most products, but it answers a narrower question: it sees endotoxin, not every pyrogen.</p></div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: EXPERIMENT BENCH -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -263,6 +263,7 @@
   <script src="../assets/js/animal-art.js"></script>
   <script src="../assets/js/invivo-art.js"></script>
   <script src="../assets/js/worksheet.js"></script>
+  <script src="../assets/js/workbench.js"></script>
   <script>
     let PY = null;
     const CONFIG = {
@@ -354,6 +355,33 @@
       { q: 'A rabbit whose temperature falls contributes:', o: ['Zero to the summed response', 'A negative value', 'Its baseline', 'It is excluded'], a: 0 },
       { q: 'The LAL test detects:', o: ['Bacterial endotoxin', 'All pyrogens', 'Particulate matter', 'Residual solvents'], a: 0 }
     ];
+    // ---------- the experiment bench ----------
+    const RW = [];                                       // rabbit weights for the injection, set once per run
+    CONFIG.bench = {
+      room: 'Pyrogen test room', clock: [7, 30],
+      items: [
+        { id: 'oven', name: 'Hot-air oven', art: () => WB.oven({ temp: 250 }) },
+        { id: 'pen', name: 'Rabbit pens', art: () => WB.rabbitPen({ n: 3 }) },
+        { id: 'hold', name: 'Restrainer and probe', art: st => { const r = st.show('hold').read; return WB.restrainer({ probe: 'rectal', temp: r ? r[1] : st.did(2) && PY ? fx(PY.first[0].base, 1) : '--.-' }); } },
+        { id: 'bath', name: 'Water bath', art: () => WB.waterBath({ temp: 37, tubes: 3, color: '#e0f2fe' }) },
+        { id: 'syr', name: 'Test solution', art: () => WB.syringes({ n: 2, vials: [{ label: 'Test sample' }] }) },
+        { id: 'sheet', name: 'Temperature chart', art: st => WB.clipboard({ title: 'Rectal temp', graph: 'line', drawn: st.did(6) }) }
+      ],
+      at: [
+        ['oven', 30, { type: 'wait', mins: 30, say: 'Heat the glassware at 250 °C for 30 min.' }],
+        ['pen', 960, { type: 'wait', mins: 960, say: 'House the rabbits in the test room overnight without food.' }],
+        ['hold', 5],
+        ['hold', 30, () => ({ type: 'read', rows: PY.first.map(r => [`Rabbit ${r.id}, baseline`, r.base, '°C', 1]), say: 'Read each rabbit\'s baseline rectal temperature off the probe.' })],
+        ['bath', 10, { type: 'wait', mins: 10, say: 'Warm the test solution to 37 °C.' }],
+        ['syr', 10, () => ({ type: 'dose', from: PY.first.map((_, i) => RW[i] || (RW[i] = Math.round(1700 + Math.random() * 800))), who: PY.first.map(r => `rabbit ${r.id}`), drug: 'the test solution', mlkg: 10, say: 'Inject 10 mL/kg into the marginal ear vein. Work out each volume.' })],
+        ['hold', 180, () => [
+          { type: 'wait', mins: 180, say: 'Record the rectal temperature every 30 min for 3 h.' },
+          { type: 'read', rows: PY.first.map(r => [`Rabbit ${r.id}, highest`, r.max, '°C', 1]), say: 'Read each rabbit\'s highest temperature from its record.' }
+        ]],
+        ['sheet', 10]
+      ],
+      traps: ['oven', 'syr', 'sheet']
+    };
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>
