@@ -193,6 +193,18 @@
     scene.appendChild(dock);
     dock.appendChild(c);
     // the controls take the place of the empty bench front: cut the drawing to just below its lowest item
+    // keep the card's notes together, so on wide screens they can sit as one block beside the controls
+    var group = function () {
+      var notes = [], k;
+      for (k = 0; k < ctx.children.length; k++) if (ctx.children[k].classList.contains('note')) notes.push(ctx.children[k]);
+      if (!notes.length) return;
+      var box = document.createElement('div');
+      box.className = 'xb-notes';
+      ctx.appendChild(box);
+      for (k = 0; k < notes.length; k++) box.appendChild(notes[k]);
+    };
+    group();
+    if (window.MutationObserver) new MutationObserver(group).observe(ctx, { childList: true });
     var svg = scene.querySelector('svg#scene');
     if (svg && !svg.hasAttribute('data-trim')) svg.setAttribute('data-trim', '300');
   }
