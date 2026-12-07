@@ -181,9 +181,23 @@
     }, 60);
   }
 
+  /* ---------- the step's controls (the #ctx card) sit in the dark band under the bench drawing ----------
+     so what you do next is next to what you do it to, not in the panels below the bench */
+  function dockControls(v) {
+    var ctx = document.getElementById('ctx'), scene = v.querySelector('.xb-scene');
+    if (!ctx || !scene) return;
+    var c = ctx.closest('.xb-card');
+    if (!c || scene.contains(c)) return;
+    var dock = document.createElement('div');
+    dock.className = 'xb-dock';
+    scene.appendChild(dock);
+    dock.appendChild(c);
+  }
+
   function start() {
     var v = document.getElementById('viewExperiment');
     if (!v) return;
+    dockControls(v);
     fit();
     window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
