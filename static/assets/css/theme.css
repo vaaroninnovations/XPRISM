@@ -507,6 +507,21 @@ body #viewExperiment .xb-dock .xb-ctx .xb-btn { padding: 5px 10px; }
   body #viewExperiment .xb-dock .xb-ctx > .xb-notes > .note:first-child { margin-top: 0; }
 }
 
+/* the panel under the bench: the next-step box, manual and buttons stacked on the left, the protocol checklist
+   beside them in two columns, so the panel is no taller than it needs to be */
+@media (min-width: 1000px) {
+  body #viewExperiment > aside.xb-side:has(#checklist) {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) !important; row-gap: 0 !important; column-gap: 14px !important;
+    grid-auto-flow: row dense; align-items: start;
+  }
+  body #viewExperiment > aside.xb-side:has(#checklist) > * { grid-column: 1; margin-bottom: 10px; }
+  body #viewExperiment > aside.xb-side:has(#checklist) > :last-child { margin-bottom: 0; }
+  body #viewExperiment > aside.xb-side:has(#checklist) > :has(#checklist) { grid-column: 2; grid-row: 1 / span 30; margin-bottom: 0; }
+  body #viewExperiment > aside.xb-side #checklist { column-count: 2; column-gap: 22px; }
+  body #viewExperiment > aside.xb-side #checklist li { break-inside: avoid; }
+  body #viewExperiment > aside.xb-side #checklist li.grp { break-after: avoid; }
+}
+
 /* opt-in (<div id="viewExperiment" class="xb-side ...">): on desktop the control panel stays
    to the right of the bench instead of underneath it */
 @media (min-width: 1200px) {
