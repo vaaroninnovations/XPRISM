@@ -14,690 +14,698 @@
   "no": 2,
   "level": "Basic",
   "cat": "Foundations",
+  "title": "Laboratory Animals Used in Pharmacology",
+  "slug": "02-laboratory-animals-in-pharmacology",
+  "description": "Turn the laboratory animals through 360° in a 3D atlas and learn each species' features, normal values, handling and uses."
+ },
+ {
+  "no": 3,
+  "level": "Basic",
+  "cat": "Foundations",
   "title": "Salt Solutions and Organ Bath Setup",
-  "slug": "02-salt-solutions-organ-bath-setup",
+  "slug": "03-salt-solutions-organ-bath-setup",
   "description": "Choose and prepare physiological salt solutions, set the bath conditions and mount an isolated tissue.",
   "was": [
    "42-salt-solutions-organ-bath-setup"
   ]
  },
  {
-  "no": 3,
+  "no": 4,
   "level": "Basic",
   "cat": "Foundations",
   "title": "Blood Collection Techniques",
-  "slug": "03-blood-collection-techniques",
+  "slug": "04-blood-collection-techniques",
   "description": "Choose the right sampling site for each species, calculate safe blood volumes, pick the correct tube and anticoagulant, and refine your technique.",
   "was": [
    "44-blood-collection-techniques"
   ]
  },
  {
-  "no": 4,
+  "no": 5,
   "level": "Basic",
   "cat": "Foundations",
   "title": "Dose Calculation in Pharmacological Experiments",
-  "slug": "04-dose-calculation-pharmacological-experiments",
+  "slug": "05-dose-calculation-pharmacological-experiments",
   "description": "Human to animal dose conversion by body surface area, dosing volumes from body weight, stock solutions and serial dilutions for an organ bath.",
   "was": [
    "54-dose-calculation-pharmacological-experiments"
   ]
  },
  {
-  "no": 5,
+  "no": 6,
   "level": "Basic",
   "cat": "Foundations",
   "title": "Acute Oral Toxicity: LD50 from Given Data",
-  "slug": "05-ld50-from-given-data",
+  "slug": "06-ld50-from-given-data",
   "description": "LD50 from mortality data by the arithmetical method of Karber and by Miller and Tainter probit analysis, with its 95% confidence limits.",
   "was": [
    "55-ld50-from-given-data"
   ]
  },
  {
-  "no": 6,
+  "no": 7,
   "level": "Advanced",
   "cat": "Foundations",
   "title": "Animal Ethics: IAEC Protocol Review",
-  "slug": "06-animal-ethics-iaec-protocol",
+  "slug": "07-animal-ethics-iaec-protocol",
   "description": "M.Pharm. Apply the 3Rs, justify group sizes with the resource equation, check a housing plan and decide on fictional IAEC proposals.",
   "was": [
    "36-animal-ethics-iaec-protocol"
   ]
  },
  {
-  "no": 7,
+  "no": 8,
   "level": "Research",
   "cat": "Foundations",
   "title": "Pharmacovigilance: ADR Reporting and Causality",
-  "slug": "07-pharmacovigilance-adr-naranjo",
+  "slug": "08-pharmacovigilance-adr-naranjo",
   "description": "M.Pharm. Fictional cases: complete a suspected ADR report, judge seriousness and assess causality with the Naranjo algorithm.",
   "was": [
    "35-pharmacovigilance-adr-naranjo"
   ]
  },
  {
-  "no": 8,
+  "no": 9,
   "level": "Research",
   "cat": "Foundations",
   "title": "Clinical Trial Protocol Design",
-  "slug": "08-clinical-trial-protocol-design",
+  "slug": "09-clinical-trial-protocol-design",
   "description": "M.Pharm. Essential documents, trial phases, sample size, randomisation, blinding and Good Clinical Practice scenarios.",
   "was": [
    "37-clinical-trial-protocol-design"
   ]
  },
  {
-  "no": 9,
+  "no": 10,
   "level": "Research",
   "cat": "Foundations",
   "title": "Molecular Docking and Binding Affinity",
-  "slug": "09-molecular-docking-binding-affinity",
+  "slug": "10-molecular-docking-binding-affinity",
   "description": "M.Pharm. Plan and validate a docking run, then interpret binding energies for a fictional target.",
   "was": [
    "43-molecular-docking-binding-affinity"
   ]
  },
  {
-  "no": 10,
+  "no": 11,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Ciliary Motility of Frog Oesophagus",
-  "slug": "10-ciliary-motility-of-frog-oesophagus",
+  "slug": "11-ciliary-motility-of-frog-oesophagus",
   "description": "Time for a poppy seed to travel 20 mm along the oesophagus with ACh, physostigmine and atropine.",
   "was": [
    "07-ciliary-motility-of-frog-oesophagus"
   ]
  },
  {
-  "no": 11,
+  "no": 12,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "DRC of Acetylcholine: Frog Rectus Abdominis",
-  "slug": "11-drc-of-acetylcholine-frog-rectus-abdominis",
+  "slug": "12-drc-of-acetylcholine-frog-rectus-abdominis",
   "description": "Graded contractions on a kymograph; log dose–response curve and EC50.",
   "was": [
    "12-drc-of-acetylcholine-frog-rectus-abdominis"
   ]
  },
  {
-  "no": 12,
+  "no": 13,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Drugs on the Isolated Frog Heart",
-  "slug": "12-drugs-on-isolated-frog-heart",
+  "slug": "13-drugs-on-isolated-frog-heart",
   "description": "Force and rate of the perfused frog heart under adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors.",
   "was": [
    "51-drugs-on-isolated-frog-heart"
   ]
  },
  {
-  "no": 13,
+  "no": 14,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Saline Purgatives on Frog Intestine",
-  "slug": "13-saline-purgatives-frog-intestine",
+  "slug": "14-saline-purgatives-frog-intestine",
   "description": "Four ligated sacs of frog small intestine, each filled with 1 mL and weighed over an hour in aerated Ringer. Magnesium sulphate, sodium sulphate and sodium chloride all go in at the same 600 mOsm, so the only variable is whether the gut can absorb the solute: the two sulphates hold their water and the sac gains a third of its weight, while absorbed sodium chloride ends where the plain-Ringer control ends.",
   "was": [
    "62-saline-purgatives-frog-intestine"
   ]
  },
  {
-  "no": 14,
+  "no": 15,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Physostigmine & Atropine on ACh DRC (Rat Ileum)",
-  "slug": "14-physostigmine-and-atropine-on-ach-drc-rat-ileum",
+  "slug": "15-physostigmine-and-atropine-on-ach-drc-rat-ileum",
   "description": "Left shift by anticholinesterase and parallel right shift by competitive antagonist.",
   "was": [
    "13-physostigmine-and-atropine-on-ach-drc-rat-ileum"
   ]
  },
  {
-  "no": 15,
+  "no": 16,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Agonists and Antagonists on Guinea-Pig Ileum",
-  "slug": "15-agonists-antagonists-guinea-pig-ileum",
+  "slug": "16-agonists-antagonists-guinea-pig-ileum",
   "description": "Four acetylcholine dose-response curves on one piece of guinea-pig ileum: a control, one in atropine, one in an unknown antagonist and one after washing it out. A parallel shift with the maximum intact is competitive antagonism and gives pA2; a depressed maximum that does not wash out is non-competitive.",
   "was": [
    "61-agonists-antagonists-guinea-pig-ileum"
   ]
  },
  {
-  "no": 16,
+  "no": 17,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Spasmogens and Spasmolytics: Rabbit Jejunum",
-  "slug": "16-spasmogens-spasmolytics-rabbit-jejunum",
+  "slug": "17-spasmogens-spasmolytics-rabbit-jejunum",
   "description": "ACh, histamine and BaCl2 against atropine, mepyramine and papaverine; neurotropic vs musculotropic block.",
   "was": [
    "50-spasmogens-spasmolytics-rabbit-jejunum"
   ]
  },
  {
-  "no": 17,
+  "no": 18,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Histamine Bioassay: Matching Method",
-  "slug": "17-histamine-bioassay-matching-method",
+  "slug": "18-histamine-bioassay-matching-method",
   "description": "Estimate an unknown histamine concentration on guinea-pig ileum by matching responses.",
   "was": [
    "14-histamine-bioassay-matching-method"
   ]
  },
  {
-  "no": 18,
+  "no": 19,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Histamine Bioassay: Interpolation & Bracketing",
-  "slug": "18-histamine-bioassay-interpolation-and-bracketing",
+  "slug": "19-histamine-bioassay-interpolation-and-bracketing",
   "description": "Interpolate the test response between standard doses.",
   "was": [
    "15-histamine-bioassay-interpolation-and-bracketing"
   ]
  },
  {
-  "no": 19,
+  "no": 20,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Oxytocin Bioassay: Rat Uterus (Interpolation)",
-  "slug": "19-oxytocin-bioassay-rat-uterus-interpolation",
+  "slug": "20-oxytocin-bioassay-rat-uterus-interpolation",
   "description": "Graded oxytocin responses on isolated rat uterus; strength of an unknown sample read off the standard line.",
   "was": [
    "45-oxytocin-bioassay-rat-uterus-interpolation"
   ]
  },
  {
-  "no": 20,
+  "no": 21,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Three-Point Bioassay",
-  "slug": "20-three-point-bioassay",
+  "slug": "21-three-point-bioassay",
   "description": "Two standard doses and one test dose; potency by formula.",
   "was": [
    "16-three-point-bioassay"
   ]
  },
  {
-  "no": 21,
+  "no": 22,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Serotonin Bioassay: Rat Fundus (Three-Point)",
-  "slug": "21-serotonin-bioassay-rat-fundus-three-point",
+  "slug": "22-serotonin-bioassay-rat-fundus-three-point",
   "description": "Two standard doses and one test dose in a Latin square; potency by the three-point formula.",
   "was": [
    "46-serotonin-bioassay-rat-fundus-three-point"
   ]
  },
  {
-  "no": 22,
+  "no": 23,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Four-Point Bioassay",
-  "slug": "22-four-point-bioassay",
+  "slug": "23-four-point-bioassay",
   "description": "Two standard and two test doses in Latin-square order; potency ratio.",
   "was": [
    "17-four-point-bioassay"
   ]
  },
  {
-  "no": 23,
+  "no": 24,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "Acetylcholine Four-Point Bioassay: Rat Ileum",
-  "slug": "23-acetylcholine-four-point-bioassay-rat-ileum",
+  "slug": "24-acetylcholine-four-point-bioassay-rat-ileum",
   "description": "Two standard and two test doses in a 4 x 4 Latin square; parallelism check and potency ratio.",
   "was": [
    "47-acetylcholine-four-point-bioassay-rat-ileum"
   ]
  },
  {
-  "no": 24,
+  "no": 25,
   "level": "Basic",
   "cat": "Isolated tissue",
   "title": "pA2 Value: Schild Plot",
-  "slug": "24-pa2-value-schild-plot",
+  "slug": "25-pa2-value-schild-plot",
   "description": "pA2 of atropine (ACh) or mepyramine (histamine) from dose ratios.",
   "was": [
    "18-pa2-value-schild-plot"
   ]
  },
  {
-  "no": 25,
+  "no": 26,
   "level": "Advanced",
   "cat": "Isolated tissue",
   "title": "pD2 Values of Agonists: Guinea-Pig Ileum",
-  "slug": "25-pd2-value-guinea-pig-ileum",
+  "slug": "26-pd2-value-guinea-pig-ileum",
   "description": "EC50 of histamine, acetylcholine and carbachol converted to molar pD2 values.",
   "was": [
    "49-pd2-value-guinea-pig-ileum"
   ]
  },
  {
-  "no": 26,
+  "no": 27,
   "level": "Advanced",
   "cat": "Isolated tissue",
   "title": "pA2 of Prazosin: Rat Anococcygeus",
-  "slug": "26-pa2-prazosin-rat-anococcygeus",
+  "slug": "27-pa2-prazosin-rat-anococcygeus",
   "description": "Noradrenaline curves against three prazosin concentrations; Schild plot and pA2 value.",
   "was": [
    "48-pa2-prazosin-rat-anococcygeus"
   ]
  },
  {
-  "no": 27,
+  "no": 28,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Routes of Drug Administration",
-  "slug": "27-routes-of-drug-administration",
+  "slug": "28-routes-of-drug-administration",
   "description": "Onset and duration of pentobarbitone sleep via oral, s.c., i.m., i.p. and i.v. routes in mice.",
   "was": [
    "01-routes-of-drug-administration"
   ]
  },
  {
-  "no": 28,
+  "no": 29,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Effects of Drugs on Rabbit Eye",
-  "slug": "28-effects-of-drugs-on-rabbit-eye",
+  "slug": "29-effects-of-drugs-on-rabbit-eye",
   "description": "Mydriatics, miotics and local anaesthetics: pupil size, light reflex and corneal reflex.",
   "was": [
    "02-effects-of-drugs-on-rabbit-eye"
   ]
  },
  {
-  "no": 29,
+  "no": 30,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Local Anaesthetics",
-  "slug": "29-local-anaesthetics",
+  "slug": "30-local-anaesthetics",
   "description": "Surface (rabbit cornea), infiltration and nerve-block methods; onset and duration.",
   "was": [
    "08-local-anaesthetics"
   ]
  },
  {
-  "no": 30,
+  "no": 31,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Locomotor Activity: Actophotometer",
-  "slug": "30-locomotor-activity-actophotometer",
+  "slug": "31-locomotor-activity-actophotometer",
   "description": "CNS depressant and stimulant effects on photocell beam counts in mice.",
   "was": [
    "09-locomotor-activity-actophotometer"
   ]
  },
  {
-  "no": 31,
+  "no": 32,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Muscle Relaxant Activity: Rota-Rod",
-  "slug": "31-muscle-relaxant-activity-rota-rod",
+  "slug": "32-muscle-relaxant-activity-rota-rod",
   "description": "Fall-off time of mice on a rotating rod before and after diazepam.",
   "was": [
    "04-muscle-relaxant-activity-rota-rod"
   ]
  },
  {
-  "no": 32,
+  "no": 33,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Hepatic Enzyme Induction: Phenobarbitone Sleeping Time",
-  "slug": "32-hepatic-enzyme-induction-phenobarbitone-sleeping-time",
+  "slug": "33-hepatic-enzyme-induction-phenobarbitone-sleeping-time",
   "description": "Effect of enzyme inducers and inhibitors on barbiturate sleeping time in mice.",
   "was": [
    "06-hepatic-enzyme-induction-phenobarbitone-sleeping-time"
   ]
  },
  {
-  "no": 33,
+  "no": 34,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Anticonvulsant Activity: MES (Electroconvulsometer)",
-  "slug": "33-anticonvulsant-activity-mes-electroconvulsometer",
+  "slug": "34-anticonvulsant-activity-mes-electroconvulsometer",
   "description": "Maximal electroshock seizures in rats; abolition of tonic hind-limb extension by phenytoin.",
   "was": [
    "03-anticonvulsant-activity-mes-electroconvulsometer"
   ]
  },
  {
-  "no": 34,
+  "no": 35,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Anticonvulsant Activity: PTZ-Induced Seizures",
-  "slug": "34-anticonvulsant-activity-ptz-induced-seizures",
+  "slug": "35-anticonvulsant-activity-ptz-induced-seizures",
   "description": "Latency and protection against pentylenetetrazole clonic convulsions with diazepam.",
   "was": [
    "05-anticonvulsant-activity-ptz-induced-seizures"
   ]
  },
  {
-  "no": 35,
+  "no": 36,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Catalepsy & Stereotypy",
-  "slug": "35-catalepsy-and-stereotypy",
+  "slug": "36-catalepsy-and-stereotypy",
   "description": "Haloperidol-induced catalepsy (bar test) and amphetamine stereotypy; reversal by anti-catatonic drugs.",
   "was": [
    "10-catalepsy-and-stereotypy"
   ]
  },
  {
-  "no": 36,
+  "no": 37,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Anxiolytic Activity: Elevated Plus Maze",
-  "slug": "36-anxiolytic-activity-elevated-plus-maze",
+  "slug": "37-anxiolytic-activity-elevated-plus-maze",
   "description": "Open-arm entries and time spent with diazepam in mice.",
   "was": [
    "11-anxiolytic-activity-elevated-plus-maze"
   ]
  },
  {
-  "no": 37,
+  "no": 38,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Light-Dark Box: Anxiolytic Activity",
-  "slug": "37-light-dark-box-anxiety",
+  "slug": "38-light-dark-box-anxiety",
   "description": "Time in the light, transitions and latency against vehicle and diazepam, with the lamp set by the student.",
   "was": [
    "30-light-dark-box-anxiety"
   ]
  },
  {
-  "no": 38,
+  "no": 39,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Analgesic Activity: Eddy's Hot Plate",
-  "slug": "38-analgesic-activity-eddys-hot-plate",
+  "slug": "39-analgesic-activity-eddys-hot-plate",
   "description": "Reaction time (paw licking / jumping) with morphine or pentazocine.",
   "was": [
    "19-analgesic-activity-eddys-hot-plate"
   ]
  },
  {
-  "no": 39,
+  "no": 40,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Analgesic Activity: Tail-Flick Analgesiometer",
-  "slug": "39-analgesic-activity-tail-flick-analgesiometer",
+  "slug": "40-analgesic-activity-tail-flick-analgesiometer",
   "description": "Radiant heat tail withdrawal latency and % maximum possible effect.",
   "was": [
    "20-analgesic-activity-tail-flick-analgesiometer"
   ]
  },
  {
-  "no": 40,
+  "no": 41,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Analgesic Activity: Acetic Acid Writhing Test",
-  "slug": "40-analgesic-activity-acetic-acid-writhing",
+  "slug": "41-analgesic-activity-acetic-acid-writhing",
   "description": "Writhes counted for 20 min after 0.6% acetic acid i.p. in mice pretreated with aspirin, diclofenac or a test drug; percentage protection against peripheral pain.",
   "was": [
    "53-analgesic-activity-acetic-acid-writhing"
   ]
  },
  {
-  "no": 41,
+  "no": 42,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Anti-inflammatory Activity: Carrageenan Paw Oedema",
-  "slug": "41-anti-inflammatory-activity-carrageenan-paw-oedema",
+  "slug": "42-anti-inflammatory-activity-carrageenan-paw-oedema",
   "description": "Plethysmometer paw volume and % inhibition with indomethacin / diclofenac.",
   "was": [
    "21-anti-inflammatory-activity-carrageenan-paw-oedema"
   ]
  },
  {
-  "no": 42,
+  "no": 43,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Gastrointestinal Motility: Charcoal Meal",
-  "slug": "42-gastrointestinal-motility-charcoal-meal",
+  "slug": "43-gastrointestinal-motility-charcoal-meal",
   "description": "Percentage intestinal transit with atropine and metoclopramide; measure the charcoal front on a scale.",
   "was": [
    "24-gastrointestinal-motility-charcoal-meal"
   ]
  },
  {
-  "no": 43,
+  "no": 44,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Antidiarrhoeal Activity: Castor Oil Model",
-  "slug": "43-antidiarrhoeal-activity-castor-oil-model",
+  "slug": "44-antidiarrhoeal-activity-castor-oil-model",
   "description": "Onset, wet and total faeces with loperamide and atropine; % inhibition.",
   "was": [
    "25-antidiarrhoeal-activity-castor-oil-model"
   ]
  },
  {
-  "no": 44,
+  "no": 45,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Anti-ulcer Activity: Pylorus Ligation",
-  "slug": "44-anti-ulcer-activity-pylorus-ligation",
+  "slug": "45-anti-ulcer-activity-pylorus-ligation",
   "description": "Gastric volume, acidity and ulcer index with ranitidine / omeprazole.",
   "was": [
    "23-anti-ulcer-activity-pylorus-ligation"
   ]
  },
  {
-  "no": 45,
+  "no": 46,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Diuretic Activity: Lipschitz Test in Rats",
-  "slug": "45-diuretic-activity-lipschitz-test",
+  "slug": "46-diuretic-activity-lipschitz-test",
   "description": "Urine volume and sodium and potassium excretion over 5 h after a saline load in rats given furosemide, hydrochlorothiazide or a test drug; Lipschitz value and saluretic index.",
   "was": [
    "52-diuretic-activity-lipschitz-test"
   ]
  },
  {
-  "no": 46,
+  "no": 47,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Drugs on Blood Pressure & Heart Rate",
-  "slug": "46-drugs-on-blood-pressure-and-heart-rate",
+  "slug": "47-drugs-on-blood-pressure-and-heart-rate",
   "description": "Dale's adrenaline reversal, ACh reversal after atropine, histamine and β-agonist responses in the anaesthetised rat.",
   "was": [
    "22-drugs-on-blood-pressure-and-heart-rate"
   ]
  },
  {
-  "no": 47,
+  "no": 48,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Insulin Hypoglycaemia in Rabbits",
-  "slug": "47-insulin-hypoglycaemia-in-rabbits",
+  "slug": "48-insulin-hypoglycaemia-in-rabbits",
   "description": "Assay insulin against a standard in the living animal. Weigh and mark each rabbit, fast it 18 h, dilute the 40 IU/mL standard to a working strength, draw the rescue glucose before anything is injected, then take the fasting sample from the marginal ear vein, dose subcutaneously by body weight and follow blood glucose hourly for 5 h on the glucometer. Express each rabbit's fall against its own fasting value and work the potency by the four point parallel line assay.",
   "was": [
    "59-insulin-hypoglycaemia-in-rabbits"
   ]
  },
  {
-  "no": 48,
+  "no": 49,
   "level": "Basic",
   "cat": "In-vivo",
   "title": "Test for Pyrogens: Rabbit Method",
-  "slug": "48-test-for-pyrogens-rabbit-method",
+  "slug": "49-test-for-pyrogens-rabbit-method",
   "description": "Decide whether a parenteral preparation is pyrogenic by the only test that measures the febrile response itself. Weigh, mark and sham-condition three rabbits, free the glassware of pyrogen by dry heat, warm the sample to 37 C and give 10 mL/kg into the marginal ear vein, then record rectal temperature every 30 min for 3 h. Take each rise from that animal's own control temperature and apply the pharmacopoeial limits, repeating on five more rabbits when the first three are equivocal.",
   "was": [
    "60-test-for-pyrogens-rabbit-method"
   ]
  },
  {
-  "no": 49,
+  "no": 50,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Oral Glucose Tolerance Test in Rats",
-  "slug": "49-oral-glucose-tolerance-test",
+  "slug": "50-oral-glucose-tolerance-test",
   "description": "Tail-vein glucose at 0, 30, 60, 90 and 120 min after an oral glucose load in rats given glibenclamide, metformin or a test drug; area under the curve.",
   "was": [
    "64-oral-glucose-tolerance-test"
   ]
  },
  {
-  "no": 50,
+  "no": 51,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Rat ECG: Effects of Drugs on Lead II",
-  "slug": "50-rat-ecg-effects-of-drugs",
+  "slug": "51-rat-ecg-effects-of-drugs",
   "description": "Lead II ECG of anaesthetised rats before and after adrenaline, propranolol, digoxin, verapamil and a test drug; heart rate, PR, QRS, QT and QTc.",
   "was": [
    "67-rat-ecg-effects-of-drugs"
   ]
  },
  {
-  "no": 51,
+  "no": 52,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Y-Maze: Spontaneous Alternation",
-  "slug": "51-y-maze-spontaneous-alternation",
+  "slug": "52-y-maze-spontaneous-alternation",
   "description": "M.Pharm. Spatial working memory by spontaneous alternation, with scopolamine amnesia and reversal by a test drug; one-way ANOVA and Dunnett.",
   "was": [
    "28-y-maze-spontaneous-alternation"
   ]
  },
  {
-  "no": 52,
+  "no": 53,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Radial Arm Maze: Working and Reference Memory",
-  "slug": "52-radial-arm-maze-working-reference-memory",
+  "slug": "53-radial-arm-maze-working-reference-memory",
   "description": "M.Pharm. Food restriction, training, baiting 4 of 8 arms, then working and reference memory errors after scopolamine and a test drug.",
   "was": [
    "29-radial-arm-maze-working-reference-memory"
   ]
  },
  {
-  "no": 53,
+  "no": 54,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Morris Water Maze: Spatial Learning and Memory",
-  "slug": "53-morris-water-maze-spatial-memory",
+  "slug": "54-morris-water-maze-spatial-memory",
   "description": "M.Pharm. Pool set-up, four days of hidden-platform training, a probe trial and video tracking; repeated-measures ANOVA.",
   "was": [
    "31-morris-water-maze-spatial-memory"
   ]
  },
  {
-  "no": 54,
+  "no": 55,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Barnes Maze: Spatial Learning and Memory",
-  "slug": "54-barnes-maze-spatial-memory",
+  "slug": "55-barnes-maze-spatial-memory",
   "description": "M.Pharm. Habituation, four days of escape training, primary latency and errors, search strategy and a probe trial.",
   "was": [
    "32-barnes-maze-spatial-memory"
   ]
  },
  {
-  "no": 55,
+  "no": 56,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Pole Climbing: Conditioned Avoidance Response",
-  "slug": "55-pole-climbing-conditioned-avoidance",
+  "slug": "56-pole-climbing-conditioned-avoidance",
   "description": "M.Pharm. Cook's pole climbing test in trained rats: avoidance and escape after chlorpromazine and a test drug, separating antipsychotic action from sedation.",
   "was": [
    "33-pole-climbing-conditioned-avoidance"
   ]
  },
  {
-  "no": 56,
+  "no": 57,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Forced Swim Test: Antidepressant Activity",
-  "slug": "56-forced-swim-test-antidepressant",
+  "slug": "57-forced-swim-test-antidepressant",
   "description": "M.Pharm. Immobility, swimming and climbing in the last 4 minutes of a 6-minute swim, with imipramine, a test drug and a locomotor check for false positives.",
   "was": [
    "34-forced-swim-test-antidepressant"
   ]
  },
  {
-  "no": 57,
+  "no": 58,
   "level": "Basic",
   "cat": "In-vitro",
   "title": "Serum Biochemical Parameters",
-  "slug": "57-serum-biochemical-parameters",
+  "slug": "58-serum-biochemical-parameters",
   "description": "Run the kit protocol, then calculate glucose, urea, creatinine, ALT and AST from photometer readings and interpret the pattern.",
   "was": [
    "38-serum-biochemical-parameters"
   ]
  },
  {
-  "no": 58,
+  "no": 59,
   "level": "Basic",
   "cat": "In-vitro",
   "title": "Antiallergic Activity: Mast Cell Stabilisation",
-  "slug": "58-antiallergic-mast-cell-stabilisation",
+  "slug": "59-antiallergic-mast-cell-stabilisation",
   "description": "Rat peritoneal mast cells challenged with compound 48/80 after sodium cromoglycate or a test drug; intact and degranulated cells counted under the microscope and percentage protection.",
   "was": [
    "63-antiallergic-mast-cell-stabilisation"
   ]
  },
  {
-  "no": 59,
+  "no": 60,
   "level": "Research",
   "cat": "In-vitro",
   "title": "Antioxidant and Oxidative Stress Assays",
-  "slug": "59-antioxidant-oxidative-stress-assays",
+  "slug": "60-antioxidant-oxidative-stress-assays",
   "description": "M.Pharm. Tissue homogenates, then MDA, reduced glutathione, SOD and catalase calculated from your own readings.",
   "was": [
    "40-antioxidant-oxidative-stress-assays"
   ]
  },
  {
-  "no": 60,
+  "no": 61,
   "level": "Research",
   "cat": "In-vitro",
   "title": "Enzyme Assays: Acetylcholinesterase and α-Amylase",
-  "slug": "60-enzyme-assays-ache-amylase",
+  "slug": "61-enzyme-assays-ache-amylase",
   "description": "Ellman acetylcholinesterase activity at 412 nm and α-amylase activity by DNS reducing sugar at 540 nm; enzyme units and inhibition by donepezil and acarbose.",
   "was": [
    "69-enzyme-assays-ache-amylase"
   ]
  },
  {
-  "no": 61,
+  "no": 62,
   "level": "Research",
   "cat": "In-vitro",
   "title": "ELISA: Cytokine Quantification",
-  "slug": "61-elisa-cytokine-quantification",
+  "slug": "62-elisa-cytokine-quantification",
   "description": "M.Pharm. Sandwich ELISA steps, a fitted standard curve, TNF-α concentrations and the effect of a test treatment.",
   "was": [
    "39-elisa-cytokine-quantification"
   ]
  },
  {
-  "no": 62,
+  "no": 63,
   "level": "Research",
   "cat": "In-vitro",
   "title": "MTT Assay: Cell Viability and IC50",
-  "slug": "62-mtt-assay-cell-viability-ic50",
+  "slug": "63-mtt-assay-cell-viability-ic50",
   "description": "Culture and count cancer cells, seed a 96-well plate, treat with a serial dilution, convert MTT to formazan, read at 570 nm and find the IC50.",
   "was": [
    "27-mtt-assay-cell-viability-ic50"
   ]
  },
  {
-  "no": 63,
+  "no": 64,
   "level": "Research",
   "cat": "In-vitro",
   "title": "SRB Assay: Cytotoxicity and GI50",
-  "slug": "63-srb-assay-cytotoxicity-gi50",
+  "slug": "64-srb-assay-cytotoxicity-gi50",
   "description": "Sulforhodamine B staining of fixed cells in a 96-well plate after 48 h with a test compound; growth inhibition, GI50, TGI and LC50 by the NCI method.",
   "was": [
    "70-srb-assay-cytotoxicity-gi50"
   ]
  },
  {
-  "no": 64,
+  "no": 65,
   "level": "Research",
   "cat": "In-vitro",
   "title": "Polymerase Chain Reaction (PCR) Analysis",
-  "slug": "64-polymerase-chain-reaction-pcr-analysis",
+  "slug": "65-polymerase-chain-reaction-pcr-analysis",
   "description": "Tissue or cell selection, RNA and DNA separation, RNA quantification, cDNA preparation, real-time PCR with fold-change analysis, and gel electrophoresis of DNA and RNA.",
   "was": [
    "26-polymerase-chain-reaction-pcr-analysis"

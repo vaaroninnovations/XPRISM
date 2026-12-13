@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 2: Laboratory Animals Used in Pharmacology • XPRISM</title>
+  <meta name="description" content="Turn the common laboratory animals through 360° and learn each species' features, normal values, handling and uses in pharmacology.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+
+    /* ---------- animal atlas: 3D carousel, turntable and info card ---------- */
+    .atlas { display: flex; flex-direction: column; gap: 14px; }
+    .atlas.hidden { display: none; }
+    .at-stage { --acc: #8b5cf6; position: relative; height: clamp(360px, 52vh, 470px); border-radius: 22px; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+      background: radial-gradient(120% 95% at 50% 0%, #1d3473 0%, #0b1736 46%, #050b1d 100%); box-shadow: 0 24px 50px -24px rgba(2,6,23,.65), inset 0 1px 0 rgba(255,255,255,.07); }
+    .at-glow { position: absolute; width: 620px; height: 620px; left: 50%; top: 44%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--acc) 0%, transparent 60%); opacity: .3; filter: blur(34px); transition: background .7s; pointer-events: none; }
+    .at-floor { position: absolute; left: -20%; right: -20%; bottom: -46%; height: 78%; transform: perspective(520px) rotateX(72deg); transform-origin: 50% 0; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 18%, rgba(148,197,255,.16), transparent 58%), repeating-linear-gradient(90deg, rgba(148,163,184,.10) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(148,163,184,.10) 0 1px, transparent 1px 64px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
+    .at-scene { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 35%; }
+    .at-ring { position: absolute; left: 50%; top: var(--top, 40px); width: 0; height: 0; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+    .at-pod { position: absolute; width: var(--pw); height: var(--ph); left: calc(var(--pw) / -2); top: 0; transform-style: preserve-3d; transition: opacity .7s, filter .7s; border-radius: 24px; }
+    .at-pod .card { position: absolute; inset: 0; border-radius: 24px; background: linear-gradient(165deg, rgba(255,255,255,.11), rgba(255,255,255,.025) 55%, rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.13); box-shadow: 0 30px 60px -32px rgba(0,0,0,.85); transition: box-shadow .5s, border-color .5s; }
+    .at-pod.on .card { border-color: color-mix(in srgb, var(--acc) 65%, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 70%, transparent), 0 0 46px -8px var(--acc), 0 30px 60px -32px rgba(0,0,0,.85); }
+    .at-view { position: absolute; left: 10px; right: 10px; top: 10px; bottom: 54px; }
+    .at-pod.on .at-view { cursor: grab; } .at-pod.on.drag .at-view { cursor: grabbing; }
+    .at-turn { position: absolute; inset: 0; transform-origin: 50% 88%; will-change: transform; }
+    .at-turn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+    .at-turn img.pitch-in { animation: atFlip .55s cubic-bezier(.2,.8,.2,1); }
+    @keyframes atFlip { from { transform: perspective(700px) rotateX(70deg) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+    .at-shadow { position: absolute; left: 50%; bottom: 6.5%; width: 60%; height: 28px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.6), transparent 70%); }
+    .at-label { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #e2e8f0; white-space: nowrap; }
+    .at-label b { font-size: 15px; font-weight: 700; letter-spacing: .01em; } .at-label i { color: #94a3b8; font-size: 12px; margin-left: 6px; }
+    .at-pod.on .at-label b { color: #fff; }
+    .at-hud { position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 11.5px; }
+    .at-hud.tl { left: 14px; top: 12px; } .at-hud.tr { right: 14px; top: 12px; } .at-hud.bl { left: 14px; bottom: 12px; } .at-hud.br { right: 14px; bottom: 12px; }
+    .at-glass { background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 5px 11px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .at-pill b { color: #fff; }
+    @media (max-width: 640px) { .at-hud.tr { display: none; } .at-nav { width: 36px; height: 36px; } }
+    .at-nav { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; line-height: 1; color: #fff; cursor: pointer;
+      background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .2s, transform .2s; }
+    .at-nav:hover { background: rgba(30,41,59,.85); transform: translateY(-50%) scale(1.06); } .at-nav.prev { left: 12px; } .at-nav.next { right: 12px; }
+    .at-dial { width: 34px; height: 34px; }
+    .at-btn { font-size: 11.5px; font-weight: 600; color: #e2e8f0; background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 5px 11px; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .at-btn:hover { border-color: rgba(255,255,255,.35); } .at-btn.on { background: var(--acc); border-color: transparent; color: #fff; }
+    .at-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .at-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
+    .at-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; transition: all .2s; }
+    .at-chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #eef2f7; }
+    .at-chip:hover { border-color: #94a3b8; } .at-chip.on { background: var(--acc); border-color: var(--acc); color: #fff; box-shadow: 0 6px 16px -8px var(--acc); }
+    .at-chip .ok { font-size: 10px; color: #10b981; } .at-chip.on .ok { color: #fff; }
+    .at-views { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; justify-content: flex-end; }
+    .at-vbtn { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .at-vbtn:hover { border-color: var(--acc); } .at-vbtn.on { background: #0a1f44; border-color: #0a1f44; color: #fff; }
+    .ac { --acc: #8b5cf6; background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; overflow: hidden; box-shadow: 0 12px 30px -22px rgba(15,23,42,.45); }
+    .ac.swap .ac-in { animation: acIn .5s cubic-bezier(.2,.8,.2,1); }
+    @keyframes acIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .ac-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 20px 22px 16px;
+      background: linear-gradient(115deg, color-mix(in srgb, var(--acc) 15%, #fff) 0%, #fff 62%); border-bottom: 1px solid #eef2f7; }
+    .ac-kick { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--acc) 80%, #0f172a); }
+    .ac-head h2 { font-size: 26px; font-weight: 800; color: #0a1f44; line-height: 1.15; margin-top: 2px; }
+    .ac-head h2 i { font-size: 15px; font-weight: 500; color: #64748b; margin-left: 8px; }
+    .ac-tag { font-size: 13.5px; color: #334155; margin-top: 4px; max-width: 640px; }
+    .ac-str { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ac-str span { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid color-mix(in srgb, var(--acc) 35%, #e2e8f0); color: #334155; }
+    .ac-head > div:first-child { flex: 1 1 420px; min-width: 0; } .ac-badge { text-align: right; flex: 0 0 auto; } .ac-badge b { display: block; font-size: 34px; font-weight: 800; line-height: 1; color: var(--acc); } .ac-badge span { font-size: 11px; color: #64748b; }
+    .ac-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 16px 22px; }
+    @media (max-width: 1000px) { .ac-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .ac-stat { border-radius: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid #eef2f7; position: relative; overflow: hidden; }
+    .ac-stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--acc); opacity: .8; }
+    .ac-stat .k { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+    .ac-stat .v { font-size: 16px; font-weight: 800; color: #0a1f44; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .ac-stat .s { font-size: 10.5px; color: #64748b; }
+    .ac-grid { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 0; border-top: 1px solid #eef2f7; }
+    @media (max-width: 1000px) { .ac-grid { grid-template-columns: 1fr; } }
+    .ac-grid section { padding: 16px 22px; } .ac-grid section + section { border-left: 1px solid #eef2f7; }
+    @media (max-width: 1000px) { .ac-grid section + section { border-left: 0; border-top: 1px solid #eef2f7; } }
+    .ac-grid h3 { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #475569; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+    .ac-grid h3::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--acc); }
+    .ac-grid ul { list-style: none; margin: 0; padding: 0; } .ac-grid li { position: relative; padding: 4px 0 4px 16px; font-size: 13px; color: #1e293b; line-height: 1.5; }
+    .ac-grid li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 70%, #fff); }
+    .ac-dl div { padding: 5px 0; border-top: 1px dashed #e2e8f0; font-size: 12.5px; color: #1e293b; line-height: 1.45; } .ac-dl div:first-child { border-top: 0; }
+    .ac-dl b { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+    .ac-xp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ac-xp a { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 8px; color: color-mix(in srgb, var(--acc) 75%, #0f172a); background: color-mix(in srgb, var(--acc) 9%, #fff); border: 1px solid color-mix(in srgb, var(--acc) 30%, #fff); text-decoration: none; }
+    .ac-xp a:hover { background: color-mix(in srgb, var(--acc) 18%, #fff); }
+    .ac-xp .none { font-size: 12px; color: #64748b; }
+    .ac-note { margin: 0 22px 18px; padding: 10px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 12.5px; line-height: 1.5; }
+    .ac-note b { color: #92400e; }
+    .cmp td, .cmp th { white-space: nowrap; }
+    /* theme.css turns the panels after the first into a grid of cards; the atlas bar and card are full-width rows */
+    body #viewExperiment.atlas > .at-bar { display: flex !important; }
+    body #viewExperiment.atlas > .ac { display: block !important; }
+    @media print { #viewWorksheet { display: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="01-introduction-experimental-pharmacology.html" title="Previous: Exp #1 Introduction to Experimental Pharmacology">‹</a><a class="site-nav-btn" href="03-salt-solutions-organ-bath-setup.html" title="Next: Exp #3 Salt Solutions and Organ Bath Setup">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #2</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 2</span>
+      <span>Examination 2: To Identify the Common Laboratory Animals, Their Characteristics and Their Uses in Pharmacology</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Animal Atlas</button>
+      <button id="tabWorksheet" onclick="switchTab('worksheet')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Worksheet</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Laboratory Animals Used in Pharmacology</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Each laboratory animal is chosen for a reason: its size, its physiology or a tissue that responds in a useful way. In the atlas you turn the mouse, rat, rabbit and zebrafish through 360°, and look at the guinea pig and frog, then read what each species is like, its normal values, how it is handled and dosed, and which tests use it. Then you show what you learned in the worksheet and the viva.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">What you will do</h3><p class="text-xs text-slate-600 leading-relaxed">Open each of the six animals in the atlas. Drag an animal to turn it and see it from every side; its info card shows its features, normal values, handling and uses. Then complete the four-part worksheet and answer the viva.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Why the species matters</h3><p class="text-xs text-slate-600 leading-relaxed">A test works only in a species that responds the right way: the guinea pig ileum to histamine, the rabbit to pyrogens, the frog rectus abdominis to acetylcholine. Choosing the wrong species wastes animals and gives misleading results.</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The 3Rs</h3><p class="text-xs text-slate-600 leading-relaxed">Replace animals where a valid method exists, reduce the number used, and refine handling and procedures to limit distress. This atlas and the XPRISM benches let you learn the animals before, or instead of, working with live ones.</p></div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Open the Animal Atlas</button></div>
+    </div>
+
+    <!-- TAB 2: ANIMAL ATLAS -->
+    <div id="viewExperiment" class="atlas">
+      <div class="at-stage" id="atStage">
+        <div class="at-glow"></div>
+        <div class="at-floor"></div>
+        <div class="at-scene"><div class="at-ring" id="atRing"></div></div>
+        <div class="at-hud tl"><span class="at-glass at-pill" id="atProgress"></span></div>
+        <div class="at-hud tr"><span class="at-glass" id="atHint">Drag the animal to turn it • ← → to change animal</span></div>
+        <div class="at-hud bl"><span class="at-glass" style="display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px">
+          <svg class="at-dial" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.25)"/><g id="atNeedle"><line x1="20" y1="20" x2="20" y2="6" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></g><circle cx="20" cy="20" r="3" fill="#fff"/></svg>
+          <span><b id="atAngle" class="mono" style="color:#fff">0°</b> <span id="atViewName"></span></span></span></div>
+        <div class="at-hud br" id="atTools"></div>
+        <button class="at-nav prev" type="button" aria-label="Previous animal" onclick="atGo(-1)">‹</button>
+        <button class="at-nav next" type="button" aria-label="Next animal" onclick="atGo(1)">›</button>
+      </div>
+      <div class="at-bar"><div class="at-chips" id="atChips"></div><div class="at-views" id="atViews"></div></div>
+      <div class="ac" id="atCard"></div>
+    </div>
+
+    <!-- TAB 3: WORKSHEET -->
+    <div id="viewWorksheet" class="xb-wrap hidden">
+      <div class="xb-main">
+        <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
+        <div id="caseBody" style="padding:14px 16px"></div>
+        <div class="xb-fb" id="actionFeedback"><div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">ℹ</span><span id="feedbackText">Ready.</span></div></div>
+      </div>
+      <aside class="xb-side">
+        <div class="xb-now" id="progressBox"></div>
+        <details class="xb-card xb-man" open><summary>Quick reference</summary>
+          <table>
+            <tr><td>Answers</td><td class="mono">in the Animal Atlas info cards</td></tr>
+            <tr><td>Species</td><td class="mono">mouse, rat, guinea pig, rabbit, frog, zebrafish</td></tr>
+            <tr><td>Normal values</td><td class="mono">the six tiles on each card</td></tr>
+            <tr><td>Handling and routes</td><td class="mono">"Handling and dosing" column</td></tr>
+          </table>
+        </details>
+        <div style="padding-top:2px;display:flex;flex-direction:column;gap:6px">
+          <button class="xb-btn" onclick="submitEvaluation()">Check my answers</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="xb-btn sec" onclick="switchTab('experiment')">← Animal atlas</button>
+            <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet →</button>
+            <button class="xb-btn sec" onclick="if(confirm('Clear all your answers?')) newWorksheet()">Restart</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div id="speedBtns" hidden></div>
+
+    <!-- TAB 4: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="border-b pb-4"><h2 class="text-xl font-bold text-slate-900">Observation Table: Laboratory Animals</h2><p class="text-xs text-slate-500">Values are typical ranges for teaching • the atlas and worksheet columns come from your work</p></div>
+        <div><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono mb-1.5">Animals explored in the atlas</div><div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="atlasBox"></div></div>
+        <div><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono mb-1.5">Worksheet</div><div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="rawBox"></div></div>
+        <div><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono mb-1.5">Species comparison</div><div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm cmp" id="cmpBox"></div></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div><div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div><p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p></div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Laboratory Animals Used in Pharmacology</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #2 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Animals: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // XPRISM shared simulation toolkit (tabs, sound, stats, charts, viva)
+    // =====================================================================
+    const $ = id => document.getElementById(id);
+    const svgNS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, parent) {
+      const e = document.createElementNS(svgNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function svgPoint(svg, evt) {
+      const pt = svg.createSVGPoint();
+      const src = evt.touches ? evt.touches[0] : evt;
+      pt.x = src.clientX; pt.y = src.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function gauss() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+    const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+    const sem = a => a.length < 2 ? 0 : sd(a) / Math.sqrt(a.length);
+    const fx = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? '—' : (+v).toFixed(d);
+    const fmtMS = s => { s = Math.max(0, Math.round(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    const fmtHMS = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    const log10 = Math.log10;
+
+    // ---- t-distribution (two-tailed p) via regularised incomplete beta ----
+    function betacf(a, b, x) {
+      let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+      for (let m = 1; m <= 200; m++) {
+        const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+        const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-7) break;
+      }
+      return h;
+    }
+    function gammaln(x) {
+      const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015;
+      for (let j = 0; j < 6; j++) s += c[j] / ++y;
+      return -t + Math.log(2.5066282746310005 * s / x);
+    }
+    function betai(a, b, x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function tTest(a, b) { // unpaired Student's t (pooled variance)
+      if (a.length < 2 || b.length < 2) return { t: NaN, df: NaN, p: NaN };
+      const df = a.length + b.length - 2;
+      const sp2 = ((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / df;
+      const se = Math.sqrt(sp2 * (1 / a.length + 1 / b.length));
+      const t = se === 0 ? (mean(a) === mean(b) ? 0 : 99) : (mean(a) - mean(b)) / se;
+      return { t, df, p: betai(df / 2, 0.5, df / (df + t * t)) };
+    }
+    const pLabel = p => !isFinite(p) ? '—' : p < 0.001 ? 'p < 0.001' : p < 0.01 ? 'p < 0.01' : p < 0.05 ? 'p < 0.05' : 'p > 0.05 (ns)';
+    const stars = p => !isFinite(p) ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : 'ns';
+    function linreg(xs, ys) {
+      const n = xs.length; if (n < 2) return null;
+      const mx = mean(xs), my = mean(ys);
+      let sxy = 0, sxx = 0, syy = 0;
+      for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+      const slope = sxy / sxx, intercept = my - slope * mx;
+      return { slope, intercept, r2: syy === 0 ? 1 : (sxy * sxy) / (sxx * syy) };
+    }
+    // log-linear interpolation of the dose giving response `target` on an ascending curve [[dose, resp], ...]
+    function interpDose(pts, target) {
+      const s = pts.filter(p => p[0] > 0).slice().sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i < s.length - 1; i++) {
+        const [d1, r1] = s[i], [d2, r2] = s[i + 1];
+        if ((r1 <= target && r2 >= target) && r2 !== r1) {
+          const f = (target - r1) / (r2 - r1);
+          return Math.pow(10, log10(d1) + f * (log10(d2) - log10(d1)));
+        }
+      }
+      return NaN;
+    }
+
+    // ---- Sound ----
+    let soundOn = true, synth = null;
+    function beep(type = 'click') {
+      if (!soundOn || typeof Tone === 'undefined') return;
+      try {
+        if (!synth) { Tone.start(); synth = new Tone.PolySynth(Tone.Synth).toDestination(); synth.volume.value = -16; }
+        const n = { click: 'C6', ok: 'E5', warn: 'A3', done: 'G5', tick: 'C7', low: 'E3' }[type] || 'C6';
+        synth.triggerAttackRelease(n, type === 'done' ? '8n' : '32n');
+      } catch (e) { /* audio optional */ }
+    }
+
+    // ---- Feedback / stepper ----
+    function showFeedback(msg, isAlert = false) {
+      $('feedbackText').innerHTML = msg;
+      const icon = $('feedbackIcon');
+      icon.innerText = isAlert ? "⚠️" : "ℹ";
+      icon.className = isAlert ? "text-amber-400 font-bold" : "text-teal-400 font-bold";
+      if (isAlert) beep('warn');
+    }
+    function setPhase(t) { $('phaseIndicator').innerText = t || ''; }
+    function renderSteps(steps) {
+      let active = steps.findIndex(s => !s.done);
+      $('stepper').innerHTML = steps.map((s, i) => {
+        const cls = s.done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : i === active ? 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-200' : 'bg-slate-50 text-slate-400 border-slate-200';
+        return `<span class="px-2 py-1 rounded-md border ${cls}">${s.done ? '✓' : (i + 1)} ${s.t}</span>`;
+      }).join('');
+    }
+
+    // ---- Speed ----
+    let SPEED = 1, SPEEDS = [1, 5, 20, 60];
+    function renderSpeed() {
+      $('speedBtns').innerHTML = SPEEDS.map(s => `<button onclick="setSpeed(${s})" class="px-2 py-0.5 text-[11px] rounded font-mono font-semibold ${s === SPEED ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">${s}×</button>`).join('');
+    }
+    function setSpeed(s) { SPEED = s; renderSpeed(); beep('tick'); }
+
+    // ---- Generic wait timer (simulated seconds) ----
+    let WAIT = null;
+    function startWait(title, seconds, onDone) {
+      WAIT = { title, total: seconds, left: seconds, onDone };
+      $('waitTitle').innerText = title; $('waitCard').classList.remove('hidden');
+    }
+    function skipWait() { if (WAIT) WAIT.left = 0; }
+    function cancelWait() { WAIT = null; $('waitCard').classList.add('hidden'); }
+    function tickWait(dtSim) {
+      if (!WAIT) return;
+      WAIT.left -= dtSim;
+      $('waitClock').innerText = WAIT.total >= 3600 ? fmtHMS(WAIT.left) : fmtMS(WAIT.left);
+      $('waitBar').style.width = `${clamp(100 * (1 - WAIT.left / WAIT.total), 0, 100)}%`;
+      if (WAIT.left <= 0) { const w = WAIT; WAIT = null; $('waitCard').classList.add('hidden'); beep('done'); w.onDone && w.onDone(); }
+    }
+    let _lastTs = null;
+    function startLoop(cb) {
+      const f = ts => {
+        if (_lastTs === null) _lastTs = ts;
+        const dtR = Math.min(0.1, Math.max(0, (ts - _lastTs) / 1000)); _lastTs = ts;
+        tickWait(dtR * SPEED);
+        cb && cb(dtR * SPEED, dtR);
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }
+
+    // ---- Tabs / modals ----
+    function openModal(id) { $(id).classList.remove('hidden'); }
+    function closeModal(id) { $(id).classList.add('hidden'); }
+    function switchTab(tabId) {
+      const map = { task: ['viewTask', 'tabTask'], experiment: ['viewExperiment', 'tabExperiment'], worksheet: ['viewWorksheet', 'tabWorksheet'], observation: ['viewObservation', 'tabObservation'] };
+      Object.values(map).forEach(([v, t]) => {
+        $(v).classList.add('hidden');
+        const b = $(t); b.classList.remove('bg-teal-500', 'text-white', 'shadow'); b.classList.add('text-slate-300');
+      });
+      $(map[tabId][0]).classList.remove('hidden');
+      $(map[tabId][1]).classList.add('bg-teal-500', 'text-white', 'shadow');
+      if (tabId === 'observation') renderObservation();
+      if (tabId === 'experiment') atLayout();
+    }
+
+    // ---- Viva ----
+    function renderQuiz() {
+      $('quizScore').classList.add('hidden');
+      $('quizBody').innerHTML = QUIZ.map((q, i) => `<div class="space-y-1.5" id="qwrap${i}">
+        <p class="font-semibold text-slate-800">${i + 1}. ${q.q}</p>
+        ${q.o.map((o, j) => `<label class="flex items-start gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q${i}" value="${j}" class="mt-0.5 accent-teal-600"><span>${o}</span></label>`).join('')}
+        <p id="qexp${i}" class="hidden text-[11px] p-2 rounded"></p></div>`).join('');
+    }
+    function evaluateQuestions() {
+      const ans = QUIZ.map((_, i) => document.querySelector(`input[name="q${i}"]:checked`)?.value);
+      if (ans.some(a => a === undefined)) { const s = $('quizScore'); s.className = 'p-2.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200'; s.innerText = `Please answer all ${QUIZ.length} questions before submitting.`; return; }
+      let score = 0;
+      QUIZ.forEach((q, i) => {
+        const ok = +ans[i] === q.a; if (ok) score++;
+        const e = $('qexp' + i); e.classList.remove('hidden');
+        e.className = `text-[11px] p-2 rounded ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+        e.innerHTML = `${ok ? '✓ Correct.' : `✗ Correct answer: <b>${q.o[q.a]}</b>.`} ${q.e || ''}`;
+      });
+      const s = $('quizScore'); s.className = `p-2.5 rounded-lg text-xs font-semibold ${score / QUIZ.length >= 0.6 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+      s.innerText = `Viva score: ${score}/${QUIZ.length} (${Math.round(score / QUIZ.length * 100)}%)`;
+      beep(score / QUIZ.length >= 0.6 ? 'done' : 'warn');
+      $('quizBody').scrollTop = 0;
+    }
+
+    // ---- Results modal ----
+    function openResultsModal() {
+      const r = buildResults();
+      $('resBody').innerHTML = r.rows.map(([k, v]) => `<div class="flex justify-between gap-3 border-b border-slate-100 pb-1"><span class="text-slate-500">${k}</span><span class="font-semibold text-slate-800 text-right">${v}</span></div>`).join('');
+      $('resExplanation').innerHTML = r.text;
+      openModal('modalResults');
+    }
+    // numeric answer verification (bioassays / unknowns)
+    function verifyNumber(inputId, outId, truth, tolPct, unit, explain) {
+      const v = parseFloat($(inputId).value), o = $(outId);
+      if (!isFinite(v)) { o.className = 'text-xs font-semibold text-amber-700'; o.innerText = 'Enter a number first.'; return; }
+      const err = Math.abs(v - truth) / truth * 100;
+      const ok = err <= tolPct;
+      o.className = `text-xs font-semibold ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+      o.innerHTML = ok ? `✓ Accepted (${fx(err, 1)}% from the true value of ${fx(truth, 3)} ${unit}). ${explain || ''}` : `✗ ${fx(err, 0)}% away from the true value. Re-check your matching/calculation (accepted within ±${tolPct}%).`;
+      beep(ok ? 'done' : 'warn');
+    }
+
+    // ---- SVG charts ----
+    const PALETTE = { teal: '#7e13b5', indigo: '#4f46e5', rose: '#e11d48', amber: '#d97706', slate: '#475569', emerald: '#059669', sky: '#0284c7', violet: '#7c3aed' };
+    function niceTicks(min, max, n = 5) {
+      if (!(max > min)) { max = min + 1; }
+      const span = max - min, step0 = span / n, mag = Math.pow(10, Math.floor(log10(step0)));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+      const out = []; for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(10));
+      return out;
+    }
+    function chartFrame(svg, o) {
+      svg.innerHTML = '';
+      const W = +(svg.getAttribute('viewBox').split(' ')[2]), H = +(svg.getAttribute('viewBox').split(' ')[3]);
+      const m = { l: 46, r: 12, t: 12, b: 38 };
+      const X = v => m.l + (v - o.xMin) / (o.xMax - o.xMin) * (W - m.l - m.r);
+      const Y = v => H - m.b - (v - o.yMin) / (o.yMax - o.yMin) * (H - m.t - m.b);
+      const yt = o.yTicks || niceTicks(o.yMin, o.yMax, 5);
+      yt.forEach(v => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: '#e2e8f0' }, svg); const t = el('text', { x: m.l - 5, y: Y(v) + 3, 'text-anchor': 'end', 'font-size': 9, fill: '#64748b' }, svg); t.textContent = o.yFmt ? o.yFmt(v) : +v.toFixed(3); });
+      const xt = o.xTicks || niceTicks(o.xMin, o.xMax, 6).map(v => [v, o.xFmt ? o.xFmt(v) : +v.toFixed(3)]);
+      xt.forEach(([v, lab]) => { el('line', { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 4, stroke: '#94a3b8' }, svg); const t = el('text', { x: X(v), y: H - m.b + 14, 'text-anchor': 'middle', 'font-size': 9, fill: '#64748b' }, svg); t.textContent = lab; });
+      el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: '#475569' }, svg);
+      el('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: '#475569' }, svg);
+      if (o.xLabel) { const t = el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: '#334155', 'font-weight': 600 }, svg); t.textContent = o.xLabel; }
+      if (o.yLabel) { const t = el('text', { x: 11, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', 'font-size': 10, fill: '#334155', 'font-weight': 600, transform: `rotate(-90 11 ${(m.t + H - m.b) / 2})` }, svg); t.textContent = o.yLabel; }
+      return { X, Y, W, H, m };
+    }
+    function emptyChart(svg, msg) {
+      svg.innerHTML = '';
+      const vb = svg.getAttribute('viewBox').split(' ');
+      const t = el('text', { x: vb[2] / 2, y: vb[3] / 2, 'text-anchor': 'middle', 'font-size': 11, fill: '#94a3b8' }, svg); t.textContent = msg || 'No data yet';
+    }
+    // series: [{name, color, pts:[[x,y,err?]], dash, noLine, line:{slope,intercept,x1,x2}}]
+    function lineChart(id, o) {
+      const svg = $(id);
+      const all = o.series.flatMap(s => s.pts);
+      if (!all.length) { emptyChart(svg, o.empty); return; }
+      const xs = all.map(p => p[0]), ys = all.map(p => p[1] + (p[2] || 0));
+      const xMin = o.xMin ?? Math.min(...xs), xMax = o.xMax ?? Math.max(...xs);
+      const pad = (xMax - xMin) * 0.05 || 1;
+      const f = chartFrame(svg, { ...o, xMin: o.xMin ?? xMin - pad, xMax: o.xMax ?? xMax + pad, yMin: o.yMin ?? Math.min(0, ...all.map(p => p[1])), yMax: o.yMax ?? (Math.max(...ys) * 1.12 || 1) });
+      (o.hlines || []).forEach(h => { el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: f.Y(h.y), y2: f.Y(h.y), stroke: h.color || '#94a3b8', 'stroke-dasharray': '4 3' }, svg); if (h.label) { const t = el('text', { x: f.W - f.m.r - 2, y: f.Y(h.y) - 3, 'text-anchor': 'end', 'font-size': 8.5, fill: h.color || '#64748b' }, svg); t.textContent = h.label; } });
+      (o.vlines || []).forEach(h => { el('line', { x1: f.X(h.x), x2: f.X(h.x), y1: f.m.t, y2: f.H - f.m.b, stroke: h.color || '#94a3b8', 'stroke-dasharray': '3 3' }, svg); if (h.label) { const t = el('text', { x: f.X(h.x) + 3, y: f.m.t + 9, 'font-size': 8.5, fill: h.color || '#64748b' }, svg); t.textContent = h.label; } });
+      o.series.forEach(s => {
+        const pts = s.pts.slice().sort((a, b) => a[0] - b[0]);
+        if (s.line) { el('line', { x1: f.X(s.line.x1), y1: f.Y(s.line.slope * s.line.x1 + s.line.intercept), x2: f.X(s.line.x2), y2: f.Y(s.line.slope * s.line.x2 + s.line.intercept), stroke: s.color, 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }, svg); }
+        if (!s.noLine && pts.length > 1) el('polyline', { points: pts.map(p => `${f.X(p[0])},${f.Y(p[1])}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash || '' }, svg);
+        pts.forEach(p => {
+          if (p[2]) { el('line', { x1: f.X(p[0]), x2: f.X(p[0]), y1: f.Y(p[1] - p[2]), y2: f.Y(p[1] + p[2]), stroke: s.color }, svg); [-1, 1].forEach(k => el('line', { x1: f.X(p[0]) - 3, x2: f.X(p[0]) + 3, y1: f.Y(p[1] + k * p[2]), y2: f.Y(p[1] + k * p[2]), stroke: s.color }, svg)); }
+          el('circle', { cx: f.X(p[0]), cy: f.Y(p[1]), r: 3.2, fill: s.hollow ? '#fff' : s.color, stroke: s.color, 'stroke-width': 1.5 }, svg);
+        });
+      });
+      // legend
+      const named = o.series.filter(s => s.name);
+      named.forEach((s, i) => { const x = f.m.l + 8, y = f.m.t + 8 + i * 12; el('rect', { x, y: y - 6, width: 10, height: 4, fill: s.color }, svg); const t = el('text', { x: x + 14, y: y - 1, 'font-size': 9, fill: '#334155' }, svg); t.textContent = s.name; });
+    }
+    // bars: [{label, v, e, color, note}]
+    function barChart(id, o) {
+      const svg = $(id);
+      const bars = o.bars.filter(b => isFinite(b.v));
+      if (!bars.length) { emptyChart(svg, o.empty); return; }
+      const top = Math.max(...bars.map(b => b.v + (b.e || 0))) * 1.2 || 1;
+      const n = o.bars.length;
+      const f = chartFrame(svg, { ...o, xMin: 0, xMax: n, yMin: o.yMin ?? 0, yMax: o.yMax ?? top, xTicks: [] });
+      const bw = (f.X(1) - f.X(0)) * 0.56;
+      o.bars.forEach((b, i) => {
+        const cx = f.X(i + 0.5);
+        const t = el('text', { x: cx, y: f.H - f.m.b + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#334155' }, svg); t.textContent = b.label;
+        if (!isFinite(b.v)) return;
+        el('rect', { x: cx - bw / 2, y: f.Y(Math.max(b.v, 0)), width: bw, height: Math.abs(f.Y(0) - f.Y(b.v)), fill: b.color || PALETTE.teal, rx: 2, opacity: .9 }, svg);
+        if (b.e) { el('line', { x1: cx, x2: cx, y1: f.Y(b.v), y2: f.Y(b.v + b.e), stroke: '#0a1f44' }, svg); el('line', { x1: cx - 5, x2: cx + 5, y1: f.Y(b.v + b.e), y2: f.Y(b.v + b.e), stroke: '#0a1f44' }, svg); }
+        if (b.note) { const s = el('text', { x: cx, y: f.Y(b.v + (b.e || 0)) - 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#0a1f44' }, svg); s.textContent = b.note; }
+      });
+    }
+    // ---- small HTML helpers ----
+    function tableHTML(head, rows, cls = '') {
+      return `<table class="obs-table w-full text-[11px] text-center ${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody class="font-mono">${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" class="text-slate-400 py-3 font-sans">No readings yet</td></tr>`}</tbody></table>`;
+    }
+    $('audioToggleBtn') && $('audioToggleBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      $('audioToggleBtn').className = `p-2 rounded-lg transition ${soundOn ? 'bg-teal-100 hover:bg-teal-200 text-teal-800' : 'bg-slate-200 text-slate-500'}`;
+      if (soundOn) beep('ok');
+    });
+    window.addEventListener('DOMContentLoaded', () => { renderSpeed(); renderQuiz(); init(); });
+
+  </script>
+  <script>
+    const CONFIG = {"start": "Use the Animal atlas tab for reference. Choose an answer for every item, then press \"Check my answers\".", "good": "Good work. You can match each laboratory animal to its features, normal values, handling and uses.", "review": "Review the items outlined in red, look the animal up again in the atlas, then check again.", "summary": [], "cases": [{"tab": "Which animal?", "title": "Part 1: name the animal from its features", "text": "Each description fits one laboratory animal.", "fields": [{"id": "a", "q": "Has no gall bladder and cannot vomit; the usual species for paw oedema and pylorus ligation.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Rat", "why": "The rat has no gall bladder and no vomiting reflex."}, {"id": "b", "q": "Cannot make its own vitamin C and is very sensitive to histamine.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Guinea pig", "why": "Guinea pigs need dietary vitamin C and respond strongly to histamine."}, {"id": "c", "q": "Large ear veins, an easily seen pupil and a steady fever response.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Rabbit", "why": "These are the features that make the rabbit the species for eye, pyrogen and i.v. work."}, {"id": "d", "q": "Cold-blooded; its isolated heart keeps beating at room temperature in Ringer solution.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Frog", "why": "Frog tissues work at room temperature without heating."}, {"id": "e", "q": "Its transparent embryo has a beating heart about a day after fertilisation.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Zebrafish", "why": "The zebrafish embryo is transparent and develops in days."}, {"id": "f", "q": "The smallest common laboratory mammal, used in groups for LD50, writhing and anticonvulsant screens.", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Mouse", "why": "Mice are small and cheap, so large groups are practical."}]}, {"tab": "Choose the species", "title": "Part 2: choose the species for each test", "text": "Pick the animal normally used for each test.", "fields": [{"id": "p", "q": "Pyrogen test for an injection", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Rabbit", "why": "The rabbit gives a steady rise in body temperature to pyrogens."}, {"id": "h", "q": "Histamine bioassay on the isolated ileum", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Guinea pig", "why": "Guinea pig ileum is quiet and very sensitive to histamine."}, {"id": "c", "q": "Carrageenan-induced paw oedema", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Rat", "why": "The rat hind paw is the standard site for this model."}, {"id": "w", "q": "Acetic acid writhing test", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Mouse", "why": "Writhing is counted in groups of mice."}, {"id": "r", "q": "Acetylcholine contracture of the rectus abdominis", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Frog", "why": "The frog rectus abdominis has nicotinic receptors and contracts slowly to ACh."}, {"id": "e", "q": "Fish embryo acute toxicity test (OECD 236)", "options": ["Mouse", "Rat", "Guinea pig", "Rabbit", "Frog", "Zebrafish"], "key": "Zebrafish", "why": "The test uses zebrafish embryos."}]}, {"tab": "Normal values", "title": "Part 3: choose the normal value", "text": "Choose the value that is normal for each animal.", "fields": [{"id": "mw", "q": "Body weight of an adult laboratory mouse", "options": ["2–4 g", "20–30 g", "200–300 g"], "key": "20–30 g"}, {"id": "rg", "q": "Gestation of the rat", "options": ["10–12 days", "21–23 days", "59–72 days"], "key": "21–23 days"}, {"id": "gg", "q": "Gestation of the guinea pig", "options": ["21–23 days", "30–33 days", "59–72 days"], "key": "59–72 days", "why": "A long pregnancy: the young are born furred with eyes open."}, {"id": "bt", "q": "Body temperature of the rabbit", "options": ["35.0–36.5 °C", "38.5–40.0 °C", "41.5–43.0 °C"], "key": "38.5–40.0 °C"}, {"id": "zt", "q": "Water temperature for zebrafish", "options": ["10–14 °C", "26–28.5 °C", "35–37 °C"], "key": "26–28.5 °C"}]}, {"tab": "Handling and routes", "title": "Part 4: handle and dose correctly", "text": "Choose the correct practice.", "fields": [{"id": "iv", "q": "Intravenous injection in a rabbit", "options": ["Marginal ear vein", "Lateral tail vein", "Dorsal foot vein"], "key": "Marginal ear vein"}, {"id": "tv", "q": "Intravenous injection in a mouse or rat", "options": ["Marginal ear vein", "Lateral tail vein", "Dorsal foot vein"], "key": "Lateral tail vein"}, {"id": "lr", "q": "Lifting a rabbit", "options": ["By the ears", "By the scruff, with the hindquarters supported", "By the hind legs"], "key": "By the scruff, with the hindquarters supported", "why": "An unsupported rabbit can kick and fracture its spine; the ears must never be used."}, {"id": "lm", "q": "Picking up a mouse", "options": ["By the tip of the tail, held in the air", "By the base of the tail onto a surface, then scruffed", "By the ears"], "key": "By the base of the tail onto a surface, then scruffed"}, {"id": "zd", "q": "Giving a drug to zebrafish larvae", "options": ["Dissolved in the water they swim in", "Into the tail vein", "By oral gavage"], "key": "Dissolved in the water they swim in", "why": "Larvae absorb drugs from the water through the skin and gills."}]}]};
+    const QUIZ = [{"q": "Which laboratory animal has no gall bladder?", "o": ["Mouse", "Rat", "Guinea pig", "Rabbit"], "a": 1, "e": "In the rat, bile flows continuously into the duodenum."}, {"q": "Guinea pigs must receive which vitamin in their diet?", "o": ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin K"], "a": 2, "e": "Like humans, guinea pigs cannot make vitamin C."}, {"q": "The pyrogen test is done in:", "o": ["Mice", "Rats", "Rabbits", "Frogs"], "a": 2, "e": "Rabbits show a steady fever response to pyrogens."}, {"q": "Intravenous injections in the rabbit are given into the:", "o": ["Lateral tail vein", "Marginal ear vein", "Femoral vein", "Jugular vein through the skin"], "a": 1}, {"q": "The isolated tissue most used for the histamine bioassay is:", "o": ["Rat uterus", "Frog rectus abdominis", "Guinea pig ileum", "Rabbit jejunum"], "a": 2, "e": "Guinea pig ileum is quiet and very sensitive to histamine."}, {"q": "Which of these animals cannot vomit?", "o": ["Rat", "Dog", "Cat", "Ferret"], "a": 0, "e": "Rats (and rabbits) have no vomiting reflex, so they are not used for emesis studies."}, {"q": "Zebrafish embryos are useful in drug screening because they are:", "o": ["Large and slow to develop", "Transparent and develop within days", "Warm-blooded", "Born live in small numbers"], "a": 1}, {"q": "Frog tissues can be studied at room temperature because the frog is:", "o": ["Warm-blooded", "Cold-blooded", "Nocturnal", "Herbivorous"], "a": 1}, {"q": "The normal body temperature of a rabbit is about:", "o": ["35–36 °C", "36.5–37.5 °C", "38.5–40 °C", "42–43 °C"], "a": 2}, {"q": "The correct way to lift a rabbit is:", "o": ["By the ears", "By the scruff, with the hindquarters supported", "By the tail", "By the hind legs"], "a": 1, "e": "Never lift a rabbit by its ears; always support the hind legs."}];
+    const ANIMALS = [{"key": "mouse", "name": "Mouse", "sci": "Mus musculus", "accent": "#8b5cf6", "yaw": 8, "rest": 7, "views": ["Front", "Front three-quarter", "Side", "Rear three-quarter", "Rear", "Rear three-quarter", "Side", "Front three-quarter"], "chips": [["Front", 0], ["Three-quarter", 1], ["Side", 2], ["Rear three-quarter", 3], ["Rear", 4]], "tag": "Small, inexpensive and quick to breed: the first choice for screening and acute toxicity.", "strains": ["Swiss albino", "BALB/c", "C57BL/6"], "stats": [["Body weight", "20–30 g", "adult, as used"], ["Lifespan", "2–3 years", ""], ["Gestation", "19–21 days", "litter of 6–12"], ["Body temperature", "36.5–38.0 °C", ""], ["Heart rate", "300–800 /min", ""], ["Respiration", "100–200 /min", ""]], "features": ["Small size: large groups and small amounts of drug are practical.", "Short generation time: weaned at about 3 weeks and ready to breed at 6–8 weeks.", "Inbred and genetically modified strains give uniform, reproducible responses.", "Nocturnal, with a high metabolic rate, so doses per kg are higher than in humans.", "Small blood volume (about 72 ml/kg) limits repeated sampling."], "uses": ["Acute toxicity and LD50 estimation", "Analgesic screens: hot plate and acetic acid writhing", "Anticonvulsant screens: maximal electroshock (MES) and PTZ seizures", "CNS behaviour: actophotometer, rota-rod, elevated plus maze, light–dark box, forced swim", "Gastrointestinal: charcoal meal transit and castor oil diarrhoea"], "handling": [["Pick up", "By the base of the tail onto a firm surface, then scruff the loose neck skin. Cupping or a tunnel is gentler."], ["I.v. route", "Lateral tail vein, after warming the tail."], ["Blood", "Tail vein or submandibular vein; retro-orbital only under anaesthesia."], ["Good-practice volumes", "Oral 10 · s.c. 10 · i.p. 20 · i.v. 5 ml/kg"]], "note": "Mice are social: house them in groups. Weigh every mouse on the day of dosing, because a few grams change the dose.", "xp": ["ld50-from-given-data", "routes-of-drug-administration", "locomotor-activity-actophotometer", "muscle-relaxant-activity-rota-rod", "hepatic-enzyme-induction-phenobarbitone-sleeping-time", "anticonvulsant-activity-mes-electroconvulsometer", "anticonvulsant-activity-ptz-induced-seizures", "anxiolytic-activity-elevated-plus-maze", "light-dark-box-anxiety", "analgesic-activity-eddys-hot-plate", "analgesic-activity-acetic-acid-writhing", "gastrointestinal-motility-charcoal-meal", "antidiarrhoeal-activity-castor-oil-model", "y-maze-spontaneous-alternation", "barnes-maze-spatial-memory", "forced-swim-test-antidepressant"], "short": "Toxicity, analgesic, anticonvulsant and CNS screens", "n": 8, "w": [0.361, 0.588, 0.95, 0.559, 0.156, 0.593, 0.938, 0.632]}, {"key": "rat", "name": "Rat", "sci": "Rattus norvegicus", "accent": "#0ea5e9", "yaw": 8, "rest": 1, "views": ["Front", "Front three-quarter", "Side", "Rear three-quarter", "Rear", "Rear three-quarter", "Side", "Front three-quarter"], "chips": [["Front", 0], ["Three-quarter", 1], ["Side", 2], ["Rear three-quarter", 3], ["Rear", 4]], "tag": "Big enough for surgery and repeated samples, and a quick learner in mazes.", "strains": ["Wistar", "Sprague-Dawley", "Long-Evans"], "stats": [["Body weight", "150–250 g", "young adult, as used"], ["Lifespan", "2.5–3.5 years", ""], ["Gestation", "21–23 days", "litter of 6–12"], ["Body temperature", "35.9–37.5 °C", ""], ["Heart rate", "250–450 /min", ""], ["Respiration", "70–115 /min", ""]], "features": ["Has no gall bladder: bile flows continuously into the duodenum.", "Cannot vomit, so it is not used for emetic or anti-emetic studies.", "Large enough for cannulation, blood pressure recording and serial blood samples.", "Learns tasks readily, which suits mazes and conditioned avoidance.", "The oestrous cycle lasts 4–5 days; the uterus is primed with oestrogen before oxytocin assays."], "uses": ["Inflammation: carrageenan paw oedema", "Peptic ulcer: pylorus ligation (Shay rat)", "Diuretics (Lipschitz test), oral glucose tolerance, blood pressure and ECG", "Learning and memory: Y-maze, radial arm maze, Morris water maze, pole climbing", "Isolated tissues: ileum, uterus, fundus strip and anococcygeus"], "handling": [["Pick up", "Grasp gently around the shoulders, thumb under the jaw, and support the hindquarters; never by the tail tip."], ["I.v. route", "Lateral tail vein."], ["Blood", "Tail vein or saphenous vein; retro-orbital plexus only under anaesthesia."], ["Good-practice volumes", "Oral 10 · s.c. 5 · i.p. 10 · i.v. 5 ml/kg"]], "note": "Rats handled daily for a few days before a study are calmer, and their results vary less.", "xp": ["blood-collection-techniques", "physostigmine-and-atropine-on-ach-drc-rat-ileum", "oxytocin-bioassay-rat-uterus-interpolation", "serotonin-bioassay-rat-fundus-three-point", "acetylcholine-four-point-bioassay-rat-ileum", "pa2-value-schild-plot", "pa2-prazosin-rat-anococcygeus", "catalepsy-and-stereotypy", "analgesic-activity-tail-flick-analgesiometer", "anti-inflammatory-activity-carrageenan-paw-oedema", "anti-ulcer-activity-pylorus-ligation", "diuretic-activity-lipschitz-test", "drugs-on-blood-pressure-and-heart-rate", "oral-glucose-tolerance-test", "rat-ecg-effects-of-drugs", "radial-arm-maze-working-reference-memory", "morris-water-maze-spatial-memory", "pole-climbing-conditioned-avoidance", "antiallergic-mast-cell-stabilisation"], "short": "Inflammation, ulcer, diuretics, memory, isolated tissues", "n": 8, "w": [0.281, 0.584, 0.904, 0.593, 0.172, 0.677, 0.953, 0.651]}, {"key": "guineapig", "name": "Guinea pig", "sci": "Cavia porcellus", "accent": "#d97706", "yaw": 1, "rest": 0, "views": ["Seen from above"], "chips": [], "tag": "The histamine-sensitive species: its ileum is the classic bioassay tissue.", "strains": ["Dunkin-Hartley", "English short-haired"], "stats": [["Body weight", "300–600 g", "as used"], ["Lifespan", "4–8 years", ""], ["Gestation", "59–72 days", "litter of 2–4"], ["Body temperature", "37.2–39.5 °C", ""], ["Heart rate", "230–380 /min", ""], ["Respiration", "40–100 /min", ""]], "features": ["Cannot make its own vitamin C, so it needs it in the diet every day.", "Very sensitive to histamine and to anaphylaxis: bronchospasm develops quickly.", "Its ileum is quiet, with little spontaneous movement, and gives clean contractions to histamine and acetylcholine.", "Young are born furred, with eyes open, after a long pregnancy.", "Docile and rarely bites, but easily startled."], "uses": ["Isolated ileum: histamine and acetylcholine bioassays, agonists and antagonists, pA2 and pD2", "Histamine aerosol bronchospasm: antihistamine and anti-asthma screens", "Skin sensitisation: the guinea pig maximisation test", "Anaphylaxis, and cough (citric acid) for antitussives"], "handling": [["Pick up", "One hand under the chest, the other supporting the hindquarters: it is heavy for its size."], ["Routes", "Mostly oral, s.c. and i.p.; its veins are small and hard to reach."], ["Blood", "Saphenous vein; cardiac puncture only under terminal anaesthesia."], ["Diet", "Fresh vitamin C every day; without it, scurvy follows."]], "note": "Keep guinea pigs calm and handle them quietly: a startled animal may freeze or stampede around the cage.", "xp": ["agonists-antagonists-guinea-pig-ileum", "histamine-bioassay-matching-method", "histamine-bioassay-interpolation-and-bracketing", "three-point-bioassay", "four-point-bioassay", "pd2-value-guinea-pig-ileum"], "short": "Ileum bioassays, bronchospasm, skin sensitisation", "n": 1, "w": [0.544]}, {"key": "rabbit", "name": "Rabbit", "sci": "Oryctolagus cuniculus", "accent": "#e11d48", "yaw": 4, "rest": 1, "views": ["Front", "Side", "Rear", "Side"], "chips": [["Front", 0], ["Side", 1], ["Rear", 2]], "tag": "Large ears and eyes make it the species for pupil, fever and blood-sugar tests.", "strains": ["New Zealand White"], "stats": [["Body weight", "1.5–3.0 kg", "as used"], ["Lifespan", "5–8 years", ""], ["Gestation", "30–33 days", "litter of 4–10"], ["Body temperature", "38.5–40.0 °C", ""], ["Heart rate", "130–325 /min", ""], ["Respiration", "30–60 /min", ""]], "features": ["Large marginal ear veins and a central ear artery: easy i.v. injection and blood sampling.", "A large eye, without pigment in the albino: the pupil is easy to see and measure.", "A steady fever response to pyrogens, the basis of the pyrogen test.", "Cannot vomit; it re-eats its soft night faeces (caecotrophy).", "Some rabbits carry atropinesterase in their blood and are resistant to atropine."], "uses": ["Eye: mydriatics, miotics and surface local anaesthesia (corneal reflex)", "Pyrogen test for injectable products", "Insulin and hypoglycaemic agents", "Isolated jejunum with its spontaneous pendular movements", "Raising antibodies; skin and eye irritation tests, now largely replaced"], "handling": [["Pick up", "Grasp the loose skin over the shoulders and support the hindquarters; never lift by the ears."], ["Restraint", "A rabbit box for ear-vein work."], ["I.v. route and blood", "Marginal ear vein; arterial blood from the central ear artery."], ["Good-practice volumes", "Oral 10 · s.c. 1 · i.p. 5 · i.v. 2 ml/kg"]], "note": "A rabbit that kicks out unsupported can fracture its own spine: always support the hind legs.", "xp": ["spasmogens-spasmolytics-rabbit-jejunum", "effects-of-drugs-on-rabbit-eye", "local-anaesthetics", "insulin-hypoglycaemia-in-rabbits", "test-for-pyrogens-rabbit-method"], "short": "Eye, pyrogen test, insulin, ear-vein dosing", "n": 4, "w": [0.279, 0.427, 0.294, 0.428]}, {"key": "frog", "name": "Frog", "sci": "Hoplobatrachus tigerinus", "accent": "#16a34a", "yaw": 1, "rest": 0, "views": ["Seen from above"], "chips": [], "tag": "Cold-blooded tissues that keep working at room temperature.", "strains": ["Indian bullfrog (formerly Rana tigrina)"], "stats": [["Body temperature", "Ambient", "cold-blooded"], ["Heart", "3 chambers", "2 atria, 1 ventricle"], ["Heart rate", "40–60 /min", "at room temperature"], ["Saline", "Frog Ringer", "NaCl 6.5 g/L"], ["Bath", "Room temperature", "aerated, not heated"], ["Rectus abdominis", "Nicotinic", "slow contracture to ACh"]], "features": ["Cold-blooded: isolated tissues survive for hours in frog Ringer at room temperature.", "The isolated heart keeps beating on its own when perfused through Symes' cannula.", "The rectus abdominis has nicotinic receptors and gives a slow contracture to acetylcholine.", "The lining of the oesophagus is ciliated and moves particles towards the stomach."], "uses": ["Acetylcholine dose–response on the rectus abdominis, with physostigmine and d-tubocurarine", "Isolated perfused heart: cardiac glycosides, adrenaline and acetylcholine", "Ciliary motility of the oesophagus", "Isolated intestine: saline purgatives"], "handling": [["Handling", "With wet gloves: the skin is thin and absorbs chemicals."], ["Saline", "Frog Ringer (NaCl 6.5 g/L), not a mammalian salt solution."], ["Temperature", "Room temperature; do not warm the bath to 37 °C as for mammalian tissue."], ["Today", "Many curricula now teach these experiments with simulations and recorded data."]], "note": "Frog experiments are a good example of replacement: the XPRISM benches reproduce them without using an animal.", "xp": ["ciliary-motility-of-frog-oesophagus", "drc-of-acetylcholine-frog-rectus-abdominis", "drugs-on-isolated-frog-heart", "saline-purgatives-frog-intestine"], "short": "Rectus abdominis, isolated heart, oesophagus", "n": 1, "w": [0.359]}, {"key": "zebrafish", "name": "Zebrafish", "sci": "Danio rerio", "accent": "#0891b2", "yaw": 4, "rest": 1, "views": ["Front", "Side", "Rear", "Side"], "chips": [["Front", 0], ["Side", 1], ["Rear", 2]], "pitch": [["Top (dorsal)", 4], ["Underside (ventral)", 5]], "tag": "A transparent embryo for fast toxicity and genetic screens.", "strains": ["AB", "Tübingen (TU)", "casper (see-through adults)"], "stats": [["Adult length", "3–4 cm", ""], ["Lifespan", "2–3 years", "up to 5 in the lab"], ["Eggs", "200–300", "per female, per week"], ["Water temperature", "26–28.5 °C", ""], ["Light cycle", "14 h : 10 h", "light : dark"], ["Heartbeat", "From ~24 h", "after fertilisation"]], "features": ["Embryos are transparent and develop outside the mother, so organs can be watched as they form.", "Major organs form within 2–3 days; larvae hatch at about 3 days.", "About 70% of human genes have a zebrafish counterpart.", "Hundreds of embryos from one pair suit high-throughput screens in multi-well plates.", "Drugs are usually added to the water and absorbed through the skin and gills."], "uses": ["Embryo toxicity (fish embryo acute toxicity test, OECD 236) and developmental toxicity", "Cardiotoxicity: heart rate and rhythm in larvae", "Seizure models: PTZ in larvae", "Anxiety behaviour: the novel tank test", "Genetic disease models: gene knockdown and knockout"], "handling": [["Netting", "Net gently and keep the fish out of water for only a few seconds."], ["Dosing", "By immersion: the dose is the concentration in the water and the time of exposure."], ["Anaesthesia", "Buffered tricaine (MS-222) in the tank water."], ["Housing", "Clean, filtered water at 26–28.5 °C, with 14 h light and 10 h dark."]], "note": "In the EU, larvae count as protected animals only once they feed on their own, about 5 days after fertilisation, so earlier embryos serve as a replacement method.", "xp": [], "short": "Embryo toxicity, seizure and genetic models", "n": 6, "w": [0.304, 0.477, 0.286, 0.477, 0.587, 0.586]}];
+    const XP = {"ld50-from-given-data": "Acute Oral Toxicity: LD50 from Given Data", "routes-of-drug-administration": "Routes of Drug Administration", "locomotor-activity-actophotometer": "Locomotor Activity: Actophotometer", "muscle-relaxant-activity-rota-rod": "Muscle Relaxant Activity: Rota-Rod", "hepatic-enzyme-induction-phenobarbitone-sleeping-time": "Hepatic Enzyme Induction: Phenobarbitone Sleeping Time", "anticonvulsant-activity-mes-electroconvulsometer": "Anticonvulsant Activity: MES (Electroconvulsometer)", "anticonvulsant-activity-ptz-induced-seizures": "Anticonvulsant Activity: PTZ-Induced Seizures", "anxiolytic-activity-elevated-plus-maze": "Anxiolytic Activity: Elevated Plus Maze", "light-dark-box-anxiety": "Light-Dark Box: Anxiolytic Activity", "analgesic-activity-eddys-hot-plate": "Analgesic Activity: Eddy's Hot Plate", "analgesic-activity-acetic-acid-writhing": "Analgesic Activity: Acetic Acid Writhing Test", "gastrointestinal-motility-charcoal-meal": "Gastrointestinal Motility: Charcoal Meal", "antidiarrhoeal-activity-castor-oil-model": "Antidiarrhoeal Activity: Castor Oil Model", "y-maze-spontaneous-alternation": "Y-Maze: Spontaneous Alternation", "barnes-maze-spatial-memory": "Barnes Maze: Spatial Learning and Memory", "forced-swim-test-antidepressant": "Forced Swim Test: Antidepressant Activity", "blood-collection-techniques": "Blood Collection Techniques", "physostigmine-and-atropine-on-ach-drc-rat-ileum": "Physostigmine & Atropine on ACh DRC (Rat Ileum)", "oxytocin-bioassay-rat-uterus-interpolation": "Oxytocin Bioassay: Rat Uterus (Interpolation)", "serotonin-bioassay-rat-fundus-three-point": "Serotonin Bioassay: Rat Fundus (Three-Point)", "acetylcholine-four-point-bioassay-rat-ileum": "Acetylcholine Four-Point Bioassay: Rat Ileum", "pa2-value-schild-plot": "pA2 Value: Schild Plot", "pa2-prazosin-rat-anococcygeus": "pA2 of Prazosin: Rat Anococcygeus", "catalepsy-and-stereotypy": "Catalepsy & Stereotypy", "analgesic-activity-tail-flick-analgesiometer": "Analgesic Activity: Tail-Flick Analgesiometer", "anti-inflammatory-activity-carrageenan-paw-oedema": "Anti-inflammatory Activity: Carrageenan Paw Oedema", "anti-ulcer-activity-pylorus-ligation": "Anti-ulcer Activity: Pylorus Ligation", "diuretic-activity-lipschitz-test": "Diuretic Activity: Lipschitz Test in Rats", "drugs-on-blood-pressure-and-heart-rate": "Drugs on Blood Pressure & Heart Rate", "oral-glucose-tolerance-test": "Oral Glucose Tolerance Test in Rats", "rat-ecg-effects-of-drugs": "Rat ECG: Effects of Drugs on Lead II", "radial-arm-maze-working-reference-memory": "Radial Arm Maze: Working and Reference Memory", "morris-water-maze-spatial-memory": "Morris Water Maze: Spatial Learning and Memory", "pole-climbing-conditioned-avoidance": "Pole Climbing: Conditioned Avoidance Response", "antiallergic-mast-cell-stabilisation": "Antiallergic Activity: Mast Cell Stabilisation", "agonists-antagonists-guinea-pig-ileum": "Agonists and Antagonists on Guinea-Pig Ileum", "histamine-bioassay-matching-method": "Histamine Bioassay: Matching Method", "histamine-bioassay-interpolation-and-bracketing": "Histamine Bioassay: Interpolation & Bracketing", "three-point-bioassay": "Three-Point Bioassay", "four-point-bioassay": "Four-Point Bioassay", "pd2-value-guinea-pig-ileum": "pD2 Values of Agonists: Guinea-Pig Ileum", "spasmogens-spasmolytics-rabbit-jejunum": "Spasmogens and Spasmolytics: Rabbit Jejunum", "effects-of-drugs-on-rabbit-eye": "Effects of Drugs on Rabbit Eye", "local-anaesthetics": "Local Anaesthetics", "insulin-hypoglycaemia-in-rabbits": "Insulin Hypoglycaemia in Rabbits", "test-for-pyrogens-rabbit-method": "Test for Pyrogens: Rabbit Method", "ciliary-motility-of-frog-oesophagus": "Ciliary Motility of Frog Oesophagus", "drc-of-acetylcholine-frog-rectus-abdominis": "DRC of Acetylcholine: Frog Rectus Abdominis", "drugs-on-isolated-frog-heart": "Drugs on the Isolated Frog Heart", "saline-purgatives-frog-intestine": "Saline Purgatives on Frog Intestine"};
+    // =====================================================================
+    // XPRISM case worksheet: fictional cases, typed answers, marked on request.
+    // "Check my answers" and the reference answers are switched off in exam mode by bridge.js.
+    // =====================================================================
+    const S = { cur: 0, ans: {}, checked: false };
+    const aKey = (c, f) => c + '.' + f;
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const allFields = () => CONFIG.cases.flatMap((c, i) => c.fields.map(f => ({ c: i, f })));
+    const given = (c, f) => { const v = S.ans[aKey(c, f.id)]; return v === undefined ? '' : v; };
+    const isRight = (c, f) => { const v = given(c, f); if (v === '') return false; return f.type === 'number' ? isFinite(+v) && Math.abs(+v - f.key) <= (f.tol || 0) : f.accept ? f.accept.includes(v) : v === f.key; };
+    const inExam = () => !!window.MCP_EXAM;
+    const showMarks = () => S.checked && !inExam();
+    const caseStats = i => { const fs = CONFIG.cases[i].fields; return { total: fs.length, done: fs.filter(f => given(i, f) !== '').length, right: fs.filter(f => isRight(i, f)).length }; };
+    const totals = () => CONFIG.cases.reduce((a, _, i) => { const s = caseStats(i); return { total: a.total + s.total, done: a.done + s.done, right: a.right + s.right }; }, { total: 0, done: 0, right: 0 });
+    function fieldHTML(i, f) {
+      const v = given(i, f), cls = showMarks() && v !== '' ? (isRight(i, f) ? 'ok-in' : 'bad-in') : '';
+      const inp = f.type === 'number'
+        ? `<input id="f_${i}_${f.id}" type="number" step="any" class="xb-in ${cls}" value="${esc(v)}" onchange="setAns(${i},'${f.id}',this.value)">${f.unit ? ` <span class="mono">${f.unit}</span>` : ''}`
+        : `<select id="f_${i}_${f.id}" class="xb-in ${cls}" style="width:auto;max-width:100%" onchange="setAns(${i},'${f.id}',this.value)"><option value="">Choose…</option>${f.options.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      const why = showMarks() && f.why && v !== '' && !isRight(i, f) ? `<div style="font-size:11px;color:#9f1239;margin-top:3px">${f.why}</div>` : '';
+      return `<div style="padding:7px 0;border-top:1px solid #e2e8f0"><label for="f_${i}_${f.id}" style="display:block;font-size:12.5px;color:#1e293b;margin-bottom:4px">${f.q}</label>${inp}${why}</div>`;
+    }
+    function renderBench() {
+      const c = CONFIG.cases[S.cur];
+      $('caseTabs').innerHTML = CONFIG.cases.map((x, i) => { const st = caseStats(i); return `<button class="${i === S.cur ? 'on' : ''} ${st.done === st.total ? 'done' : ''}" onclick="goCase(${i})"><span class="n">${i + 1}</span>${x.tab}</button>`; }).join('');
+      $('caseBody').innerHTML = `<h3 style="font-size:15px;font-weight:700;color:#0a1f44">${c.title}</h3><div style="font-size:13px;line-height:1.6;color:#1e293b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin:8px 0 10px">${c.text}</div>${c.groups ? c.groups.map(g => `<div class="xb-h" style="margin-top:12px">${g.t}</div>${c.fields.filter(f => f.g === g.id).map(f => fieldHTML(S.cur, f)).join('')}`).join('') : c.fields.map(f => fieldHTML(S.cur, f)).join('')}
+        <div style="display:flex;justify-content:space-between;margin-top:12px"><button class="xb-btn sec" ${S.cur ? '' : 'disabled'} onclick="goCase(${S.cur - 1})">← Previous</button><button class="xb-btn" ${S.cur < CONFIG.cases.length - 1 ? '' : 'disabled'} onclick="goCase(${S.cur + 1})">Next →</button></div>`;
+      renderSide();
+    }
+    function renderSide() {
+      const t = totals();
+      $('progressBox').innerHTML = `<div class="t">${t.done} of ${t.total} answers entered</div>${CONFIG.cases.map((x, i) => { const s = caseStats(i); return `${i + 1}. ${x.tab}: ${s.done}/${s.total}${showMarks() ? `, ${s.right} correct` : ''}`; }).join('<br>')}`;
+    }
+    function goCase(i) { S.cur = i; renderBench(); }
+    function setAns(c, f, v) { S.ans[aKey(c, f)] = String(v).trim(); renderBench(); renderObservation(); }
+    function submitEvaluation() { S.checked = true; renderBench(); renderObservation(); const t = totals(); showFeedback(`${t.right} of ${t.total} answers are correct. Wrong answers are outlined in red, with a reason.`, t.right < t.total); beep(t.right === t.total ? 'done' : 'ok'); }
+    function runAllInstant() { allFields().forEach(({ c, f }) => { S.ans[aKey(c, f.id)] = String(f.key); }); S.checked = true; renderBench(); renderObservation(); showFeedback('Reference answers loaded. Study them, then restart and work through the cases yourself.'); }
+    function newWorksheet() { S.ans = {}; S.checked = false; S.cur = 0; renderBench(); renderObservation(); showFeedback('Worksheet cleared.'); }
+    function renderWorksheetObs() {
+      const heads = ['Case', ...CONFIG.summary.map(s => s.h), 'Answers entered', ...(showMarks() ? ['Correct'] : [])];
+      const rows = CONFIG.cases.map((c, i) => { const st = caseStats(i); return [c.tab, ...CONFIG.summary.map(s => { const f = c.fields.find(x => x.id === (s.pick ? s.pick(c) : s.id)); return f ? (given(i, f) || '—') : '—'; }), `${st.done} / ${st.total}`, ...(showMarks() ? [`${st.right} / ${st.total}`] : [])]; });
+      $('rawBox').innerHTML = tableHTML(heads, rows);
+      const t = totals(), pct = t.total ? t.right / t.total * 100 : 0;
+      if (t.done < t.total) { $('lblInference').innerText = 'Pending'; $('lblInferenceDetail').innerText = `${t.total - t.done} answers still to enter on the worksheet.`; }
+      else if (!showMarks()) { $('lblInference').innerText = 'Worksheet complete'; $('lblInferenceDetail').innerText = inExam() ? 'Your answers are saved with this attempt and marked when you submit.' : 'Press "Check my answers" on the worksheet to see your marks.'; }
+      else { $('lblInference').innerText = `${t.right} of ${t.total} correct (${fx(pct, 0)}%)`; $('lblInferenceDetail').innerHTML = pct >= 80 ? CONFIG.good : CONFIG.review; }
+    }
+    function buildWorksheetResults() {
+      const t = totals();
+      return { rows: [['Answers entered', `${t.done} / ${t.total}`], ['Answers correct', `${t.right} / ${t.total}`], ['Score', `${fx(t.total ? t.right / t.total * 100 : 0, 0)}%`], ...CONFIG.cases.map((c, i) => { const s = caseStats(i); return [c.tab, `${s.right} / ${s.total}`]; })], text: CONFIG.note };
+    }
+
+    // =====================================================================
+    // Animal atlas: a 3D carousel of the animals; the one in front turns through its photographed views.
+    // =====================================================================
+    const N = ANIMALS.length, IMG = k => `../assets/img/animals/atlas/${k}.webp`;
+    const AT = { cur: 0, ring: 0, auto: false, drag: null, seen: {}, turned: {}, st: {}, pw: 480 };
+    const stepOf = a => 360 / a.yaw;
+    const stOf = a => AT.st[a.key] || (AT.st[a.key] = { th: a.rest * stepOf(a), vel: 0, tilt: 0, pitch: null, target: null, moved: 0 });
+    const pods = () => [...$('atRing').children];
+    const ring = (i, n = N) => ((i % n) + n) % n;
+    function atBuild() {
+      $('atRing').innerHTML = ANIMALS.map((a, i) => `<div class="at-pod" data-i="${i}" style="--acc:${a.accent}"><div class="card"></div>
+        <div class="at-view"><div class="at-shadow"></div><div class="at-turn">${Array.from({ length: a.n }, (_, f) => `<img src="${IMG(a.key + '-' + f)}" alt="${f === a.rest ? a.name : ''}" draggable="false"${f === a.rest ? '' : ' loading="lazy"'}>`).join('')}</div></div>
+        <div class="at-label"><b>${a.name}</b><i>${a.sci}</i></div></div>`).join('');
+      $('atChips').innerHTML = ANIMALS.map((a, i) => `<button type="button" class="at-chip" style="--acc:${a.accent}" onclick="atSelect(${i})"><img src="${IMG(a.key + '-' + a.rest)}" alt="">${a.name}<span class="ok" id="atOk${i}"></span></button>`).join('');
+      pods().forEach((p, i) => p.querySelectorAll('img').forEach((im, f) => { im.style.opacity = f === ANIMALS[i].rest ? 1 : 0; }));
+      atLayout(); atSelect(0, true);
+    }
+    function atLayout() {
+      const st = $('atStage'); if (!st || !st.clientWidth) return;
+      const W = st.clientWidth, H = st.clientHeight;
+      AT.pw = Math.round(Math.max(250, Math.min(560, W * 0.5, (H - 70) / 0.62 * 1.0)));
+      const ph = Math.round(AT.pw * 0.6) + 60;
+      AT.R = Math.round(AT.pw / 2 / Math.tan(Math.PI / N) + 60);
+      const r = $('atRing'); r.style.setProperty('--pw', AT.pw + 'px'); r.style.setProperty('--ph', ph + 'px'); r.style.setProperty('--top', Math.max(26, (H - ph) / 2 - 6) + 'px');
+      pods().forEach((p, i) => { p.style.transform = `rotateY(${i * 360 / N}deg) translateZ(${AT.R}px)`; });
+      r.style.transform = `translateZ(${-AT.R}px) rotateY(${AT.ring}deg)`;
+    }
+    function atSelect(i, first) {
+      const prev = AT.cur;
+      let d = ring(i - prev); if (d > N / 2) d -= N;
+      AT.ring -= d * 360 / N; AT.cur = ring(i);
+      $('atRing').style.transform = `translateZ(${-AT.R}px) rotateY(${AT.ring}deg)`;
+      if (!first && prev !== AT.cur) restPod(prev);
+      const a = ANIMALS[AT.cur];
+      $('atStage').style.setProperty('--acc', a.accent);
+      pods().forEach((p, k) => {
+        let dd = Math.abs(ring(k - AT.cur)); dd = Math.min(dd, N - dd);
+        p.classList.toggle('on', dd === 0);
+        p.style.opacity = [1, .6, .07, 0][dd]; p.style.filter = dd ? `brightness(.72) saturate(.85) blur(${dd > 1 ? 2 : .4}px)` : 'none';
+        p.style.pointerEvents = dd <= 1 ? 'auto' : 'none';
+      });
+      [...$('atChips').children].forEach((c, k) => c.classList.toggle('on', k === AT.cur));
+      AT.seen[a.key] = true; AT.auto = false;
+      renderTools(); renderViews(); renderCard(a); atProgress();
+      if (!first) beep('tick');
+    }
+    const atGo = d => atSelect(AT.cur + d);
+    function restPod(i) {
+      const a = ANIMALS[i], p = pods()[i]; if (!p) return;
+      p.querySelectorAll('img').forEach((im, f) => { im.style.opacity = f === a.rest ? 1 : 0; im.classList.remove('pitch-in'); });
+      p.querySelector('.at-turn').style.transform = '';
+      p.querySelector('.at-shadow').style.width = (24 + 60 * Math.min(1, a.w[a.rest])) + '%';
+    }
+    function renderTools() {
+      const a = ANIMALS[AT.cur];
+      $('atTools').innerHTML = a.yaw > 1 ? `<button type="button" class="at-btn ${AT.auto ? 'on' : ''}" onclick="atAuto()">${AT.auto ? '❚❚ Stop turning' : '⟳ Auto-turn'}</button>` : `<span class="at-glass">One photographed view • drag to tilt</span>`;
+      $('atHint').textContent = a.yaw > 1 ? 'Drag the animal to turn it • ← → to change animal' : 'Drag to tilt • ← → to change animal';
+    }
+    function renderViews() {
+      const a = ANIMALS[AT.cur], s = stOf(a);
+      const cur = s.pitch !== null ? -1 : Math.round(ring(s.th / stepOf(a), 360 / stepOf(a))) % a.yaw;
+      $('atViews').innerHTML = a.chips.map(([l, f]) => `<button type="button" class="at-vbtn ${cur >= 0 && a.views[cur] === a.views[f] ? 'on' : ''}" onclick="atView(${f})">${l}</button>`).join('')
+        + (a.pitch || []).map(([l, f]) => `<button type="button" class="at-vbtn ${s.pitch === f ? 'on' : ''}" onclick="atPitch(${f})">${l}</button>`).join('');
+    }
+    function atAuto() { const s = stOf(ANIMALS[AT.cur]); AT.auto = !AT.auto; s.pitch = null; s.target = null; renderTools(); }
+    function atView(f) {
+      const a = ANIMALS[AT.cur], s = stOf(a), step = stepOf(a);
+      let t = f * step; while (t - s.th > 180) t -= 360; while (s.th - t > 180) t += 360;
+      s.target = t; s.pitch = null; s.vel = 0; AT.auto = false; renderTools(); renderViews();
+    }
+    function atPitch(f) {
+      const s = stOf(ANIMALS[AT.cur]); s.pitch = s.pitch === f ? null : f; AT.auto = false; renderTools(); renderViews();
+      const im = pods()[AT.cur].querySelectorAll('img')[f]; im.classList.remove('pitch-in'); void im.offsetWidth; if (s.pitch === f) im.classList.add('pitch-in');
+      s.moved += 90; beep('tick');
+    }
+    function atProgress() {
+      const seen = Object.keys(AT.seen).length, turned = Object.keys(AT.turned).length;
+      $('atProgress').innerHTML = `Explored <b>${seen}</b> / ${N} • turned <b>${turned}</b> / ${N}`;
+      ANIMALS.forEach((a, i) => { const o = $('atOk' + i); if (o) o.textContent = AT.turned[a.key] ? '✓' : ''; });
+    }
+    // ---- pointer: drag the front animal to turn it; drag elsewhere, or click a side animal, to change animal
+    function atDown(e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const pod = e.target.closest('.at-pod'), i = pod ? +pod.dataset.i : -1;
+      const front = i === AT.cur && e.target.closest('.at-view');
+      const s = stOf(ANIMALS[AT.cur]);
+      AT.drag = { mode: front ? 'turn' : 'swipe', pod: i, x: e.clientX, y: e.clientY, th0: s.th, lx: e.clientX, lt: performance.now(), moved: 0, pitched: false };
+      if (front) { AT.auto = false; s.target = null; s.vel = 0; pod.classList.add('drag'); renderTools(); }
+      $('atStage').setPointerCapture && $('atStage').setPointerCapture(e.pointerId);
+    }
+    function atMove(e) {
+      const g = AT.drag; if (!g) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y; g.moved = Math.max(g.moved, Math.hypot(dx, dy));
+      if (g.mode !== 'turn') return;
+      const a = ANIMALS[AT.cur], s = stOf(a), now = performance.now();
+      if (a.pitch && !g.pitched && Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx) * 1.4) { g.pitched = true; atPitch(a.pitch[dy > 0 ? 0 : 1][1]); return; }
+      if (a.yaw > 1) {
+        if (s.pitch !== null && Math.abs(dx) > 12) { s.pitch = null; renderViews(); }
+        const k = 360 / Math.max(260, AT.pw * 1.1);                 // a drag across the animal turns it most of the way round
+        const nt = g.th0 - dx * k; s.moved += Math.abs(nt - s.th); s.th = nt;
+        const dt = Math.max(1, now - g.lt); s.vel = -(e.clientX - g.lx) * k / dt * 1000; g.lx = e.clientX; g.lt = now;
+      } else { s.tilt = Math.max(-32, Math.min(32, dx * 0.22)); s.moved = Math.max(s.moved, Math.abs(s.tilt) * 2); }
+    }
+    function atUp(e) {
+      const g = AT.drag; if (!g) return; AT.drag = null;
+      pods().forEach(p => p.classList.remove('drag'));
+      if (g.mode === 'swipe') {
+        const dx = e.clientX - g.x;
+        if (Math.abs(dx) > 50) atGo(dx < 0 ? 1 : -1);
+        else if (g.moved < 8 && g.pod >= 0 && g.pod !== AT.cur) atSelect(g.pod);
+      } else if (Math.abs(stOf(ANIMALS[AT.cur]).vel) < 40) stOf(ANIMALS[AT.cur]).vel = 0;
+    }
+    // ---- animation loop: turntable cross-fades between neighbouring views, with a slight squash as it turns
+    let atLast = null;
+    function atFrame(ts) {
+      const dt = atLast === null ? 0 : Math.min(.05, (ts - atLast) / 1000); atLast = ts;
+      const a = ANIMALS[AT.cur], s = stOf(a), p = pods()[AT.cur];
+      if (p && !$('viewExperiment').classList.contains('hidden')) {
+        const imgs = p.querySelectorAll('img'), turn = p.querySelector('.at-turn'), shadow = p.querySelector('.at-shadow');
+        if (a.yaw > 1) {
+          const step = stepOf(a), before = s.th, dragging = AT.drag && AT.drag.mode === 'turn';
+          if (!dragging) {
+            if (AT.auto) s.th += 34 * dt;
+            else if (Math.abs(s.vel) > 20) { s.th += s.vel * dt; s.vel *= Math.pow(.035, dt); }
+            else { s.vel = 0; const t = s.target !== null ? s.target : Math.round(s.th / step) * step; s.th += (t - s.th) * Math.min(1, dt * 7); if (Math.abs(t - s.th) < .05) { s.th = t; s.target = null; } }
+          }
+          s.moved += Math.abs(s.th - before);
+          const pos = ring(s.th / step, a.yaw), i = Math.floor(pos) % a.yaw, j = (i + 1) % a.yaw, t = pos - Math.floor(pos), u = Math.max(0, Math.min(1, (t - .35) / .3)), e2 = u * u * (3 - 2 * u);   // hold each view, then switch quickly
+          imgs.forEach((im, f) => { im.style.opacity = s.pitch !== null ? (f === s.pitch ? 1 : 0) : f === i ? 1 - e2 : f === j ? e2 : 0; });
+          const w = s.pitch !== null ? a.w[s.pitch] : a.w[i] * (1 - e2) + a.w[j] * e2;
+          turn.style.transform = s.pitch !== null ? '' : `scaleX(${(1 - .16 * Math.sin(Math.PI * u)).toFixed(4)})`;
+          shadow.style.width = (24 + 60 * Math.min(1, w)) + '%';
+          const ang = Math.round(ring(s.th, 360)) % 360;
+          $('atAngle').textContent = s.pitch !== null ? (s.pitch === 4 ? 'Top' : 'Below') : ang + '°';
+          $('atViewName').textContent = s.pitch !== null ? (s.pitch === 4 ? 'dorsal view' : 'ventral view') : a.views[Math.round(pos) % a.yaw].toLowerCase();
+          $('atNeedle').setAttribute('transform', `rotate(${ang} 20 20)`);
+          const vi = Math.round(pos) % a.yaw; if (vi !== AT.lastView) { AT.lastView = vi; renderViews(); }
+          if (!AT.turned[a.key] && s.moved >= 300) { AT.turned[a.key] = true; atProgress(); beep('ok'); }
+        } else {
+          if (!AT.drag) s.tilt += (0 - s.tilt) * Math.min(1, dt * 6);
+          turn.style.transform = `perspective(900px) rotateY(${s.tilt.toFixed(2)}deg)`;
+          shadow.style.width = (24 + 60 * a.w[0]) + '%';
+          $('atAngle').textContent = (s.tilt >= 0 ? '+' : '') + Math.round(s.tilt) + '°'; $('atViewName').textContent = 'tilt • ' + a.views[0].toLowerCase();
+          $('atNeedle').setAttribute('transform', `rotate(${s.tilt.toFixed(1)} 20 20)`);
+          if (!AT.turned[a.key] && s.moved >= 50) { AT.turned[a.key] = true; atProgress(); beep('ok'); }
+        }
+      }
+      requestAnimationFrame(atFrame);
+    }
+    // ---- the info card under the carousel
+    function renderCard(a) {
+      const c = $('atCard'), i = ANIMALS.indexOf(a);
+      c.style.setProperty('--acc', a.accent);
+      c.innerHTML = `<div class="ac-in"><div class="ac-head"><div>
+          <div class="ac-kick">Laboratory animal ${i + 1} of ${N}</div>
+          <h2>${a.name}<i>${a.sci}</i></h2><p class="ac-tag">${a.tag}</p>
+          <div class="ac-str">${a.strains.map(s => `<span>${s}</span>`).join('')}</div></div>
+          <div class="ac-badge"><b>${a.xp.length}</b><span>XPRISM ${a.xp.length === 1 ? 'module uses' : 'modules use'} it</span></div></div>
+        <div class="ac-stats">${a.stats.map(([k, v, s]) => `<div class="ac-stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || '&nbsp;'}</div></div>`).join('')}</div>
+        <div class="ac-grid">
+          <section><h3>Characteristics</h3><ul>${a.features.map(f => `<li>${f}</li>`).join('')}</ul></section>
+          <section><h3>Used in</h3><ul>${a.uses.map(f => `<li>${f}</li>`).join('')}</ul>
+            <div class="ac-xp">${a.xp.length ? a.xp.map(s => `<a href="${s}.html" target="_blank" rel="noopener" title="Open this module in a new tab">${XP[s]} ↗</a>`).join('') : '<span class="none">No XPRISM bench uses this species yet.</span>'}</div></section>
+          <section><h3>Handling and dosing</h3><div class="ac-dl">${a.handling.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('')}</div></section>
+        </div>
+        <div class="ac-note"><b>Remember:</b> ${a.note}</div></div>`;
+      c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+    }
+    // ---- observation sheet and results
+    function renderObservation() {
+      renderWorksheetObs();
+      $('atlasBox').innerHTML = tableHTML(['Animal', 'Species', 'Explored', 'Turned or tilted'], ANIMALS.map(a => [a.name, `<i>${a.sci}</i>`, AT.seen[a.key] ? '✓' : '—', AT.turned[a.key] ? '✓' : '—']));
+      const pick = (a, k) => (a.stats.find(s => s[0] === k) || [])[1] || '—';
+      $('cmpBox').innerHTML = tableHTML(['Animal', 'Body weight', 'Lifespan', 'Gestation', 'Body temperature', 'Heart rate', 'Main uses'],
+        ANIMALS.map(a => [a.name, pick(a, 'Body weight') !== '—' ? pick(a, 'Body weight') : pick(a, 'Adult length'), pick(a, 'Lifespan'), pick(a, 'Gestation'), pick(a, 'Body temperature') !== '—' ? pick(a, 'Body temperature') : 'water ' + pick(a, 'Water temperature'), pick(a, 'Heart rate'), a.short]));
+      const seen = Object.keys(AT.seen).length;
+      if (seen < N) $('lblInferenceDetail').innerHTML += ` <b>Atlas:</b> ${N - seen} animal${N - seen === 1 ? '' : 's'} still to open.`;
+    }
+    function buildResults() {
+      const r = buildWorksheetResults();
+      r.rows.unshift(['Animals explored', `${Object.keys(AT.seen).length} / ${N}`], ['Animals turned or tilted', `${Object.keys(AT.turned).length} / ${N}`]);
+      return r;
+    }
+    function init() {
+      renderBench(); renderObservation(); showFeedback(CONFIG.start);
+      const st = $('atStage');
+      st.addEventListener('pointerdown', atDown); st.addEventListener('pointermove', atMove); st.addEventListener('pointerup', atUp); st.addEventListener('pointercancel', atUp);
+      window.addEventListener('resize', atLayout);
+      document.addEventListener('keydown', e => {
+        if ($('viewExperiment').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (e.shiftKey) { const a = ANIMALS[AT.cur]; if (a.yaw > 1) { const s = stOf(a); s.target = (s.target !== null ? s.target : Math.round(s.th / stepOf(a)) * stepOf(a)) + (e.key === 'ArrowRight' ? -1 : 1) * stepOf(a); s.pitch = null; AT.auto = false; renderTools(); } }
+          else atGo(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      });
+      atBuild(); requestAnimationFrame(atFrame);
+    }
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

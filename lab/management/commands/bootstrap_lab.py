@@ -90,7 +90,7 @@ class Command(BaseCommand):
             s = mk(f'demo-bp{i:03d}', f'Student{i}', 'Demo', Role.STUDENT, 'Demo@Student2026', roll_no=f'BP{i:03d}')
             Enrollment.objects.get_or_create(batch=b, student=s)
         now = timezone.now()
-        for no, exam in ((24, False), (17, False), (41, True)):      # pA2, histamine matching, paw oedema
+        for no, exam in ((25, False), (18, False), (42, True)):      # pA2, histamine matching, paw oedema
             e = Experiment.objects.get(no=no)
             Assignment.objects.get_or_create(batch=b, experiment=e, defaults={'due_at': now + timezone.timedelta(days=7), 'exam_mode': exam, 'time_limit_min': 45 if exam else None, 'max_attempts': 1 if exam else 2, 'created_by': fac})
         self.stdout.write(self.style.SUCCESS(f'Demo college ready. Class code for students to join: {b.class_code}'))

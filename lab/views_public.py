@@ -24,7 +24,7 @@ from .models import CATEGORIES, LEVELS, Assignment, Attempt, Experiment, FreeYea
 from .permissions import audit, client_ip
 
 
-FEATURED = (11, 17, 24, 31, 36, 41)     # the experiments previewed on the home page
+FEATURED = (12, 18, 25, 32, 37, 42)     # the experiments previewed on the home page
 
 
 def _catalogue(request):
@@ -278,6 +278,9 @@ def experiment_page(request, slug):
     exp = Experiment.objects.filter(slug=slug).first()
     if exp is None:
         moved = former_slugs().get(slug)
+        if not moved and not slug[:1].isdigit():    # a link by name alone, as the animal atlas makes: '<name>' -> 'NN-<name>'
+            named = Experiment.objects.filter(slug__regex=rf'^[0-9]+-{re.escape(slug)}$', is_active=True).first()
+            moved = named.slug if named else None
         if moved:       # a module renumbered when the catalogue was regrouped: keep old links working
             qs = request.META.get('QUERY_STRING')
             return redirect(reverse('experiment', args=[moved]) + ('.html' if request.path.endswith('.html') else '') + (f'?{qs}' if qs else ''))
