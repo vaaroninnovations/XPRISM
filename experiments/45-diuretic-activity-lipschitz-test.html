@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 45: Diuretic Activity: Lipschitz Test in Rats • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: mark, weigh and randomise rats, prepare urea and the test drug in saline, load and cage each rat in a metabolism cage, read the collecting tubes for 5 h and the urine Na⁺/K⁺ on a flame photometer; diuretic action and Lipschitz value.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-bench.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 60px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="44-anti-ulcer-activity-pylorus-ligation.html" title="Previous: Exp #44 Anti-ulcer Activity: Pylorus Ligation">‹</a><a class="site-nav-btn" href="46-drugs-on-blood-pressure-and-heart-rate.html" title="Next: Exp #46 Drugs on Blood Pressure &amp; Heart Rate">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #45</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 45</span>
+      <span>Examination 45: To Evaluate the Diuretic Activity of a Test Drug by the Lipschitz Test</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Diuretic Activity of a Test Drug: the Lipschitz Test in Rats (Lipschitz et al., 1943)</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Every rat receives the same oral <strong>saline load of 25 mL/kg</strong>, so all kidneys start with the same water and salt to excrete; the only difference between the groups is the drug, given <strong>dissolved or suspended in the load</strong>.
+            The rats are placed at once in <strong>metabolism cages</strong> and the urine is read in graduated collecting tubes every hour for <strong>5 h</strong>. The pooled urine of each group is then analysed for Na<sup>+</sup> and K<sup>+</sup> on a <strong>flame photometer</strong>.
+          </p>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">You do the whole practical yourself: identify and weigh 9 to 18 fasted rats (3 to 6 per group, your choice), allocate them to three groups by drawing lots, calculate and prepare the urea and test-drug solutions, empty each rat's bladder, give the load by gavage, put each rat in its metabolism cage straight away, read every collecting tube at eye level, then dilute the urine, calibrate the flame photometer and read the electrolytes. Errors of technique (wrong dose, delay before caging, a full bladder, reading the meniscus from above) appear in your data just as they would in the laboratory.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <h3 class="text-sm font-bold text-sky-950">Principle: the standard load</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">A saline load makes a normal rat excrete most of it within 5 h. A diuretic increases the volume beyond the control; <strong>urea</strong> (1 g/kg), an osmotic diuretic, is the reference Lipschitz chose. The electrolytes tell the mechanism: loop and thiazide diuretics are saluretic, a carbonic anhydrase inhibitor wastes K<sup>+</sup>, an aldosterone antagonist spares it.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <h3 class="text-sm font-bold text-amber-950">Technique</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Empty the bladder (gentle pressure on the lower abdomen, a light pull at the tail base) <strong>before</strong> the load. Put each rat in its metabolism cage <strong>immediately</strong> after dosing: urine voided on the bench is lost. No food or water during the collection. Read the collecting tube at the <strong>bottom of the meniscus with your eye level with it</strong>; reading from above or below gives a parallax error.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
+            <h3 class="text-sm font-bold text-emerald-950">Calculation</h3>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Urine</strong> (mL/100 g) = volume ÷ body wt (g) × 100.<br><strong>Diuretic action</strong> = V<sub>group</sub> ÷ V<sub>control</sub>.<br><strong>Lipschitz value</strong> = V<sub>test</sub> ÷ V<sub>urea</sub> (&gt; 1 = positive; this is also the diuretic activity, action<sub>test</sub> ÷ action<sub>urea</sub>).<br><strong>Na<sup>+</sup>/K<sup>+</sup></strong> from the urine concentrations.<br><strong>Concentration</strong> (mg/mL) = dose (mg/kg) ÷ 25 mL/kg.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
+            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+              <li>Albino rats, 150–200 g, fasted 18 h with water ad libitum; picric acid for identification</li>
+              <li>Individual metabolism cages with funnel, faeces separator and 15 mL graduated collecting tubes; magnifier</li>
+              <li>0.9% NaCl (the load, 25 mL/kg p.o.); urea 1 g/kg (Lipschitz standard)</li>
+              <li>Furosemide 10 mg/kg, hydrochlorothiazide 10 mg/kg, acetazolamide 50 mg/kg, spironolactone 50 mg/kg, test extract 200 mg/kg, all p.o. in the saline load (suspended with a drop of Tween 80)</li>
+              <li>Analytical and animal balances, mortar and pestle, 25 mL measuring cylinder, magnetic stirrer, 5 mL syringe with ball-tipped gavage needle</li>
+              <li>Flame photometer (Na 589 nm and K 767 nm filters), Na<sup>+</sup> 1.00 and K<sup>+</sup> 0.50 mmol/L standards, pipettes and volumetric flasks, distilled water</li>
+            </ul>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
+            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4">
+              <li>Mark each rat (picric acid code), weigh it and allocate it to Group I, II or III by drawing a lot (3 to 6 rats per group, chosen on the bench before you start).</li>
+              <li>Prepare urea 40 mg/mL and the test drug in normal saline (triturate insoluble drugs first).</li>
+              <li>Empty each rat's bladder, then give 25 mL/kg by gavage: Group I saline, Group II urea, Group III test drug.</li>
+              <li>Put each rat at once in its own metabolism cage, without food or water.</li>
+              <li>Read the collecting tube of every rat at 1, 2, 3, 4 and 5 h after its own dose.</li>
+              <li>Pool each group's 5 h urine, dilute 1 : 100, and read Na<sup>+</sup> and K<sup>+</sup> on the flame photometer after blanking and calibrating on each filter.</li>
+              <li>Calculate mL/100 g, diuretic action, the Lipschitz value and Na<sup>+</sup>/K<sup>+</sup>.</li>
+            </ol>
+            <p class="text-[11px] text-slate-500 mt-2">At the end of the study the animals are humanely euthanised off-screen by trained staff, as approved by the IAEC and per CCSEA guidelines.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6">
+        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
+          <span>Go to Experiment Bench</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar">
+          <div class="xb-st" id="stationBtns">
+            <button data-s="1" onclick="goStation(1)"><span class="n">1</span>Animal house</button>
+            <button data-s="2" onclick="goStation(2)"><span class="n">2</span>Urea &amp; drug</button>
+            <button data-s="3" onclick="goStation(3)"><span class="n">3</span>Dosing &amp; metabolism cages</button>
+            <button data-s="4" onclick="goStation(4)"><span class="n">4</span>Flame photometer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:11px;color:#64748b;font-weight:600">Lab time</span>
+            <span id="labClock" class="mono" style="font-size:12px;font-weight:700;color:#0a1f44">09:00</span>
+            <div class="xb-speed" id="speedBtns" title="Time runs faster; you still do every step"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;width:100%">
+            <label style="font-size:11px;font-weight:700;color:#475569">Test drug (Group III):</label>
+            <select id="drugSelect" onchange="onDrugSelectChange()" class="xb-in" style="width:auto">
+              <option value="furosemide">Furosemide (10 mg/kg p.o.)</option>
+              <option value="hydrochlorothiazide">Hydrochlorothiazide (10 mg/kg p.o.)</option>
+              <option value="acetazolamide">Acetazolamide (50 mg/kg p.o.)</option>
+              <option value="spironolactone">Spironolactone (50 mg/kg p.o.)</option>
+              <option value="extract">Test extract (200 mg/kg p.o.)</option>
+              <option value="unknown">Unknown Mystery Drug (Exam Diagnosis)</option>
+            </select>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-left:10px">Rats per group:</label>
+            <select id="perSelect" onchange="onPerChange()" class="xb-in" style="width:auto" title="Choose before the first rat is marked">
+              <option value="3">3 (9 rats)</option><option value="4">4 (12 rats)</option><option value="5">5 (15 rats)</option><option value="6">6 (18 rats)</option>
+            </select>
+            <span id="drugStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Drug: Furosemide</span>
+          </div>
+        </div>
+        <div class="xb-scene">
+          <svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="xb-fb" id="actionFeedback">
+          <div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">ℹ</span><span id="feedbackText">Ready.</span></div>
+          <span id="phaseIndicator" class="mono" style="font-size:11px;color:#94a3b8"></span>
+        </div>
+        <div class="xb-nbk">
+          <div class="xb-h"><span>Lab notebook: type every reading yourself (green = matches what you read, red = check again)</span></div>
+          <div id="nbCalc" class="xb-calc"></div>
+          <div style="max-height:300px;overflow:auto" class="scroll-thin">
+            <table class="xb-tbl"><thead><tr><th>Rat</th><th>Grp</th><th>Wt (g)</th><th>Load (mL)</th><th>1 h</th><th>2 h</th><th>3 h</th><th>4 h</th><th>5 h</th><th style="text-align:left">Technique flags</th></tr></thead><tbody id="nbBody"></tbody></table>
+          </div>
+          <div class="xb-h" style="margin-top:10px"><span>Flame photometer (pooled 5 h urine of each group)</span></div>
+          <table class="xb-tbl"><thead><tr><th>Group</th><th>Dilution</th><th>Na⁺ reading</th><th>K⁺ reading</th><th>Urine Na⁺ (mmol/L)</th><th>Urine K⁺ (mmol/L)</th><th style="text-align:left">Flags</th></tr></thead><tbody id="fpBody"></tbody></table>
+        </div>
+      </div>
+
+      <aside class="xb-side">
+        <div class="xb-now" id="nowBox"></div>
+        <div class="xb-card"><div class="xb-h"><span id="ctxTitle">Bench</span></div><div class="xb-ctx" id="ctx"></div></div>
+        <div class="xb-card">
+          <div class="xb-h"><span>Protocol checklist</span><label class="tgl"><input type="checkbox" id="hintToggle" checked onchange="HINTS=this.checked;refreshHints()"> highlight next</label></div>
+          <ul class="xb-steps" id="checklist"></ul>
+        </div>
+        <details class="xb-card xb-man">
+          <summary>Lab manual: quick reference</summary>
+          <table>
+            <tr><td>Rats</td><td class="mono">150–200 g, n = 3–6 / group (your choice)</td></tr>
+            <tr><td>Fasting</td><td class="mono">18 h, water ad lib.</td></tr>
+            <tr><td>Load</td><td class="mono">0.9% NaCl 25 mL/kg p.o.</td></tr>
+            <tr><td>Group I</td><td class="mono">saline only</td></tr>
+            <tr><td>Group II (standard)</td><td class="mono">urea 1 g/kg p.o.</td></tr>
+            <tr><td>Furosemide / HCTZ</td><td class="mono">10 mg/kg p.o.</td></tr>
+            <tr><td>Acetazolamide / spironolactone</td><td class="mono">50 mg/kg p.o.</td></tr>
+            <tr><td>Test extract</td><td class="mono">200 mg/kg p.o.</td></tr>
+            <tr><td>Readings</td><td class="mono">1–5 h after the load (±10 min)</td></tr>
+            <tr><td>Flame photometer</td><td class="mono">urine 1 : 100; Na⁺ std 1.00, K⁺ std 0.50 mmol/L</td></tr>
+          </table>
+        </details>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet →</button>
+          <button class="xb-btn sec" onclick="if(confirm('Discard everything and start the practical again from the beginning?')) newExperiment()">Restart practical</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Cumulative Urine Volume (mL) in Metabolism Cages</h2>
+            <p class="text-xs text-slate-500">0.9% NaCl 25 mL/kg p.o. at 0 h, drug in the load • readings 1–5 h after each rat's load • 3–6 rats per group • values come from your notebook</p>
+          </div>
+          <div class="flex items-center space-x-3 no-print">
+            <button onclick="renderObservation()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Refresh from notebook</button>
+          </div>
+        </div>
+        <div class="grid xl:grid-cols-3 gap-4" id="obsTables"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
+          <table class="w-full text-xs text-center border-collapse">
+            <thead><tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <th class="p-2 border-r text-left">Index (5 h)</th><th class="p-2 border-r">Group I: saline</th><th class="p-2 border-r">Group II: urea</th><th class="p-2" id="cmpHeadT">Group III: test</th>
+            </tr></thead>
+            <tbody id="cmpBody" class="divide-y divide-slate-200 font-mono text-[11px]"></tbody>
+          </table>
+        </div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Cumulative Urine (mL/100 g, Mean ± SEM)</div>
+            <svg id="chartTime" viewBox="0 0 420 250" class="w-full"></svg>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Urinary Na⁺/K⁺ Ratio</div>
+            <svg id="chartIon" viewBox="0 0 420 250" class="w-full"></svg>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Inference</div>
+            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Complete the readings and the electrolytes for all groups.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-slate-800">Mystery Drug Diagnosis (Exam Deduction)</h3>
+            <p class="text-xs text-slate-600">Select "Unknown Mystery Drug", run the practical, then identify the compound from its diuretic action and its Na⁺/K⁺ pattern.</p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <select id="unknownDrugDeduction" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-2 font-medium shadow-sm focus:ring-2 focus:ring-teal-500">
+              <option value="">-- Choose deduced compound --</option>
+            </select>
+            <button onclick="submitEvaluation()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify Deduction</button>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM • Lipschitz Diuretic Practical Evaluation</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #45 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Lipschitz Diuretic Test: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="../assets/js/animal-art.js"></script>
+  <script>
+    // =====================================================================
+    // XPRISM shared simulation toolkit (tabs, sound, stats, charts, viva)
+    // =====================================================================
+    const $ = id => document.getElementById(id);
+    const svgNS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, parent) {
+      const e = document.createElementNS(svgNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function svgPoint(svg, evt) {
+      const pt = svg.createSVGPoint();
+      const src = evt.touches ? evt.touches[0] : evt;
+      pt.x = src.clientX; pt.y = src.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function gauss() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+    const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+    const sem = a => a.length < 2 ? 0 : sd(a) / Math.sqrt(a.length);
+    const fx = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? '—' : (+v).toFixed(d);
+    const fmtMS = s => { s = Math.max(0, Math.round(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    const fmtHMS = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    const log10 = Math.log10;
+
+    // ---- t-distribution (two-tailed p) via regularised incomplete beta ----
+    function betacf(a, b, x) {
+      let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+      for (let m = 1; m <= 200; m++) {
+        const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+        const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-7) break;
+      }
+      return h;
+    }
+    function gammaln(x) {
+      const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015;
+      for (let j = 0; j < 6; j++) s += c[j] / ++y;
+      return -t + Math.log(2.5066282746310005 * s / x);
+    }
+    function betai(a, b, x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function tTest(a, b) { // unpaired Student's t (pooled variance)
+      if (a.length < 2 || b.length < 2) return { t: NaN, df: NaN, p: NaN };
+      const df = a.length + b.length - 2;
+      const sp2 = ((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / df;
+      const se = Math.sqrt(sp2 * (1 / a.length + 1 / b.length));
+      const t = se === 0 ? (mean(a) === mean(b) ? 0 : 99) : (mean(a) - mean(b)) / se;
+      return { t, df, p: betai(df / 2, 0.5, df / (df + t * t)) };
+    }
+    const pLabel = p => !isFinite(p) ? '—' : p < 0.001 ? 'p < 0.001' : p < 0.01 ? 'p < 0.01' : p < 0.05 ? 'p < 0.05' : 'p > 0.05 (ns)';
+    const stars = p => !isFinite(p) ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : 'ns';
+    function linreg(xs, ys) {
+      const n = xs.length; if (n < 2) return null;
+      const mx = mean(xs), my = mean(ys);
+      let sxy = 0, sxx = 0, syy = 0;
+      for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+      const slope = sxy / sxx, intercept = my - slope * mx;
+      return { slope, intercept, r2: syy === 0 ? 1 : (sxy * sxy) / (sxx * syy) };
+    }
+    // log-linear interpolation of the dose giving response `target` on an ascending curve [[dose, resp], ...]
+    function interpDose(pts, target) {
+      const s = pts.filter(p => p[0] > 0).slice().sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i < s.length - 1; i++) {
+        const [d1, r1] = s[i], [d2, r2] = s[i + 1];
+        if ((r1 <= target && r2 >= target) && r2 !== r1) {
+          const f = (target - r1) / (r2 - r1);
+          return Math.pow(10, log10(d1) + f * (log10(d2) - log10(d1)));
+        }
+      }
+      return NaN;
+    }
+
+    // ---- Sound ----
+    let soundOn = true, synth = null;
+    function beep(type = 'click') {
+      if (!soundOn || typeof Tone === 'undefined') return;
+      try {
+        if (!synth) { Tone.start(); synth = new Tone.PolySynth(Tone.Synth).toDestination(); synth.volume.value = -16; }
+        const n = { click: 'C6', ok: 'E5', warn: 'A3', done: 'G5', tick: 'C7', low: 'E3' }[type] || 'C6';
+        synth.triggerAttackRelease(n, type === 'done' ? '8n' : '32n');
+      } catch (e) { /* audio optional */ }
+    }
+
+    // ---- Feedback / stepper ----
+    function showFeedback(msg, isAlert = false) {
+      $('feedbackText').innerHTML = msg;
+      const icon = $('feedbackIcon');
+      icon.innerText = isAlert ? "⚠️" : "ℹ";
+      icon.className = isAlert ? "text-amber-400 font-bold" : "text-teal-400 font-bold";
+      if (isAlert) beep('warn');
+    }
+    function setPhase(t) { $('phaseIndicator').innerText = t || ''; }
+    function renderSteps(steps) {
+      let active = steps.findIndex(s => !s.done);
+      $('stepper').innerHTML = steps.map((s, i) => {
+        const cls = s.done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : i === active ? 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-200' : 'bg-slate-50 text-slate-400 border-slate-200';
+        return `<span class="px-2 py-1 rounded-md border ${cls}">${s.done ? '✓' : (i + 1)} ${s.t}</span>`;
+      }).join('');
+    }
+
+    // ---- Speed ----
+    let SPEED = 1, SPEEDS = [1, 5, 20, 60];
+    function renderSpeed() {
+      $('speedBtns').innerHTML = SPEEDS.map(s => `<button onclick="setSpeed(${s})" class="px-2 py-0.5 text-[11px] rounded font-mono font-semibold ${s === SPEED ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">${s}×</button>`).join('');
+    }
+    function setSpeed(s) { SPEED = s; renderSpeed(); beep('tick'); }
+
+    // ---- Generic wait timer (simulated seconds) ----
+    let WAIT = null;
+    function startWait(title, seconds, onDone) {
+      WAIT = { title, total: seconds, left: seconds, onDone };
+      $('waitTitle').innerText = title; $('waitCard').classList.remove('hidden');
+    }
+    function skipWait() { if (WAIT) WAIT.left = 0; }
+    function cancelWait() { WAIT = null; $('waitCard').classList.add('hidden'); }
+    function tickWait(dtSim) {
+      if (!WAIT) return;
+      WAIT.left -= dtSim;
+      $('waitClock').innerText = WAIT.total >= 3600 ? fmtHMS(WAIT.left) : fmtMS(WAIT.left);
+      $('waitBar').style.width = `${clamp(100 * (1 - WAIT.left / WAIT.total), 0, 100)}%`;
+      if (WAIT.left <= 0) { const w = WAIT; WAIT = null; $('waitCard').classList.add('hidden'); beep('done'); w.onDone && w.onDone(); }
+    }
+    let _lastTs = null;
+    function startLoop(cb) {
+      const f = ts => {
+        if (_lastTs === null) _lastTs = ts;
+        const dtR = Math.min(0.1, Math.max(0, (ts - _lastTs) / 1000)); _lastTs = ts;
+        tickWait(dtR * SPEED);
+        cb && cb(dtR * SPEED, dtR);
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }
+
+    // ---- Tabs / modals ----
+    function openModal(id) { $(id).classList.remove('hidden'); }
+    function closeModal(id) { $(id).classList.add('hidden'); }
+    function switchTab(tabId) {
+      const map = { task: ['viewTask', 'tabTask'], experiment: ['viewExperiment', 'tabExperiment'], observation: ['viewObservation', 'tabObservation'] };
+      Object.values(map).forEach(([v, t]) => {
+        $(v).classList.add('hidden');
+        const b = $(t); b.classList.remove('bg-teal-500', 'text-white', 'shadow'); b.classList.add('text-slate-300');
+      });
+      $(map[tabId][0]).classList.remove('hidden');
+      $(map[tabId][1]).classList.add('bg-teal-500', 'text-white', 'shadow');
+      if (tabId === 'observation') renderObservation();
+    }
+
+    // ---- Viva ----
+    function renderQuiz() {
+      $('quizScore').classList.add('hidden');
+      $('quizBody').innerHTML = QUIZ.map((q, i) => `<div class="space-y-1.5" id="qwrap${i}">
+        <p class="font-semibold text-slate-800">${i + 1}. ${q.q}</p>
+        ${q.o.map((o, j) => `<label class="flex items-start gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q${i}" value="${j}" class="mt-0.5 accent-teal-600"><span>${o}</span></label>`).join('')}
+        <p id="qexp${i}" class="hidden text-[11px] p-2 rounded"></p></div>`).join('');
+    }
+    function evaluateQuestions() {
+      const ans = QUIZ.map((_, i) => document.querySelector(`input[name="q${i}"]:checked`)?.value);
+      if (ans.some(a => a === undefined)) { const s = $('quizScore'); s.className = 'p-2.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200'; s.innerText = `Please answer all ${QUIZ.length} questions before submitting.`; return; }
+      let score = 0;
+      QUIZ.forEach((q, i) => {
+        const ok = +ans[i] === q.a; if (ok) score++;
+        const e = $('qexp' + i); e.classList.remove('hidden');
+        e.className = `text-[11px] p-2 rounded ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+        e.innerHTML = `${ok ? '✓ Correct.' : `✗ Correct answer: <b>${q.o[q.a]}</b>.`} ${q.e || ''}`;
+      });
+      const s = $('quizScore'); s.className = `p-2.5 rounded-lg text-xs font-semibold ${score / QUIZ.length >= 0.6 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+      s.innerText = `Viva score: ${score}/${QUIZ.length} (${Math.round(score / QUIZ.length * 100)}%)`;
+      beep(score / QUIZ.length >= 0.6 ? 'done' : 'warn');
+      $('quizBody').scrollTop = 0;
+    }
+
+    // ---- Results modal ----
+    function openResultsModal() {
+      const r = buildResults();
+      $('resBody').innerHTML = r.rows.map(([k, v]) => `<div class="flex justify-between gap-3 border-b border-slate-100 pb-1"><span class="text-slate-500">${k}</span><span class="font-semibold text-slate-800 text-right">${v}</span></div>`).join('');
+      $('resExplanation').innerHTML = r.text;
+      openModal('modalResults');
+    }
+    // numeric answer verification (bioassays / unknowns)
+    function verifyNumber(inputId, outId, truth, tolPct, unit, explain) {
+      const v = parseFloat($(inputId).value), o = $(outId);
+      if (!isFinite(v)) { o.className = 'text-xs font-semibold text-amber-700'; o.innerText = 'Enter a number first.'; return; }
+      const err = Math.abs(v - truth) / truth * 100;
+      const ok = err <= tolPct;
+      o.className = `text-xs font-semibold ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+      o.innerHTML = ok ? `✓ Accepted (${fx(err, 1)}% from the true value of ${fx(truth, 3)} ${unit}). ${explain || ''}` : `✗ ${fx(err, 0)}% away from the true value. Re-check your matching/calculation (accepted within ±${tolPct}%).`;
+      beep(ok ? 'done' : 'warn');
+    }
+
+    // ---- SVG charts ----
+    const PALETTE = { teal: '#7e13b5', indigo: '#4f46e5', rose: '#e11d48', amber: '#d97706', slate: '#475569', emerald: '#059669', sky: '#0284c7', violet: '#7c3aed' };
+    function niceTicks(min, max, n = 5) {
+      if (!(max > min)) { max = min + 1; }
+      const span = max - min, step0 = span / n, mag = Math.pow(10, Math.floor(log10(step0)));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+      const out = []; for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(10));
+      return out;
+    }
+    function chartFrame(svg, o) {
+      svg.innerHTML = '';
+      const W = +(svg.getAttribute('viewBox').split(' ')[2]), H = +(svg.getAttribute('viewBox').split(' ')[3]);
+      const m = { l: 46, r: 12, t: 12, b: 38 };
+      const X = v => m.l + (v - o.xMin) / (o.xMax - o.xMin) * (W - m.l - m.r);
+      const Y = v => H - m.b - (v - o.yMin) / (o.yMax - o.yMin) * (H - m.t - m.b);
+      const yt = o.yTicks || niceTicks(o.yMin, o.yMax, 5);
+      yt.forEach(v => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: '#e2e8f0' }, svg); const t = el('text', { x: m.l - 5, y: Y(v) + 3, 'text-anchor': 'end', 'font-size': 9, fill: '#64748b' }, svg); t.textContent = o.yFmt ? o.yFmt(v) : +v.toFixed(3); });
+      const xt = o.xTicks || niceTicks(o.xMin, o.xMax, 6).map(v => [v, o.xFmt ? o.xFmt(v) : +v.toFixed(3)]);
+      xt.forEach(([v, lab]) => { el('line', { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 4, stroke: '#94a3b8' }, svg); const t = el('text', { x: X(v), y: H - m.b + 14, 'text-anchor': 'middle', 'font-size': 9, fill: '#64748b' }, svg); t.textContent = lab; });
+      el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: '#475569' }, svg);
+      el('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: '#475569' }, svg);
+      if (o.xLabel) { const t = el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: '#334155', 'font-weight': 600 }, svg); t.textContent = o.xLabel; }
+      if (o.yLabel) { const t = el('text', { x: 11, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', 'font-size': 10, fill: '#334155', 'font-weight': 600, transform: `rotate(-90 11 ${(m.t + H - m.b) / 2})` }, svg); t.textContent = o.yLabel; }
+      return { X, Y, W, H, m };
+    }
+    function emptyChart(svg, msg) {
+      svg.innerHTML = '';
+      const vb = svg.getAttribute('viewBox').split(' ');
+      const t = el('text', { x: vb[2] / 2, y: vb[3] / 2, 'text-anchor': 'middle', 'font-size': 11, fill: '#94a3b8' }, svg); t.textContent = msg || 'No data yet';
+    }
+    // series: [{name, color, pts:[[x,y,err?]], dash, noLine, line:{slope,intercept,x1,x2}}]
+    function lineChart(id, o) {
+      const svg = $(id);
+      const all = o.series.flatMap(s => s.pts);
+      if (!all.length) { emptyChart(svg, o.empty); return; }
+      const xs = all.map(p => p[0]), ys = all.map(p => p[1] + (p[2] || 0));
+      const xMin = o.xMin ?? Math.min(...xs), xMax = o.xMax ?? Math.max(...xs);
+      const pad = (xMax - xMin) * 0.05 || 1;
+      const f = chartFrame(svg, { ...o, xMin: o.xMin ?? xMin - pad, xMax: o.xMax ?? xMax + pad, yMin: o.yMin ?? Math.min(0, ...all.map(p => p[1])), yMax: o.yMax ?? (Math.max(...ys) * 1.12 || 1) });
+      (o.hlines || []).forEach(h => { el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: f.Y(h.y), y2: f.Y(h.y), stroke: h.color || '#94a3b8', 'stroke-dasharray': '4 3' }, svg); if (h.label) { const t = el('text', { x: f.W - f.m.r - 2, y: f.Y(h.y) - 3, 'text-anchor': 'end', 'font-size': 8.5, fill: h.color || '#64748b' }, svg); t.textContent = h.label; } });
+      (o.vlines || []).forEach(h => { el('line', { x1: f.X(h.x), x2: f.X(h.x), y1: f.m.t, y2: f.H - f.m.b, stroke: h.color || '#94a3b8', 'stroke-dasharray': '3 3' }, svg); if (h.label) { const t = el('text', { x: f.X(h.x) + 3, y: f.m.t + 9, 'font-size': 8.5, fill: h.color || '#64748b' }, svg); t.textContent = h.label; } });
+      o.series.forEach(s => {
+        const pts = s.pts.slice().sort((a, b) => a[0] - b[0]);
+        if (s.line) { el('line', { x1: f.X(s.line.x1), y1: f.Y(s.line.slope * s.line.x1 + s.line.intercept), x2: f.X(s.line.x2), y2: f.Y(s.line.slope * s.line.x2 + s.line.intercept), stroke: s.color, 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }, svg); }
+        if (!s.noLine && pts.length > 1) el('polyline', { points: pts.map(p => `${f.X(p[0])},${f.Y(p[1])}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash || '' }, svg);
+        pts.forEach(p => {
+          if (p[2]) { el('line', { x1: f.X(p[0]), x2: f.X(p[0]), y1: f.Y(p[1] - p[2]), y2: f.Y(p[1] + p[2]), stroke: s.color }, svg); [-1, 1].forEach(k => el('line', { x1: f.X(p[0]) - 3, x2: f.X(p[0]) + 3, y1: f.Y(p[1] + k * p[2]), y2: f.Y(p[1] + k * p[2]), stroke: s.color }, svg)); }
+          el('circle', { cx: f.X(p[0]), cy: f.Y(p[1]), r: 3.2, fill: s.hollow ? '#fff' : s.color, stroke: s.color, 'stroke-width': 1.5 }, svg);
+        });
+      });
+      // legend
+      const named = o.series.filter(s => s.name);
+      named.forEach((s, i) => { const x = f.m.l + 8, y = f.m.t + 8 + i * 12; el('rect', { x, y: y - 6, width: 10, height: 4, fill: s.color }, svg); const t = el('text', { x: x + 14, y: y - 1, 'font-size': 9, fill: '#334155' }, svg); t.textContent = s.name; });
+    }
+    // bars: [{label, v, e, color, note}]
+    function barChart(id, o) {
+      const svg = $(id);
+      const bars = o.bars.filter(b => isFinite(b.v));
+      if (!bars.length) { emptyChart(svg, o.empty); return; }
+      const top = Math.max(...bars.map(b => b.v + (b.e || 0))) * 1.2 || 1;
+      const n = o.bars.length;
+      const f = chartFrame(svg, { ...o, xMin: 0, xMax: n, yMin: o.yMin ?? 0, yMax: o.yMax ?? top, xTicks: [] });
+      const bw = (f.X(1) - f.X(0)) * 0.56;
+      o.bars.forEach((b, i) => {
+        const cx = f.X(i + 0.5);
+        const t = el('text', { x: cx, y: f.H - f.m.b + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#334155' }, svg); t.textContent = b.label;
+        if (!isFinite(b.v)) return;
+        el('rect', { x: cx - bw / 2, y: f.Y(Math.max(b.v, 0)), width: bw, height: Math.abs(f.Y(0) - f.Y(b.v)), fill: b.color || PALETTE.teal, rx: 2, opacity: .9 }, svg);
+        if (b.e) { el('line', { x1: cx, x2: cx, y1: f.Y(b.v), y2: f.Y(b.v + b.e), stroke: '#0a1f44' }, svg); el('line', { x1: cx - 5, x2: cx + 5, y1: f.Y(b.v + b.e), y2: f.Y(b.v + b.e), stroke: '#0a1f44' }, svg); }
+        if (b.note) { const s = el('text', { x: cx, y: f.Y(b.v + (b.e || 0)) - 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#0a1f44' }, svg); s.textContent = b.note; }
+      });
+    }
+    // ---- small HTML helpers ----
+    function tableHTML(head, rows, cls = '') {
+      return `<table class="obs-table w-full text-[11px] text-center ${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody class="font-mono">${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" class="text-slate-400 py-3 font-sans">No readings yet</td></tr>`}</tbody></table>`;
+    }
+    $('audioToggleBtn') && $('audioToggleBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      $('audioToggleBtn').className = `p-2 rounded-lg transition ${soundOn ? 'bg-teal-100 hover:bg-teal-200 text-teal-800' : 'bg-slate-200 text-slate-500'}`;
+      if (soundOn) beep('ok');
+    });
+    window.addEventListener('DOMContentLoaded', () => { renderSpeed(); renderQuiz(); init(); });
+
+  </script>
+  <script>
+    // Rodent art (ANI_DEFS, animalSideArt, animalTopArt): ../assets/js/animal-art.js
+
+    // =====================================================================
+    // XPRISM in-vivo bench kit (shared by Exp 21 and Exp 25)
+    // realistic SVG art: room, cages, animals, balances, bottles, syringes;
+    // station switching, click routing, checklist + hint engine
+    // =====================================================================
+    let HINTS = true;
+    SPEEDS = [1, 5, 20, 60];
+    function say(msg, alert) { showFeedback(msg, alert); }
+    function once(key, msg, alert) { if (S.warned[key]) return; S.warned[key] = 1; say(msg, alert); }
+    const R2 = v => Math.round(v * 100) / 100;
+    const lbl = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 10}" fill="${o.c || '#1e293b'}" text-anchor="${o.a || 'middle'}" font-weight="${o.w || 600}" font-family="${o.f || 'Inter, sans-serif'}"${o.extra || ''}>${t}</text>`;
+    const tag = (x, y, t, c = '#0f172a') => `<g><rect x="${x - t.length * 3.1 - 6}" y="${y - 11}" width="${t.length * 6.2 + 12}" height="16" rx="4" fill="${c}" opacity=".82"/>${lbl(x, y + 1, t, { c: '#fff', s: 10 })}</g>`;
+    const clockStr = t => { const m = Math.floor(9 * 60 + t / 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+
+    const DEFS = `<defs>${LAB_ROOM_DEFS}
+      <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".42"/></filter>
+      <filter id="sh2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#000" flood-opacity=".5"/></filter>
+      <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>
+      <filter id="furF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .48  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="beddingF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .55 0"/></filter>
+      <filter id="paperF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="21"/><feColorMatrix values="0 0 0 0 .7  0 0 0 0 .7  0 0 0 0 .65  0 0 0 .12 0"/></filter>
+      
+      
+      <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3946"/><stop offset="1" stop-color="#27323e"/></linearGradient>
+      
+      <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#6b7280"/><stop offset=".35" stop-color="#f3f4f6"/><stop offset=".55" stop-color="#d1d5db"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
+      <linearGradient id="steelH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ca3af"/><stop offset=".4" stop-color="#f9fafb"/><stop offset="1" stop-color="#6b7280"/></linearGradient>
+      <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset=".12" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#e0f2fe" stop-opacity=".14"/><stop offset=".85" stop-color="#ffffff" stop-opacity=".3"/><stop offset="1" stop-color="#bae6fd" stop-opacity=".65"/></linearGradient>
+      <linearGradient id="glassEdge" x1="0" x2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#e2e8f0" stop-opacity=".75"/><stop offset="1" stop-color="#f8fafc"/></linearGradient>
+      <linearGradient id="liquid" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".8"/><stop offset=".5" stop-color="#bfdbfe" stop-opacity=".7"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="milk" x1="0" x2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <linearGradient id="oil" x1="0" x2="1"><stop offset="0" stop-color="#ca8a04" stop-opacity=".85"/><stop offset=".5" stop-color="#fde68a" stop-opacity=".85"/><stop offset="1" stop-color="#a16207" stop-opacity=".9"/></linearGradient>
+      <linearGradient id="amber" x1="0" x2="1"><stop offset="0" stop-color="#3b1d06"/><stop offset=".3" stop-color="#9a5a17"/><stop offset=".5" stop-color="#b8752a"/><stop offset="1" stop-color="#3b1d06"/></linearGradient>
+      <linearGradient id="hdpe" x1="0" x2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".4" stop-color="#f8fafc"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+      <linearGradient id="plasticW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <linearGradient id="cabFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a3b1c2"/></linearGradient>
+      <radialGradient id="lcd" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#c7d9b4"/><stop offset="1" stop-color="#9fb58a"/></radialGradient>
+      <radialGradient id="contactShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cageTub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0" stop-opacity="0.32"/><stop offset="1" stop-color="#cbd5e1" stop-opacity="0.6"/></linearGradient>
+      <linearGradient id="bedding" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d3a6"/><stop offset="1" stop-color="#c9a76b"/></linearGradient>
+      <radialGradient id="furGrad" cx="0.42" cy="0.32" r="0.78"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f6f3f1"/><stop offset="1" stop-color="#d8d0cc"/></radialGradient>
+      <linearGradient id="bellyShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.65" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#6b5a58" stop-opacity="0.25"/></linearGradient>
+      <radialGradient id="earGrad" cx="0.5" cy="0.55" r="0.6"><stop offset="0" stop-color="#f9d0d9"/><stop offset="0.7" stop-color="#f1adbf"/><stop offset="1" stop-color="#e293a8"/></radialGradient>
+      <radialGradient id="eyeGrad" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ff5d77"/><stop offset="0.55" stop-color="#c0142f"/><stop offset="1" stop-color="#5c0614"/></radialGradient>
+      <linearGradient id="glove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="0.55" stop-color="#7c83e6"/><stop offset="1" stop-color="#5b5fc7"/></linearGradient>
+      <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <radialGradient id="btnYellow" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#ca8a04"/></radialGradient>
+      <linearGradient id="fluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity="0.6"/><stop offset="1" stop-color="#0284c7" stop-opacity="0.75"/></linearGradient>
+      <linearGradient id="cellGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bae6fd" stop-opacity="0.55"/><stop offset="0.12" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.25" stop-color="#e0f2fe" stop-opacity="0.08"/><stop offset="0.8" stop-color="#e0f2fe" stop-opacity="0.08"/><stop offset="0.9" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0.55"/></linearGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#713f12"/></linearGradient>
+    ${ANI_DEFS}</defs>`;
+
+    function room(benchY = 430) { return labRoom(benchY); }
+    // wall clock showing lab time (hands updated per frame)
+    function wallClock(x, y, r = 34) {
+      return `<g transform="translate(${x} ${y})" filter="url(#sh)"><circle r="${r}" fill="#f8fafc" stroke="#111827" stroke-width="4"/>
+        ${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${-r + 5}" x2="0" y2="${i % 3 ? -r + 9 : -r + 12}" stroke="#1f2937" stroke-width="${i % 3 ? 1.2 : 2.4}" transform="rotate(${i * 30})"/>`).join('')}
+        <line class="ckH" x1="0" y1="3" x2="0" y2="${-r * 0.5}" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        <line class="ckM" x1="0" y1="4" x2="0" y2="${-r * 0.78}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+        <circle r="2.6" fill="#dc2626"/></g>`;
+    }
+    function updClocks() {
+      const m = 9 * 60 + S.t / 60;
+      document.querySelectorAll('#scene .ckM').forEach(e => e.setAttribute('transform', `rotate(${(m % 60) * 6})`));
+      document.querySelectorAll('#scene .ckH').forEach(e => e.setAttribute('transform', `rotate(${(m / 60 % 12) * 30})`));
+    }
+
+    // ------------------------------------------------ animals
+    // picric acid code → spots (rat side coordinates, facing right)
+    const MARK_POS = { head: [32, -9], neck: [18, -12], back: [0, -14], rump: [-20, -10], tail: [-34, -2] };
+    const MARK_CODE = [[], ['head'], ['neck'], ['back'], ['rump'], ['tail'], ['head', 'back'], ['head', 'rump'], ['head', 'tail'], ['neck', 'back'], ['neck', 'rump'], ['back', 'tail'], ['head', 'neck', 'back'],
+      ['neck', 'tail'], ['rump', 'tail'], ['head', 'neck'], ['back', 'rump'], ['head', 'neck', 'tail'], ['neck', 'back', 'rump']];
+    const markText = id => id ? MARK_CODE[id].join(' + ') : 'unmarked';
+    // side-view rat in a cage. o: {id, marks, ink, paw (0..1 swelling), flip, sel}
+    function ratSide(o = {}) {
+      const spots = o.id ? MARK_CODE[o.id].map(p => `<ellipse cx="${MARK_POS[p][0]}" cy="${MARK_POS[p][1] * .86}" rx="6.5" ry="4" fill="#facc15" opacity=".82"/>`).join('') : '';
+      return `<g transform="scale(${o.flip ? -1 : 1} 1)">${animalSideArt({ kind: 'rat', sw: o.paw || 0, ink: o.ink })}${spots}</g>
+        ${o.sel ? `<ellipse cx="0" cy="2" rx="44" ry="22" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+        ${o.id ? `<rect x="-11" y="-30" width="22" height="11" rx="2" fill="${o.tagc || '#fff'}" stroke="#94a3b8" stroke-width="0.5"/><text x="0" y="-21.8" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#0f172a">R${o.id}</text>` : ''}`;
+    }
+    // side-view mouse (facing right) with picric spots
+    function mouseSide(o = {}) {
+      const spots = o.id ? MARK_CODE[o.id].map(p => `<ellipse ${mouseMark(MARK_POS[p][0] * 0.5, MARK_POS[p][1] * 0.5)} rx="3.4" ry="2.2" fill="#facc15" opacity=".85"/>`).join('') : '';
+      return `<g transform="scale(${o.flip ? -1 : 1} 1)">${animalSideArt({ kind: 'mouse' })}${spots}</g>
+        ${o.sel ? `<ellipse cx="0" cy="0" rx="26" ry="14" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 2"/>` : ''}
+        ${o.id ? `<rect x="-9" y="-21" width="18" height="9" rx="2" fill="${o.tagc || '#fff'}" stroke="#94a3b8" stroke-width="0.5"/><text x="0" y="-14.3" text-anchor="middle" font-family="JetBrains Mono" font-size="6" font-weight="800" fill="#0f172a">${o.code || 'M' + o.id}</text>` : ''}`;
+    }
+    // top-view mouse (head to the right)
+    function mouseTop(o = {}) {
+      const spots = o.id ? MARK_CODE[o.id].map(p => { const X = { head: 16, neck: 9, back: 0, rump: -8, tail: -14 }[p]; return `<ellipse cx="${X}" cy="0" rx="3.4" ry="4.4" fill="#facc15" opacity=".82"/>`; }).join('') : '';
+      return `<g>${animalTopArt({ kind: 'mouse' })}${spots}</g>`;
+    }
+    // side-view cage (polycarbonate tub, steel lid). inner = SVG drawn inside (coordinates relative to cage)
+    function cageSide(x, y, w, h, act, title, sub, inner, o = {}) {
+      let bars = ''; for (let bx = 2; bx < w; bx += 7) bars += `<line x1="${bx}" y1="3" x2="${bx}" y2="13" stroke="#9ca3af" stroke-width="1.2"/>`;
+      return `<g transform="translate(${x} ${y})" ${act ? `class="hot" data-act="${act}"` : ''}>
+        <ellipse cx="${w / 2}" cy="${h + 4}" rx="${w / 2 + 10}" ry="8" fill="url(#contactShadow)"/>
+        <polygon points="0,12 ${w},12 ${w - 8},${h} 8,${h}" fill="#0b1220" opacity=".35"/>
+        <polygon points="12,${h - 22} ${w - 12},${h - 22} ${w - 8},${h} 8,${h}" fill="url(#bedding)"/>
+        <polygon points="12,${h - 22} ${w - 12},${h - 22} ${w - 8},${h} 8,${h}" filter="url(#beddingF)"/>
+        ${o.food ? `<path d="M12 14 L60 14 L52 52 L20 52 Z" fill="#6b7280" opacity=".8" stroke="#374151"/>${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${22 + (i % 4) * 9}" cy="${22 + Math.floor(i / 4) * 9}" rx="5" ry="3.4" fill="#a16207" stroke="#713f12" stroke-width=".5"/>`).join('')}` : ''}
+        <g class="labCageIn" data-w="${w}">${inner || ''}</g>
+        <polygon points="0,12 ${w},12 ${w - 8},${h} 8,${h}" fill="url(#cageTub)" stroke="#cbd5e1" stroke-width="1.2" pointer-events="none"/>
+        <line x1="6" y1="16" x2="12" y2="${h - 4}" stroke="#fff" stroke-width="2.5" opacity=".35" pointer-events="none"/>
+        <rect x="-6" y="2" width="${w + 12}" height="12" rx="3" fill="url(#steelH)" stroke="#6b7280" stroke-width="0.8"/>${bars}
+        ${title ? `<rect x="${w - 96}" y="18" width="88" height="28" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>${lbl(w - 52, 29, title, { s: 7.5, w: 800, c: '#7c2d12' })}${lbl(w - 52, 40, sub || '', { s: 6.5, c: '#451a03', w: 600, f: 'JetBrains Mono' })}` : ''}
+      </g>`;
+    }
+    // top-loading animal balance with a plastic container. display text id = dispId
+    function animalBalance(x, y, dispId, act = 'balance') {
+      return `<g class="hot" data-act="${act}" filter="url(#sh)">
+        <rect x="${x}" y="${y + 40}" width="170" height="60" rx="8" fill="url(#plasticW)" stroke="#94a3b8"/>
+        <rect x="${x + 10}" y="${y + 70}" width="150" height="24" rx="4" fill="#1f2937"/>
+        <rect x="${x + 18}" y="${y + 74}" width="84" height="16" rx="2" fill="url(#lcd)"/>
+        <text id="${dispId}" x="${x + 96}" y="${y + 87}" font-size="12" text-anchor="end" fill="#1f2d14" font-family="DSEG7, JetBrains Mono, monospace">0.0</text>
+        <text x="${x + 106}" y="${y + 87}" font-size="7.5" fill="#cbd5e1" font-weight="700">g</text>
+        <circle cx="${x + 128}" cy="${y + 82}" r="6" fill="#dc2626"/><text x="${x + 128}" y="${y + 84.5}" font-size="4.6" fill="#fff" text-anchor="middle" font-weight="700">TARE</text>
+        <circle cx="${x + 146}" cy="${y + 82}" r="6" fill="#475569"/><text x="${x + 146}" y="${y + 84.5}" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">ON</text>
+        <rect x="${x + 25}" y="${y + 34}" width="120" height="8" rx="2" fill="url(#steelH)"/>
+        <path d="M${x + 38} ${y - 26} L${x + 132} ${y - 26} L${x + 126} ${y + 34} L${x + 44} ${y + 34} Z" fill="url(#cageTub)" stroke="#e2e8f0" stroke-width="1.4"/>
+        <line x1="${x + 46}" y1="${y - 20}" x2="${x + 50}" y2="${y + 30}" stroke="#fff" stroke-width="2.5" opacity=".4"/>
+        ${lbl(x + 85, y + 62, 'Animal balance  max 600 g  d = 0.1 g', { s: 6.5, c: '#475569' })}
+      </g>`;
+    }
+    // analytical balance with draft shield
+    function anaBalance(x, y, dispId, act = 'abal') {
+      return `<g class="hot" data-act="${act}" filter="url(#sh)">
+        <rect x="${x}" y="${y + 70}" width="200" height="66" rx="8" fill="url(#plasticW)" stroke="#94a3b8"/>
+        <rect x="${x + 12}" y="${y + 104}" width="176" height="26" rx="4" fill="#1f2937"/>
+        <rect x="${x + 20}" y="${y + 108}" width="104" height="18" rx="2" fill="url(#lcd)"/>
+        <text id="${dispId}" x="${x + 118}" y="${y + 122.5}" font-size="13" text-anchor="end" fill="#1f2d14" font-family="DSEG7, JetBrains Mono, monospace">0.0000</text>
+        <text x="${x + 128}" y="${y + 122}" font-size="8" fill="#cbd5e1" font-weight="700">g</text>
+        <circle cx="${x + 152}" cy="${y + 117}" r="7" fill="#dc2626"/><text x="${x + 152}" y="${y + 119.5}" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">TARE</text>
+        <circle cx="${x + 172}" cy="${y + 117}" r="7" fill="#475569"/><text x="${x + 172}" y="${y + 119.5}" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="700">ON</text>
+        <rect x="${x + 22}" y="${y - 20}" width="156" height="92" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/>
+        <rect x="${x + 18}" y="${y - 26}" width="164" height="8" rx="2" fill="url(#steelH)"/>
+        <ellipse cx="${x + 100}" cy="${y + 66}" rx="40" ry="4" fill="#d1d5db" stroke="#9ca3af"/>
+        <g id="${dispId}Boat"></g>
+        ${lbl(x + 100, y + 96, 'Analytical balance  d = 0.1 mg', { s: 7, c: '#475569' })}
+      </g>`;
+    }
+    // reagent bottle: o {act, title, sub, cap, kind:'hdpe'|'amber'|'glass', liq, level(0..1), w, h}
+    function bottle(x, y, o) {
+      const w = o.w || 56, h = o.h || 92, lv = clamp(o.level ?? 0.7, 0, 1);
+      const body = o.kind === 'amber' ? 'url(#amber)' : o.kind === 'glass' ? 'url(#glass)' : 'url(#hdpe)';
+      return `<g ${o.act ? `class="hot" data-act="${o.act}"` : ''} filter="url(#sh)">
+        <rect x="${x + w * 0.28}" y="${y - 16}" width="${w * 0.44}" height="14" rx="2" fill="${o.cap || '#1d4ed8'}"/>
+        <rect x="${x + w * 0.32}" y="${y - 4}" width="${w * 0.36}" height="8" fill="#e5e7eb"/>
+        ${o.liq ? `<rect x="${x + 3}" y="${y + 4 + (h - 8) * (1 - lv)}" width="${w - 6}" height="${(h - 8) * lv}" rx="4" fill="${o.liq}"/>` : ''}
+        <rect x="${x}" y="${y + 2}" width="${w}" height="${h}" rx="9" fill="${body}" stroke="${o.kind === 'amber' ? '#3b1d06' : '#cbd5e1'}" opacity="${o.kind === 'glass' ? 1 : 0.96}"/>
+        <rect x="${x + 4}" y="${y + h * 0.36}" width="${w - 8}" height="${h * 0.42}" rx="2" fill="#fff" stroke="#cbd5e1"/>
+        <rect x="${x + 4}" y="${y + h * 0.36}" width="${w - 8}" height="7" fill="${o.cap || '#1d4ed8'}"/>
+        ${lbl(x + w / 2, y + h * 0.36 + h * 0.2, o.title, { s: o.ts || 7.4, w: 800, c: '#0f172a' })}
+        ${lbl(x + w / 2, y + h * 0.36 + h * 0.31, o.sub || '', { s: o.ss || 5.6, c: '#334155', w: 600 })}
+        <rect x="${x + 5}" y="${y + 8}" width="5" height="${h - 14}" rx="2.5" fill="#fff" opacity=".35"/>
+      </g>`;
+    }
+    // syringe lying horizontally. o {act, cap mL, fill mL, needle:'gavage'|'26G'|'feed', col, len}
+    function syringeArt(x, y, o) {
+      const L = o.len || 120, f = clamp((o.fill || 0) / o.cap, 0, 1);
+      const needle = o.needle === 'gavage' || o.needle === 'feed'
+        ? `<path d="M${x + L + 8} ${y} q ${o.needle === 'gavage' ? 34 : 24} 0 ${o.needle === 'gavage' ? 52 : 36} ${o.needle === 'gavage' ? 14 : 9}" stroke="url(#steel)" stroke-width="${o.needle === 'gavage' ? 3 : 2.2}" fill="none"/><circle cx="${x + L + 8 + (o.needle === 'gavage' ? 52 : 36)}" cy="${y + (o.needle === 'gavage' ? 14 : 9)}" r="${o.needle === 'gavage' ? 3.6 : 2.6}" fill="#e5e7eb" stroke="#6b7280"/>`
+        : `<line x1="${x + L + 8}" y1="${y}" x2="${x + L + 46}" y2="${y}" stroke="#d1d5db" stroke-width="1.1"/><rect x="${x + L + 2}" y="${y - 3}" width="8" height="6" fill="#f97316"/>`;
+      let ticks = ''; for (let i = 0; i <= 10; i++) ticks += `<line x1="${x + 8 + i * (L - 12) / 10}" y1="${y - 7}" x2="${x + 8 + i * (L - 12) / 10}" y2="${y - (i % 5 ? 4 : 2)}" stroke="#334155" stroke-width=".6"/>`;
+      return `<g ${o.act ? `class="hot" data-act="${o.act}"` : ''} filter="url(#sh2)">
+        <rect x="${x + 4 + (L - 12) * (1 - f) - L}" y="${y - 1.8}" width="${L}" height="3.6" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".5"/>
+        <rect x="${x + 4 + (L - 12) * (1 - f) - L - 6}" y="${y - 9}" width="6" height="18" rx="1.5" fill="#e2e8f0" stroke="#94a3b8"/>
+        <rect x="${x}" y="${y - 8}" width="${L}" height="16" rx="3" fill="url(#glass)" stroke="#cbd5e1" stroke-width="1.2"/>
+        ${f > 0 ? `<rect x="${x + L - 4 - (L - 12) * f}" y="${y - 6}" width="${(L - 12) * f}" height="12" fill="${o.col || '#bfdbfe'}" opacity=".9"/>` : ''}
+        <rect x="${x + 4 + (L - 12) * (1 - f)}" y="${y - 7}" width="5" height="14" fill="#1f2937"/>
+        ${ticks}<rect x="${x + L}" y="${y - 3}" width="8" height="6" fill="#cbd5e1"/>${needle}
+        <rect x="${x - 6}" y="${y - 11}" width="6" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8"/>
+      </g>`;
+    }
+
+    // ------------------------------------------------ stations, click routing, checklist + hints
+    function goStation(n) {
+      S.station = n;
+      document.querySelectorAll('#stationBtns button').forEach(b => b.classList.toggle('on', +b.dataset.s === n));
+      buildScene(); renderCtx(); refreshChecklist(true);
+    }
+    function onSceneClick(e) {
+      const t = e.target.closest('[data-act]'); if (!t) return;
+      const [a, arg0] = t.dataset.act.split(':');
+      const arg = arg0 !== undefined && /^-?\d+$/.test(arg0) ? +arg0 : arg0;
+      act(a, arg);
+    }
+    function currentStep() { return STEPS.find(s => !s.opt && !s.done()); }
+    function refreshChecklist() {
+      const ul = $('checklist'); if (!ul) return;
+      const cur = currentStep(); let g = '', h = '';
+      STEPS.forEach(s => { if (s.g !== g) { g = s.g; h += `<li class="grp">${g}</li>`; } const d = s.done(); h += `<li class="${d ? 'done' : s === cur ? 'cur' : ''}"><span class="k">${d ? '✓' : s === cur ? '▸' : s.opt ? '○' : '·'}</span><span>${typeof s.t === 'function' ? s.t() : s.t}</span></li>`; });
+      if (ul._h !== h) { ul.innerHTML = h; ul._h = h; }
+      const nb = $('nowBox');
+      const nh = cur ? `<div class="t">Next: ${typeof cur.t === 'function' ? cur.t() : cur.t}${cur.st && cur.st !== S.station ? ` <span style="font-weight:600;color:#b45309">(station ${cur.st})</span>` : ''}</div>${typeof cur.how === 'function' ? cur.how() : cur.how}` : `<div class="t">Practical complete</div>Open the observation sheet, finish the calculations, answer the viva and submit.`;
+      if (nb._h !== nh) { nb.innerHTML = nh; nb._h = nh; }
+      document.querySelectorAll('#stationBtns button').forEach(b => { const st = +b.dataset.s; b.classList.toggle('done', STEPS.filter(x => x.st === st && !x.opt).every(x => x.done())); });
+      refreshHints();
+    }
+    let _hintKey = '';
+    function refreshHints() {
+      const cur = currentStep();
+      const want = HINTS && cur && cur.st === S.station ? (cur.tg() || []) : [];
+      const key = S.station + '|' + want.join(',') + '|' + document.querySelectorAll('#scene [data-act]').length + '|' + (S._sceneV || 0);
+      if (key === _hintKey && document.querySelector('#scene .pulse')) return;
+      _hintKey = key;
+      document.querySelectorAll('#scene .pulse').forEach(e => e.classList.remove('pulse'));
+      want.forEach(a => document.querySelectorAll(`#scene [data-act="${a}"]`).forEach(e => e.classList.add('pulse')));
+    }
+    // group statistics vs a control group. groups: [{key,label,vals:[]}]
+    function groupStats(groups, ctrlKey) {
+      const ctrl = groups.find(g => g.key === ctrlKey);
+      return groups.map(g => { const t = (ctrl && g.key !== ctrlKey && g.vals.length > 1 && ctrl.vals.length > 1) ? tTest(g.vals, ctrl.vals) : null; return { ...g, n: g.vals.length, m: mean(g.vals), sd: sd(g.vals), se: sem(g.vals), t, p: t ? t.p : NaN }; });
+    }
+    // a number typed by the student, checked against the truth: returns class
+    function chk(v, truth, tol) { if (v === '' || v === undefined || v === null || !isFinite(+v) || truth === null || truth === undefined || !isFinite(truth)) return ''; return Math.abs(+v - truth) <= tol ? 'ok-in' : 'bad-in'; }
+  </script>
+  <script>
+    // =====================================================================
+    // EXP 52: Lipschitz diuretic test. State + pharmacological model.
+    // Every step is performed by the student; the model only reacts.
+    // =====================================================================
+    // F: urine volume at 5 h relative to the saline control (full dose, correct technique)
+    // tau: time constant of the cumulative urine curve (h); na, k: urine concentrations (mmol/L)
+    const PROFILES = {
+      saline:        { name: '0.9% NaCl 25 mL/kg p.o. (control)', short: 'Saline', F: 1, tau: 1.6, na: 95, k: 48 },
+      urea:          { name: 'Urea 1 g/kg p.o. in saline (Lipschitz standard)', short: 'Urea', F: 1.7, tau: 1.3, na: 104, k: 52, mgkg: 1000, salt: 'Urea AR', soluble: true,
+                       desc: 'Osmotic diuretic: freely filtered and poorly reabsorbed, it holds water in the tubule. Lipschitz used it as the reference, so the Lipschitz value of urea itself is 1.' },
+      furosemide:    { name: 'Furosemide (10 mg/kg p.o.)', short: 'Furosemide', F: 3.0, tau: 0.7, na: 212, k: 72, mgkg: 10, salt: 'Furosemide IP',
+                       desc: 'Loop ("high-ceiling") diuretic: blocks the Na⁺-K⁺-2Cl⁻ cotransporter (NKCC2) in the thick ascending limb. A rapid, intense saluresis, most of it in the first 1–2 h, with some K⁺ loss; the Lipschitz value is far above 1.' },
+      hydrochlorothiazide: { name: 'Hydrochlorothiazide (10 mg/kg p.o.)', short: 'HCTZ', F: 2.1, tau: 1.5, na: 168, k: 70, mgkg: 10, salt: 'Hydrochlorothiazide IP',
+                       desc: 'Thiazide: blocks the Na⁺-Cl⁻ cotransporter of the early distal tubule. Only about 5% of the filtered Na⁺ reaches its site, so the diuresis is moderate, with K⁺ loss (Na⁺/K⁺ a little above control).' },
+      acetazolamide: { name: 'Acetazolamide (50 mg/kg p.o.)', short: 'Acetazolamide', F: 1.6, tau: 1.0, na: 120, k: 96, mgkg: 50, salt: 'Acetazolamide IP',
+                       desc: 'Carbonic anhydrase inhibitor (proximal tubule): bicarbonate leaves with Na⁺ and much K⁺, so the urine is alkaline and the Na⁺/K⁺ ratio falls. The diuresis is weak and self-limiting.' },
+      spironolactone: { name: 'Spironolactone (50 mg/kg p.o.)', short: 'Spironolactone', F: 1.25, tau: 2.6, na: 128, k: 30, mgkg: 50, salt: 'Spironolactone IP',
+                       desc: 'Aldosterone antagonist acting on the collecting duct: a weak, slow natriuresis with K⁺ retention, so the volume barely rises but the Na⁺/K⁺ ratio climbs steeply (potassium sparing).' },
+      extract:       { name: 'Test extract (200 mg/kg p.o.)', short: 'Extract', tau: 1.8, mgkg: 200, salt: 'Dried aqueous extract', soluble: true,
+                       desc: 'An uncharacterised plant extract: judge its activity from the diuretic action against saline, its Lipschitz value against urea and its electrolyte pattern.' }
+    };
+    (function () { const P = PROFILES.extract; P.F = +rnd(1.3, 2.3).toFixed(2); P.na = Math.round(95 + (P.F - 1) * rnd(40, 95)); P.k = Math.round(48 + (P.F - 1) * rnd(4, 26)); })();
+    const MYSTERY_KEYS = ['furosemide', 'hydrochlorothiazide', 'acetazolamide', 'spironolactone'];
+    const mysteryKey = MYSTERY_KEYS[Math.floor(Math.random() * MYSTERY_KEYS.length)];
+    const TP = ['1 h', '2 h', '3 h', '4 h', '5 h'];
+    const GRP = ['C', 'U', 'T'];
+    const GN = { C: 'I', U: 'II', T: 'III' };
+    const GSRC = { C: 'sal', U: 'urea', T: 'drug' };
+    const GCOL = { C: PALETTE.slate, U: PALETTE.amber, T: PALETTE.rose };
+    const LOAD = 25, UREA_MGKG = 1000;
+    let PER = 3, NRAT = 3 * PER, NMC = NRAT;   // rats per group is chosen by the student at the start (3–6)
+    const STD = { Na: 1.0, K: 0.5 };
+    const ROUTES = { po: 'Oral gavage (p.o.)', ip: 'Intraperitoneal (i.p.)', sc: 'Subcutaneous (s.c.)' };
+    let DRUG = 'furosemide', UNKNOWN = false;
+    const drugP = () => PROFILES[UNKNOWN ? mysteryKey : DRUG];
+    const drugName = () => UNKNOWN ? 'Drug X (coded)' : drugP().short;
+    const gName = g => g === 'C' ? 'Group I (saline control)' : g === 'U' ? 'Group II (urea standard)' : `Group III (${drugName()})`;
+
+    let S;
+    function freshRat(i) {
+      return { uid: i, wt: Math.round(clamp(174 + gauss() * 11, 151, 199) * 10) / 10,
+        resp: Math.exp(gauss() * 0.12), sens: Math.exp(gauss() * 0.12), resid: rnd(0.25, 0.6), ion: Math.exp(gauss() * 0.06), ion2: Math.exp(gauss() * 0.06),
+        id: null, weighed: false, lot: null, group: null, loc: 'stock', flags: [], bladder: false,
+        dose: null, place: null, mcI: null, reads: [null, null, null, null, null], nb: { wt: '', dose: '', v: ['', '', '', '', ''] } };
+    }
+    function freshState() {
+      const lots = shuffle(GRP.flatMap(g => Array(PER).fill(g)));
+      const gi = () => ({ Na: rnd(0.78, 1.28), K: rnd(0.78, 1.28) });
+      return {
+        t: 0, station: 1, rats: Array.from({ length: NRAT }, (_, i) => freshRat(i)), hand: null, handPos: 'towel', lots, nextId: 1,
+        balOn: false, balTared: false,
+        abal: { boat: false, tared: false, mg: 0, what: null },
+        drug: { mg: 0, trit: false, inMortar: false, inCyl: false, vol: 0, veh: null, labelled: false, conc: 0, left: 0 },
+        urea: { mg: 0, inBk: false, vol: 0, liq: null, stir: false, stirT: 0, st0: 0, labelled: false, conc: 0, left: 0 },
+        calc: { urea: '', conc: '' },
+        syr: { vol: 0, src: null }, syrSel: false, sel: null, rd: null,
+        mc: Array(NMC).fill(null),
+        pool: { C: null, U: null, T: null }, dil: { C: null, U: null, T: null },
+        fp: { power: false, lit: false, filter: 'Na', blank: { Na: false, K: false }, calK: { Na: null, K: null }, calBlank: { Na: false, K: false },
+              g0: gi(), off: { Na: rnd(0.05, 0.12), K: rnd(0.03, 0.08) }, asp: null, aspT: 0, aspNoise: 0, shown: 0, reads: { C: {}, U: {}, T: {} } },
+        nbE: { C: { na: '', k: '', naC: '', kC: '' }, U: { na: '', k: '', naC: '', kC: '' }, T: { na: '', k: '', naC: '', kC: '' } },
+        notes: { mean: { C: '', U: '', T: '' }, act: { U: '', T: '' }, lip: '', nak: { C: '', U: '', T: '' } },
+        warned: {}, _sceneV: 0
+      };
+    }
+    const stirSec = () => S.urea.stirT + (S.urea.stir ? S.t - S.urea.st0 : 0);
+    const handRat = () => S.hand === null ? null : S.rats[S.hand];
+    const inGroup = g => S.rats.filter(r => r.group === g);
+    const groupDone = g => inGroup(g).length === PER && inGroup(g).every(r => r.reads[4]);
+    const srcShort = s => ({ sal: 'saline', urea: 'urea', drug: drugName() })[s] || '—';
+    const srcName = s => ({ sal: 'Normal saline (0.9% NaCl)', urea: `Urea ${S.urea.labelled ? fx(S.urea.conc, 1) + ' mg/mL' : ''}`, drug: UNKNOWN ? 'Drug X (coded, in saline)' : `${drugP().short} ${S.drug.labelled ? fx(S.drug.conc, 2) + ' mg/mL' : ''}` })[s] || '—';
+
+    // ---------------------------------------------------------------- model
+    const doseResp = x => clamp(1.5 * x / (1 + 0.5 * x), 0, 1.4);
+    // fixed when the rat is dosed: urine at 5 h (mL), time constant (h), urine Na and K (mmol/L)
+    function ratModel(r) {
+      const d = r.dose, C = PROFILES.saline;
+      const P = d.src === 'urea' ? PROFILES.urea : d.src === 'drug' ? drugP() : C;
+      let dr = d.src === 'sal' ? 0 : doseResp(d.mgkg / P.mgkg) * (d.uneven ? Math.exp(gauss() * 0.3) : 1);
+      dr = clamp(dr, 0, 1.4);
+      let F = 1 + (P.F - 1) * dr * r.sens, tau = C.tau + (P.tau - C.tau) * Math.min(1, dr);
+      if (d.route === 'ip') tau *= 0.6;
+      if (d.route === 'sc') { tau *= 1.5; F = 1 + (F - 1) * 0.85; }
+      const load = clamp(d.mlkg / LOAD, 0, 2.2);
+      const V5 = r.wt / 100 * 1.62 * r.resp * Math.pow(load, 0.9) * F * (d.water ? 1.08 : 1);
+      let na = (C.na + (P.na - C.na) * Math.min(1, dr)) * r.ion, k = (C.k + (P.k - C.k) * Math.min(1, dr)) * r.ion2;
+      if (d.water) { na *= 0.62; k *= 0.85; }
+      return { V5, tau, na, k };
+    }
+    // cumulative urine formed since the load (mL)
+    function cumV(r, t) {
+      const d = r.dose; if (!d || !d.m) return 0;
+      const h = (t - d.t) / 3600; if (h <= 0) return 0;
+      return d.m.V5 * (1 - Math.exp(-h / d.m.tau)) / (1 - Math.exp(-5 / d.m.tau));
+    }
+    // urine in the collecting tube: what was voided after caging, plus the bladder's residue if it was not emptied
+    function collected(r, t) {
+      if (r.place === null) return 0;
+      return Math.max(0, cumV(r, t) - cumV(r, r.place)) + (r.bladder ? 0 : r.resid * clamp((t - r.place) / 900, 0, 1));
+    }
+    function slotFor(r, t) {
+      if (!r.dose || r.place === null) return { err: `R${r.id} is not in a metabolism cage yet.` };
+      const k = r.reads.findIndex(v => v === null);
+      if (k < 0) return { err: `R${r.id}: all five readings are already noted.` };
+      const h = (t - r.dose.t) / 3600;
+      if (h < k + 1 - 0.5) return { err: `R${r.id}: the ${TP[k]} reading is due at ${clockStr(r.dose.t + (k + 1) * 3600)} (now ${clockStr(t)}). Wait, or use the time-speed buttons.` };
+      return { k, h };
+    }
+    function poolGroup(g) {
+      let V = 0, na = 0, k = 0;
+      inGroup(g).forEach(r => { const v = r.reads[4] ? r.reads[4].tv : collected(r, S.t); V += v; na += v * r.dose.m.na; k += v * r.dose.m.k; });
+      return { vol: V, na: na / V * Math.exp(gauss() * 0.015), k: k / V * Math.exp(gauss() * 0.015) };
+    }
+  </script>
+
+  <script>
+    // ================================================================ STATION 1: animal house (mark, weigh, randomise)
+    const STOCK = { x: 24, y: 300, w: 336, h: 128 };
+    const GC = { C: { x: 412, y: 168, w: 182, h: 122 }, U: { x: 604, y: 168, w: 182, h: 122 }, T: { x: 796, y: 168, w: 182, h: 122 } };
+    const STOCK_SPOTS12 = [[50, 80], [128, 84], [206, 80], [284, 84], [84, 106], [164, 108], [244, 106], [300, 104], [48, 56], [120, 58], [196, 56], [262, 58]];
+    const STOCK_SPOTS18 = Array.from({ length: 18 }, (_, i) => { const r = Math.floor(i / 6), c = i % 6; return [46 + c * 50 + (r % 2) * 16, 58 + r * 24]; });
+    const GC_SPOTS4 = [[40, 80], [108, 84], [62, 104], [134, 104]], GC_SPOTS6 = [[38, 78], [94, 80], [150, 78], [56, 104], [112, 106], [160, 104]];
+    const BAL_X = 690;
+    function sceneAnimals() {
+      let s = room(430) + wallClock(940, 70);
+      // wall poster: picric acid code chart
+      s += `<g transform="translate(24 22)" filter="url(#sh)"><rect width="330" height="200" fill="#fffdf6"/><circle cx="165" cy="8" r="4" fill="#dc2626"/>
+        ${lbl(165, 30, 'ANIMAL IDENTIFICATION & RANDOMISATION', { s: 11, w: 800, c: '#0a1f44' })}
+        ${lbl(14, 50, 'Picric acid code (saturated, aqueous):', { s: 9, a: 'start', c: '#13294f', w: 700 })}
+        ${Array.from({ length: NRAT }, (_, k) => k + 1).map(i => { const rows = Math.ceil(NRAT / (NRAT > 12 ? 3 : 2)), col = Math.floor((i - 1) / rows); return lbl(NRAT > 12 ? 10 + col * 108 : 18 + col * 152, 64 + ((i - 1) % rows) * Math.min(14, 84 / rows), `R${i}: ${markText(i)}`, { s: NRAT > 12 ? 7 : 8.4, a: 'start', c: '#1e293b', w: 500, f: 'JetBrains Mono' }); }).join('')}
+        ${lbl(14, 160, '• Weigh every rat; draw a lot for its group', { s: 8.6, a: 'start', c: '#13294f' })}
+        ${lbl(14, 175, `• ${PER} rats each: I saline • II urea • III test drug`, { s: 8.6, a: 'start', c: '#13294f' })}
+        ${lbl(14, 190, '• 150–200 g; fasted 18 h, water ad libitum', { s: 8.6, a: 'start', c: '#b91c1c', w: 700 })}</g>`;
+      // wall shelf with the three group cages
+      s += `<rect x="404" y="290" width="584" height="10" fill="url(#steelH)" filter="url(#sh2)"/><rect x="420" y="300" width="6" height="22" fill="#6b7280"/><rect x="964" y="300" width="6" height="22" fill="#6b7280"/>`;
+      // handling towel
+      s += `<g class="hot" data-act="towel"><defs><linearGradient id="twlBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset=".55" stop-color="#f1ede4"/><stop offset="1" stop-color="#e2dccf"/></linearGradient><linearGradient id="twlEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7e1d5"/><stop offset="1" stop-color="#bfb6a6"/></linearGradient><linearGradient id="twlSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient><pattern id="twlTerry" width="3.2" height="2.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".7" r=".55" fill="#cfc6b5" opacity=".55"/><circle cx="2.4" cy="2" r=".5" fill="#fff" opacity=".7"/></pattern></defs><path d="M364 480.4 L588 480.4 L585 486.4 L367 486.4 Z" fill="#000" opacity=".28"/><path d="M366 482.4 L586 482.4 L584 484.4 L368 484.4 Z" fill="#000" opacity=".25"/><path d="M368 473 Q367.6 476 371 476 L581 476 Q584.4 476 584 473 L584.8 480.4 Q584.8 482.4 582 482.4 L370 482.4 Q367.2 482.4 367.2 480.4 Z" fill="url(#twlEdge)" stroke="#b3a996" stroke-width=".6"/><path d="M369.5 478.4 Q476 479.2 582.5 478.4" fill="none" stroke="#a99f8d" stroke-width=".6" opacity=".7"/><path d="M369.5 480.5 Q476 481.3 582.5 480.5" fill="none" stroke="#a99f8d" stroke-width=".6" opacity=".7"/><path d="M387 436 Q475 434.4 563 436 Q566 436 566.6 439 L584 473 Q584.4 476 581 476 L371 476 Q367.6 476 368 473 L383.4 439 Q384 436 387 436 Z" fill="url(#twlBody)" stroke="#cbc3b3" stroke-width=".8"/><path d="M387 436 Q475 434.4 563 436 Q566 436 566.6 439 L584 473 Q584.4 476 581 476 L371 476 Q367.6 476 368 473 L383.4 439 Q384 436 387 436 Z" fill="url(#twlTerry)"/><path d="M387 436 Q475 434.4 563 436 Q566 436 566.6 439 L584 473 Q584.4 476 581 476 L371 476 Q367.6 476 368 473 L383.4 439 Q384 436 387 436 Z" fill="url(#twlSheen)"/><path d="M377.7 456.8 C435.6 454.6 515.5 458.6 573.4 456.4" fill="none" stroke="#cdc5b5" stroke-width="1.4" opacity=".75"/><path d="M377.7 455.5 C435.6 453.3 515.5 457.3 573.4 455.1" fill="none" stroke="#fff" stroke-width="1" opacity=".8"/><path d="M402.2 436.6 L389.6 476 L387.6 481.9" fill="none" stroke="#5b8fc9" stroke-width="2.4" opacity=".85"/><path d="M411.3 436.6 L400.4 476 L398.7 481.9" fill="none" stroke="#5b8fc9" stroke-width="1" opacity=".85"/><path d="M538.7 436.6 L551.6 476 L553.7 481.9" fill="none" stroke="#5b8fc9" stroke-width="1" opacity=".85"/><path d="M547.8 436.6 L562.4 476 L564.7 481.9" fill="none" stroke="#5b8fc9" stroke-width="2.4" opacity=".85"/></g>${lbl(476, 492, 'Handling towel', { c: '#cbd5e1', s: 9 })}`;
+      s += `<g id="gcC"></g><g id="gcU"></g><g id="gcT"></g><g id="stockG"></g>`;
+      // picric acid dropper bottle + brush
+      s += bottle(590, 336, { act: 'picric', title: 'PICRIC ACID', sub: 'sat. aqueous', cap: '#a16207', kind: 'glass', liq: '#facc15', level: 0.65, w: 46, h: 80, ts: 6, ss: 5 });
+      s += `<g class="hot" data-act="picric"><rect x="566" y="414" width="64" height="5" rx="2.5" fill="url(#wood)" transform="rotate(-12 598 416)"/><path d="M628 404 l10 -3 l2 6 l-10 3z" fill="#facc15"/></g>${lbl(612, 450, 'Picric acid', { c: '#cbd5e1', s: 9 })}`;
+      s += animalBalance(BAL_X, 336, 'balDisp');
+      s += `<g id="balRat"></g>${lbl(BAL_X + 85, 450, 'Animal balance', { c: '#cbd5e1', s: 9 })}`;
+      // lot jar
+      s += `<g class="hot" data-act="lots" filter="url(#sh)"><path d="M884 344 L966 344 L962 428 L888 428 Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/><rect x="880" y="334" width="90" height="12" rx="3" fill="#475569"/>
+        <g id="lotChits"></g><rect x="896" y="362" width="58" height="26" rx="2" fill="#fff" opacity=".9"/>${lbl(925, 373, 'LOTS', { s: 9, w: 800, c: '#0f172a' })}${lbl(925, 383, '4 × I • 4 × II • 4 × III', { s: 5.6, c: '#334155' })}</g>${lbl(925, 450, 'Lot jar (randomise)', { c: '#cbd5e1', s: 9 })}`;
+      s += `<g id="lotShow"></g>`;
+      return s;
+    }
+    const GTITLE = { C: 'GROUP I • SALINE', U: 'GROUP II • UREA', T: 'GROUP III • TEST' };
+    function dyn1() {
+      if (S.station !== 1) return;
+      const hr = handRat();
+      const stock = S.rats.filter(r => r.loc === 'stock');
+      $('stockG').innerHTML = cageSide(STOCK.x, STOCK.y, STOCK.w, STOCK.h, 'stock', 'STOCK CAGE', `${stock.length} rats`,
+        stock.map(r => { const [x, y] = (NRAT > 12 ? STOCK_SPOTS18 : STOCK_SPOTS12)[r.uid]; return `<g transform="translate(${x} ${y}) scale(${NRAT > 12 ? 0.6 : 0.78})">${ratSide({ flip: r.uid % 2, id: r.id })}</g>`; }).join(''));
+      GRP.forEach(g => {
+        const c = GC[g], rs = inGroup(g);
+        $('gc' + g).innerHTML = cageSide(c.x, c.y, c.w, c.h, 'cage' + g, GTITLE[g], `${rs.length}/${PER} rats`,
+          rs.map((r, i) => { const [x, y] = (PER > 4 ? GC_SPOTS6 : GC_SPOTS4)[i]; return `<g transform="translate(${x} ${y}) scale(${PER > 4 ? 0.58 : 0.7})">${ratSide({ flip: i % 2, id: r.id })}</g>`; }).join(''));
+      });
+      const onBal = hr && S.handPos === 'bal';
+      $('balRat').innerHTML = onBal ? `<g transform="translate(${BAL_X + 85} 322) scale(0.86)">${ratSide({ id: hr.id, flip: 1 })}</g>` : '';
+      if (hr && !onBal) $('stockG').insertAdjacentHTML('beforeend', `<g transform="translate(470 432) scale(1.25)">${ratSide({ id: hr.id })}</g>`);
+      $('balDisp').textContent = S.balOn ? (onBal ? fx(balReading(hr), 1) : S.balTared ? '0.0' : fx(BEAKER_G, 1)) : '';
+      $('lotChits').innerHTML = S.lots.map((l, i) => `<rect x="${892 + (i % 6) * 11}" y="${414 - Math.floor(i / 6) * 9}" width="10" height="7" rx="1" fill="#fefce8" stroke="#ca8a04" stroke-width=".5" transform="rotate(${(i * 37) % 30 - 15} ${897 + (i % 6) * 11} ${417 - Math.floor(i / 6) * 9})"/>`).join('');
+      $('lotShow').innerHTML = hr && hr.lot ? `<g filter="url(#sh2)"><rect x="880" y="292" width="90" height="34" rx="3" fill="#fefce8" stroke="#ca8a04"/>${lbl(925, 306, 'LOT DRAWN', { s: 6.5, c: '#78350f' })}${lbl(925, 321, 'GROUP ' + GN[hr.lot], { s: 11, w: 900, c: '#7c2d12' })}</g>` : '';
+    }
+    const BEAKER_G = 62.4;
+    function balReading(r) { return r.wt + (S.balTared ? 0 : BEAKER_G); }
+    function act1(a) {
+      const hr = handRat();
+      if (a === 'stock') {
+        if (hr) { if (hr.group) { say('This rat already belongs to a group cage.', true); return; } hr.loc = 'stock'; S.hand = null; say('Rat returned to the stock cage.'); }
+        else {
+          const left = S.rats.filter(r => r.loc === 'stock');
+          if (!left.length) { say(`The stock cage is empty: all ${NRAT} rats are allocated.`); return; }
+          const r = pick(left); r.loc = 'hand'; S.hand = r.uid; S.handPos = 'towel'; S.t += 20; beep('click');
+          say(`Rat picked up by the base of the tail and placed on the towel${r.id ? ` (already marked R${r.id})` : ''}. ${r.id ? '' : 'Mark it with picric acid.'}`);
+        }
+      } else if (a === 'towel') { if (hr) { S.handPos = 'towel'; say('Rat on the handling towel.'); } }
+      else if (a === 'picric') {
+        if (!hr) { say('Pick a rat from the stock cage first.', true); return; }
+        if (hr.id) { say(`R${hr.id} is already marked (${markText(hr.id)}).`); return; }
+        if (S.handPos === 'bal') { say('Take the rat off the balance before marking it.', true); return; }
+        hr.id = S.nextId++; S.t += 40; beep('ok');
+        say(`Picric acid applied with the brush: <b>R${hr.id}</b> = ${markText(hr.id)}. Now weigh it.`);
+      } else if (a === 'balance') {
+        if (!S.balOn) { S.balOn = true; S.balTared = false; beep('tick'); say(`Balance ON. The empty container reads ${fx(BEAKER_G, 1)} g: press TARE (click the empty balance) before weighing.`); }
+        else if (!hr) { S.balTared = true; beep('tick'); say('Balance tared with the empty container: 0.0 g. Now pick a rat and weigh it.'); }
+        else if (S.handPos === 'bal') { S.handPos = 'towel'; say('Rat lifted off the balance.'); }
+        else {
+          S.handPos = 'bal'; hr.weighed = true; hr.wtShown = +balReading(hr).toFixed(1); S.t += 40; beep('click');
+          say(`${hr.id ? 'R' + hr.id : 'Rat'} in the container: balance reads <b>${fx(hr.wtShown, 1)} g</b>. Write it in the notebook.${S.balTared ? '' : ' (Balance was not tared.)'}`, !S.balTared);
+          if (!S.balTared) hr.flags.push('weighed without tare');
+        }
+      } else if (a === 'lots') {
+        if (!hr) { say('Pick a rat first, then draw its lot.', true); return; }
+        if (hr.lot) { say(`R${hr.id || '?'} has already drawn Group ${GN[hr.lot]}.`); return; }
+        if (!S.lots.length) { say('No lots left.', true); return; }
+        hr.lot = S.lots.pop(); S.t += 10; beep('tick');
+        say(`Lot drawn: <b>${gName(hr.lot).toUpperCase()}</b>. Put the rat in that cage.`);
+      } else if (a === 'cageC' || a === 'cageU' || a === 'cageT') {
+        const g = a.slice(4);
+        if (!hr) { say('Pick a rat from the stock cage first.', true); return; }
+        if (!hr.id) { say('Mark the rat with picric acid first: an unmarked rat cannot be identified later.', true); return; }
+        if (inGroup(g).length >= PER) { say(`Group ${GN[g]} already has ${PER} rats.`, true); return; }
+        if (!hr.lot) { hr.flags.push('not randomised'); say(`R${hr.id} put in Group ${GN[g]} without drawing a lot: allocation is not random (selection bias).`, true); const li = S.lots.indexOf(g); if (li >= 0) S.lots.splice(li, 1); }
+        else if (hr.lot !== g) { hr.flags.push('not randomised'); say(`R${hr.id} drew Group ${GN[hr.lot]} but was put in Group ${GN[g]}: allocation no longer random.`, true); }
+        else say(`R${hr.id} placed in ${gName(g)}.${hr.weighed ? '' : ' It was not weighed!'}`, !hr.weighed);
+        if (!hr.weighed) hr.flags.push('not weighed');
+        hr.group = g; hr.loc = g; S.hand = null; S.t += 10; beep('ok');
+      }
+      renderNotebook();
+    }
+  </script>
+
+  <script>
+    // ================================================================ STATION 2: urea solution & test drug in the saline load
+    function sceneSolutions() {
+      let s = room(430) + wallClock(940, 64);
+      s += `<rect x="20" y="186" width="560" height="12" fill="url(#steelH)" filter="url(#sh2)"/><rect x="30" y="198" width="6" height="26" fill="#6b7280"/><rect x="564" y="198" width="6" height="26" fill="#6b7280"/>`;
+      if (UNKNOWN) s += bottle(40, 88, { title: 'DRUG X', sub: 'coded • in saline', cap: '#7c3aed', kind: 'hdpe', liq: 'url(#milk)', level: .8, w: 62 }) + lbl(71, 214, 'Supplied ready (exam)', { c: '#fde68a', s: 8 });
+      else s += bottle(40, 88, { act: 'drugJar', title: drugP().short.toUpperCase(), sub: drugP().salt, cap: '#b91c1c', kind: 'amber', w: 70, ts: 6.6, ss: 4.6 });
+      s += bottle(160, 88, { act: 'ureaJar', title: 'UREA', sub: 'AR grade • 500 g', cap: '#0f766e', kind: 'hdpe', w: 70, ts: 7.4, ss: 5 });
+      s += bottle(280, 76, { act: 'saline', title: '0.9% NaCl', sub: 'normal saline • 500 mL', cap: '#16a34a', kind: 'glass', liq: 'url(#liquid)', level: .8, w: 70, h: 104, ss: 4.8 });
+      s += bottle(400, 76, { act: 'dw', title: 'DIST. WATER', sub: 'purified • 500 mL', cap: '#64748b', kind: 'glass', liq: 'url(#liquid)', level: .7, w: 70, h: 104, ts: 6.4, ss: 5 });
+      s += anaBalance(24, 286, 'abalDisp');
+      // mortar & pestle
+      s += `<g class="hot" data-act="mortar" filter="url(#sh)"><ellipse cx="320" cy="424" rx="50" ry="8" fill="#000" opacity=".3"/><path d="M272 388 Q272 430 320 430 Q368 430 368 388 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="320" cy="388" rx="48" ry="9" fill="#e2e8f0" stroke="#94a3b8"/><ellipse id="mortarFill" cx="320" cy="390" rx="0" ry="5" fill="#fef3c7"/><rect x="330" y="330" width="12" height="62" rx="6" fill="#e5e7eb" stroke="#94a3b8" transform="rotate(24 336 390)"/></g>${lbl(320, 450, 'Mortar & pestle', { c: '#cbd5e1', s: 9 })}`;
+      // measuring cylinder 25 mL
+      let tk = ''; for (let v = 5; v <= 25; v += 5) { const y = 424 - v * 8; tk += `<line x1="426" x2="${v % 10 ? 434 : 440}" y1="${y}" y2="${y}" stroke="#fde68a" stroke-width="1"/>${lbl(444, y + 3, v, { s: 7, c: '#fde68a', a: 'start' })}`; }
+      s += `<g class="hot" data-act="cyl"><ellipse cx="440" cy="428" rx="34" ry="6" fill="#000" opacity=".35"/><rect x="412" y="424" width="56" height="6" rx="2" fill="url(#glass)" stroke="#cbd5e1"/>
+        <rect id="cylLiq" x="424" y="424" width="32" height="0" fill="url(#milk)" opacity=".85"/><rect x="422" y="214" width="36" height="212" rx="3" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/>${tk}${lbl(440, 208, '25 mL', { s: 7.5, c: '#e2e8f0' })}</g>${lbl(440, 450, 'Measuring cylinder', { c: '#cbd5e1', s: 9 })}`;
+      // magnetic stirrer with beaker (urea)
+      s += `<g class="hot" data-act="stirrer" filter="url(#sh)"><rect x="500" y="394" width="140" height="36" rx="6" fill="url(#plasticW)" stroke="#94a3b8"/><rect x="510" y="402" width="120" height="6" rx="2" fill="#cbd5e1"/><circle cx="530" cy="420" r="6" fill="#334155"/><circle id="stirLed" cx="620" cy="420" r="4" fill="#1e293b"/>${lbl(572, 424, 'STIR', { s: 7, w: 800, c: '#334155' })}</g>
+        <g class="hot" data-act="beaker"><path d="M532 330 L608 330 L604 394 L536 394 Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/><rect id="bkLiq" x="538" y="394" width="64" height="0" fill="#e0f2fe" opacity=".85"/><g id="bkGrains"></g><rect id="stirBar" x="560" y="388" width="20" height="4" rx="2" fill="#f8fafc" stroke="#94a3b8"/>${lbl(570, 344, '50 mL', { s: 7, c: '#e2e8f0' })}</g>${lbl(570, 450, 'Beaker on magnetic stirrer', { c: '#cbd5e1', s: 9 })}`;
+      s += `<g id="prepG"></g>`;
+      // calculation card
+      s += `<g transform="translate(660 24)" filter="url(#sh)"><rect width="250" height="158" fill="#fffdf6"/>${lbl(125, 22, 'DOSE CALCULATION', { s: 11, w: 800, c: '#0a1f44' })}
+        ${lbl(12, 44, 'Load: 0.9% NaCl 25 mL/kg p.o. to every rat', { s: 9, a: 'start', c: '#13294f', w: 700 })}
+        ${lbl(12, 62, 'Each drug is given dissolved in the load:', { s: 9, a: 'start', c: '#13294f' })}
+        ${lbl(12, 80, 'conc. (mg/mL) = dose (mg/kg) ÷ 25 mL/kg', { s: 9, a: 'start', c: '#13294f' })}
+        ${lbl(12, 100, 'Group II: urea 1 g/kg (standard)', { s: 9, a: 'start', c: '#b91c1c', w: 700 })}
+        ${lbl(12, 118, UNKNOWN ? 'Group III: Drug X, coded, supplied ready' : `Group III: ${drugP().short} ${drugP().mgkg} mg/kg`, { s: 9, a: 'start', c: '#b91c1c', w: 700 })}
+        ${lbl(12, 140, `Make ≥ ${PER > 4 ? 35 : 20} mL of each (${PER} rats × ≤ 5 mL)`, { s: 9, a: 'start', c: '#13294f' })}</g>`;
+      return s;
+    }
+    function dyn2() {
+      if (S.station !== 2) return;
+      const A = S.abal, D = S.drug, U = S.urea;
+      $('abalDisp').textContent = !A.boat ? '0.0000' : (A.tared ? A.mg / 1000 : 0.3521 + A.mg / 1000).toFixed(4);
+      $('abalDispBoat').innerHTML = A.boat ? `<path d="M96 350 l48 0 l-6 9 l-36 0z" transform="translate(-4 0)" fill="#e2e8f0" stroke="#94a3b8"/>${A.mg ? `<ellipse cx="116" cy="350" rx="${Math.min(14, 4 + A.mg / 60)}" ry="3" fill="${A.what === 'urea' ? '#f8fafc' : '#fef9c3'}"/>` : ''}` : '';
+      $('mortarFill').setAttribute('rx', D.inMortar ? 26 : 0);
+      const cv = D.inCyl ? (D.vol || 3) : 0; const cl = $('cylLiq'); cl.setAttribute('y', 424 - cv * 8); cl.setAttribute('height', cv * 8);
+      const bv = U.inBk ? U.vol : 0; const bl = $('bkLiq'); bl.setAttribute('y', 394 - Math.min(60, bv * 1.4)); bl.setAttribute('height', Math.min(60, bv * 1.4));
+      const und = U.inBk && (!U.vol || stirSec() < 120);
+      $('bkGrains').innerHTML = U.inBk && U.mg ? Array.from({ length: und ? 14 : 0 }, (_, i) => `<ellipse cx="${546 + (i * 7) % 52}" cy="${390 - (i % 3) * 2}" rx="2.4" ry="1.3" fill="#fff" stroke="#cbd5e1" stroke-width=".4"/>`).join('') : '';
+      $('stirLed').setAttribute('fill', U.stir ? '#22c55e' : '#1e293b');
+      let p = '';
+      if (D.labelled) p += bottle(690, 330, { act: 'drugBtl', title: UNKNOWN ? 'DRUG X' : drugP().short.toUpperCase(), sub: UNKNOWN ? 'coded' : `${fx(D.conc, 2)} mg/mL`, cap: '#b91c1c', kind: 'glass', liq: 'url(#milk)', level: D.left / Math.max(D.vol, 1), w: 60, h: 96, ts: 6.4 });
+      if (U.labelled) p += bottle(780, 340, { act: 'ureaBtl', title: 'UREA', sub: `${fx(U.conc, 1)} mg/mL`, cap: '#0f766e', kind: 'glass', liq: 'url(#liquid)', level: U.left / Math.max(U.vol, 1), w: 56, h: 86, ts: 7 });
+      $('prepG').innerHTML = p + (D.labelled || U.labelled ? lbl(770, 450, 'Prepared & labelled', { c: '#cbd5e1', s: 9 }) : '');
+    }
+    function act2(a) {
+      const A = S.abal, D = S.drug, U = S.urea;
+      if (a === 'abal') {
+        if (!A.boat) { A.boat = true; A.tared = false; A.mg = 0; A.what = null; beep('tick'); say('Weighing boat placed on the pan (0.3521 g). Click the balance again to TARE.'); }
+        else if (!A.tared) { A.tared = true; beep('tick'); say('Tared: 0.0000 g. Now click the powder you want to weigh.'); }
+        else if (A.mg) say(`Boat holds ${fx(A.mg, 1)} mg of ${A.what === 'urea' ? 'urea' : drugP().short}. Transfer it ${A.what === 'urea' ? 'into the beaker' : 'to the mortar'}.`);
+        else say('Balance tared. Choose a powder from the shelf.');
+      } else if (a === 'drugJar' || a === 'ureaJar') {
+        const w = a === 'drugJar' ? 'drug' : 'urea';
+        if (!A.boat || !A.tared) { say('Put a clean weighing boat on the analytical balance and tare it first.', true); return; }
+        if (A.mg && A.what !== w) { say('The boat already holds another powder. Transfer it first.', true); return; }
+        S.sel = { kind: 'weigh', what: w };
+        say(`Spatula ready. Enter the mass of ${w === 'urea' ? 'urea' : drugP().short} to weigh (mg).`);
+      } else if (a === 'mortar') {
+        if (A.mg && A.what === 'drug') { D.mg += A.mg; D.inMortar = true; D.trit = false; A.mg = 0; A.boat = false; A.what = null; S.t += 30; beep('ok'); say(`${fx(D.mg, 1)} mg ${drugP().short} tipped into the mortar. Triturate it with a drop of Tween 80 and a little saline.`); S.sel = { kind: 'mortar' }; }
+        else if (A.mg && A.what === 'urea') say('Urea is freely soluble: dissolve it in saline in the beaker, no trituration needed.', true);
+        else if (D.inMortar) S.sel = { kind: 'mortar' };
+        else say('The mortar is empty.');
+      } else if (a === 'cyl') {
+        if (D.labelled) { say('The test-drug preparation is already made up and bottled.'); return; }
+        if (A.mg && A.what === 'drug') { D.mg += A.mg; A.mg = 0; A.boat = false; A.what = null; D.inCyl = true; D.trit = false; beep('click'); say('Powder tipped straight into the cylinder without trituration: it will clump.', true); }
+        else if (A.mg && A.what === 'urea') { say('Dissolve the urea in the beaker on the stirrer.', true); return; }
+        else if (D.inMortar) { D.inCyl = true; D.inMortar = false; S.t += 60; beep('ok'); say(`Mortar contents rinsed into the cylinder with saline${D.trit ? ' (smooth paste)' : ' (powder not triturated)'}.`, !D.trit); }
+        if (D.inCyl) S.sel = { kind: 'cyl' }; else say('Nothing to put in the cylinder yet.', true);
+      } else if (a === 'beaker') {
+        if (U.labelled) { say('The urea solution is already bottled.'); return; }
+        if (A.mg && A.what === 'urea') { U.mg += A.mg; A.mg = 0; A.boat = false; A.what = null; U.inBk = true; S.t += 20; beep('ok'); say(`${fx(U.mg, 1)} mg urea in the beaker. Add the saline.`); }
+        else if (A.mg) { say('Put the test drug in the mortar, not in the urea beaker.', true); return; }
+        if (U.inBk) S.sel = { kind: 'beaker' }; else say('The beaker is empty.');
+      } else if (a === 'stirrer') {
+        if (!U.inBk || !U.vol) { say('Put the urea and the saline in the beaker first.', true); return; }
+        if (U.stir) U.stirT += S.t - U.st0; else U.st0 = S.t; U.stir = !U.stir; beep('tick');
+        say(U.stir ? 'Magnetic stirrer ON: the urea is dissolving (the solution cools as it dissolves; stir at least 2 min).' : `Stirrer OFF after ${fx(U.stirT / 60, 1)} min of stirring.`);
+      } else if (a === 'saline' || a === 'dw') say(`${a === 'saline' ? 'Normal saline' : 'Distilled water'}: choose it in the make-up step of the cylinder or the beaker.`);
+      else if (a === 'drugBtl' || a === 'ureaBtl') S.sel = { kind: a };
+    }
+    function weighPowder() {
+      const v = parseFloat($('inMg').value), w = S.sel.what;
+      if (!(v > 0) || v > 5000) { say('Enter a mass in mg (e.g. 25).', true); return; }
+      S.abal.mg = +(v + (Math.random() - 0.5) * 0.2).toFixed(1); S.abal.what = w; S.t += 90; beep('click');
+      say(`Balance reads ${(S.abal.mg / 1000).toFixed(4)} g. ${w === 'drug' ? 'Transfer it to the mortar.' : 'Transfer it to the beaker.'}`);
+      S.sel = null; renderCtx(); drawDyn();
+    }
+    function triturate() {
+      const D = S.drug; if (!D.inMortar) return;
+      D.trit = true; S.t += 180; beep('ok'); say('Triturated with a drop of Tween 80 and a few mL of saline to a smooth, lump-free paste. Rinse it into the cylinder.'); renderCtx(); drawDyn();
+    }
+    function makeUp() {
+      const D = S.drug, v = parseFloat($('inVol').value), veh = $('inVeh').value;
+      if (!(v > 0) || v > 25) { say('Enter the final volume (mL, up to 25).', true); return; }
+      D.vol = v; D.veh = veh; D.conc = D.mg / v; D.left = v; D.labelled = true; S.t += 120; beep('done');
+      D.uniform = !!(D.trit || drugP().soluble); D.water = veh === 'dw';
+      const msgs = [];
+      if (!D.uniform) msgs.push('not triturated: the suspension has lumps, so doses will be uneven');
+      if (D.water) msgs.push('made in distilled water: the load must be normal saline');
+      if (v < PER * 5) msgs.push(`only ${v} mL: ${PER} rats need about ${Math.round(PER * 4.5)} mL`);
+      say(`Made up to ${v} mL with ${veh === 'dw' ? 'distilled water' : 'normal saline'}, shaken and labelled: <b>${fx(D.conc, 2)} mg/mL</b>.${msgs.length ? ' ⚠ ' + msgs.join('; ') + '.' : ''}`, msgs.length > 0);
+      S.sel = null; renderCtx(); drawDyn(); refreshChecklist();
+    }
+    function ureaAdd() {
+      const U = S.urea, v = parseFloat($('inUV').value), liq = $('inUL').value;
+      if (!(v > 0) || v > 45) { say('Enter the volume to add (mL, the beaker takes up to 45 mL).', true); return; }
+      U.vol = v; U.liq = liq; U.conc = U.mg / v; S.t += 30; beep('ok');
+      say(`${v} mL ${liq === 'saline' ? 'normal saline' : 'distilled water'} added: ${fx(U.conc, 1)} mg/mL. Switch on the stirrer.`, liq !== 'saline');
+      renderCtx(); drawDyn();
+    }
+    function ureaBottle() {
+      const U = S.urea; if (!U.vol) { say('Add the saline first.', true); return; }
+      if (U.stir) U.stirT += S.t - U.st0; U.stir = false; U.labelled = true; U.left = U.vol; U.dissolved = U.stirT >= 120; beep('done');
+      const msgs = [];
+      if (!U.dissolved) msgs.push(`only ${fx(U.stirT / 60, 1)} min of stirring: crystals left, doses will be uneven`);
+      if (U.liq !== 'saline') msgs.push('made in distilled water: the load must be normal saline');
+      if (U.vol < PER * 5) msgs.push(`only ${U.vol} mL: ${PER} rats need about ${Math.round(PER * 4.5)} mL`);
+      say(`Urea solution transferred to a labelled bottle: ${fx(U.conc, 1)} mg/mL.${msgs.length ? ' ⚠ ' + msgs.join('; ') + '.' : ''}`, msgs.length > 0);
+      S.sel = null; renderCtx(); drawDyn(); refreshChecklist();
+    }
+    function newBatch(w) {
+      if (w === 'drug') { if (UNKNOWN) return; S.drug = { mg: 0, trit: false, inMortar: false, inCyl: false, vol: 0, veh: null, labelled: false, conc: 0, left: 0 }; say('Old preparation discarded. Prepare a fresh batch.'); }
+      else { S.urea = { mg: 0, inBk: false, vol: 0, liq: null, stir: false, stirT: 0, st0: 0, labelled: false, conc: 0, left: 0 }; say('Old urea solution discarded.'); }
+      S.sel = null; renderCtx(); drawDyn(); refreshChecklist();
+    }
+  </script>
+
+  <script>
+    // ================================================================ STATION 3: bladder, saline load, metabolism cages, collecting tubes
+    const HC = { C: 6, U: 122, T: 238 }, HCY = 286, HCW = 112, HCH = 142;
+    const HC_SPOTS4 = [[30, 84], [80, 88], [36, 120], [86, 122]], HC_SPOTS6 = [[30, 76], [82, 78], [30, 104], [82, 106], [30, 132], [82, 134]];
+    const MC_X0 = 362, MC_P = 52, mcX = i => MC_X0 + 26 + i * MC_P;
+    const TUBE_B = 420, TUBE_PX = 6;                 // collecting tube: 0 mL at y 420, 6 px per mL, 15 mL
+    const MAG = { x: 596, y: 8, w: 392, h: 172, cy: 98, K: 68 };   // magnifier panel; K = px per mL in the lens
+    const PARALLAX = 0.012;                          // mL of apparent error per unit of eye offset
+    function sceneBench() {
+      let s = room(430) + wallClock(408, 64, 30);
+      // whiteboard schedule
+      s += `<g transform="translate(16 18)" filter="url(#sh)"><rect width="330" height="200" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/><g id="board"></g></g>`;
+      // wall notice (the magnifier panel covers it while a tube is read)
+      s += `<g transform="translate(640 40)" filter="url(#sh)"><rect width="300" height="112" fill="#fffdf6"/><rect width="300" height="8" fill="#0f766e"/>
+        ${lbl(150, 30, 'METABOLISM ROOM', { s: 12, w: 800, c: '#0a1f44' })}
+        ${lbl(14, 52, '• Empty the bladder, then give the load', { s: 9, a: 'start', c: '#13294f' })}
+        ${lbl(14, 68, '• Cage each rat at once: no food, no water', { s: 9, a: 'start', c: '#13294f' })}
+        ${lbl(14, 84, '• Read the tubes at 1, 2, 3, 4 and 5 h', { s: 9, a: 'start', c: '#13294f' })}
+        ${lbl(14, 100, '• Eye level with the bottom of the meniscus', { s: 9, a: 'start', c: '#b91c1c', w: 700 })}</g>`;
+      // metabolism cage rack
+      s += `<rect x="356" y="196" width="634" height="8" rx="2" fill="url(#steelH)" filter="url(#sh2)"/><rect x="356" y="296" width="634" height="5" fill="#64748b"/>
+        <rect x="354" y="196" width="6" height="234" fill="#6b7280"/><rect x="986" y="196" width="6" height="234" fill="#6b7280"/><rect x="352" y="424" width="642" height="6" rx="2" fill="#475569"/>`;
+      s += `<g id="rackG"></g><g id="hcG"></g>`;
+      // dosing tray
+      s += `<path d="M 380 452 L 700 452 L 710 540 L 370 540 Z" fill="url(#steelH)" opacity=".85" filter="url(#sh)"/>${lbl(540, 552, 'Dosing tray', { c: '#cbd5e1', s: 9 })}`;
+      s += `<g id="syrG"></g><g id="btlG"></g><g id="handG"></g><g id="magG"></g>`;
+      return s;
+    }
+    function mcUnit(i) {
+      const x = mcX(i), uid = S.mc[i], r = uid === null ? null : S.rats[uid];
+      const v = r ? collected(r, S.t) : 0, lv = Math.min(15, v);
+      let mesh = ''; for (let bx = -22; bx <= 22; bx += 4.4) mesh += `<line x1="${x + bx}" y1="208" x2="${x + bx}" y2="280" stroke="#cbd5e1" stroke-width=".7" opacity=".6"/>`;
+      let ticks = ''; for (let m = 1; m <= 15; m++) ticks += `<line x1="${x - 7}" x2="${x - (m % 5 ? 3.5 : 1)}" y1="${TUBE_B - m * TUBE_PX}" y2="${TUBE_B - m * TUBE_PX}" stroke="#1e293b" stroke-width="${m % 5 ? .5 : .9}"/>`;
+      const sl = r ? slotFor(r, S.t) : null, due = sl && !sl.err && sl.k !== undefined;
+      return `<g class="hot" data-act="mc:${i}">
+        <rect x="${x - 25}" y="190" width="50" height="236" fill="#000" fill-opacity="0"/>
+        
+        <rect x="${x - 22}" y="208" width="44" height="72" fill="#0b1220" opacity=".28"/>
+        ${r ? `<g transform="translate(${x} 264) scale(0.42)">${ratSide({ id: r.id, flip: i % 2, tagc: r.group === 'C' ? '#e2e8f0' : r.group === 'U' ? '#fde68a' : '#fecdd3' })}</g>` : ''}
+        ${mesh}<ellipse cx="${x}" cy="208" rx="23" ry="4" fill="url(#steelH)" stroke="#6b7280" stroke-width=".6"/><rect x="${x - 23}" y="278" width="46" height="4" fill="url(#steelH)"/>
+        <path d="M${x - 22} 284 L${x + 22} 284 L${x + 4} 314 L${x - 4} 314 Z" fill="url(#plasticW)" stroke="#94a3b8" stroke-width=".8"/><path d="M${x - 8} 292 L${x + 8} 292 L${x} 300 Z" fill="#94a3b8"/>
+        <rect x="${x - 2.5}" y="314" width="5" height="8" fill="#cbd5e1"/>
+        ${lv > 0 ? `<rect x="${x - 6}" y="${(TUBE_B - lv * TUBE_PX).toFixed(1)}" width="12" height="${(lv * TUBE_PX).toFixed(1)}" fill="#facc15" opacity=".72"/>` : ''}
+        <rect x="${x - 7}" y="322" width="14" height="100" rx="3" fill="url(#glass)" stroke="#e2e8f0" stroke-width="1"/>${ticks}
+        <rect x="${x - 11}" y="420" width="22" height="5" rx="1.5" fill="#334155"/>
+        <rect x="${x - 15}" y="187" width="30" height="11" rx="2" fill="${r ? (r.group === 'C' ? '#e2e8f0' : r.group === 'U' ? '#fde68a' : '#fecdd3') : '#f8fafc'}" stroke="#64748b" stroke-width=".5"/>
+        ${lbl(x, 195.5, 'MC' + (i + 1), { s: 7, w: 800, c: '#0f172a', f: 'JetBrains Mono' })}
+        ${due ? `<circle cx="${x + 18}" cy="192" r="4" fill="#f59e0b" stroke="#78350f" stroke-width=".6"/>` : ''}
+      </g>`;
+    }
+    function dyn3() {
+      if (S.station !== 3) return;
+      // more than 12 cages: the whole rack of units is drawn smaller so it still fits on the shelf
+      const rs_ = Math.min(1, 12 / NMC);
+      $('rackG').innerHTML = `<g transform="translate(356 190) scale(${rs_}) translate(-356 -190)">` + Array.from({ length: NMC }, (_, i) => mcUnit(i)).join('') + '</g>';
+      let c = '';
+      GRP.forEach(g => {
+        const rs = inGroup(g).filter(r => r.loc === g && S.hand !== r.uid);
+        c += cageSide(HC[g], HCY, HCW, HCH, 'hc:' + g, 'GROUP ' + GN[g], g === 'C' ? 'saline' : g === 'U' ? 'urea' : drugName().slice(0, 12),
+          rs.map((r, i) => { const [x, y] = (PER > 4 ? HC_SPOTS6 : HC_SPOTS4)[i]; return `<g class="hot" data-act="rat:${r.uid}" transform="translate(${x} ${y}) scale(${PER > 4 ? 0.5 : 0.62})">${ratSide({ flip: i % 2, id: r.id, tagc: r.dose ? '#e0e7ff' : '#fff' })}</g>`; }).join(''));
+      });
+      $('hcG').innerHTML = c;
+      const hr = handRat();
+      $('handG').innerHTML = hr ? `<g transform="translate(176 496)"><ellipse cx="0" cy="34" rx="104" ry="11" fill="url(#contactShadow)"/>
+        <path d="M-108 14 L108 14 L116 44 L-116 44 Z" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.2"/><path d="M-96 20 L96 20" stroke="#5b8fc9" stroke-width="2" opacity=".55"/>
+        <g class="hot" data-act="rat:${hr.uid}" transform="translate(0 -4) scale(0.92)">${ratSide({ id: hr.id, sel: true, tagc: hr.dose ? '#e0e7ff' : '#fff' })}</g></g>
+        ${lbl(176, 554, `R${hr.id} in hand${hr.dose ? ' • loaded: cage it now' : hr.bladder ? ' • bladder emptied' : ''}`, { s: 9.5, c: hr.dose ? '#fca5a5' : '#cbd5e1', w: 700 })}` : '';
+      const sy = S.syr, col = s => s === 'drug' ? '#fef9c3' : s === 'urea' ? '#e0f2fe' : '#dbeafe';
+      $('syrG').innerHTML = `${syringeArt(470, 496, { act: 'gav', cap: 5, fill: sy.vol, needle: 'gavage', col: col(sy.src), len: 130 })}${lbl(548, 522, `5 mL syringe + ball-tipped gavage needle${sy.vol ? ' • ' + fx(sy.vol, 2) + ' mL' : ''}`, { s: 7.5, c: '#0f172a' })}
+        ${S.syrSel ? `<rect x="452" y="482" width="236" height="28" rx="5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>` : ''}`;
+      let b = bottle(730, 452, { act: 'b:sal', title: '0.9% NaCl', sub: 'the load', cap: '#16a34a', kind: 'glass', liq: 'url(#liquid)', level: .75, w: 54, h: 84, ts: 6.4 });
+      if (S.urea.labelled) b += bottle(796, 452, { act: 'b:urea', title: 'UREA', sub: fx(S.urea.conc, 1) + ' mg/mL', cap: '#0f766e', kind: 'glass', liq: 'url(#liquid)', level: S.urea.left / Math.max(1, S.urea.vol), w: 54, h: 84, ts: 7 });
+      if (S.drug.labelled) b += bottle(862, 452, { act: 'b:drug', title: UNKNOWN ? 'DRUG X' : drugP().short.toUpperCase().slice(0, 12), sub: UNKNOWN ? 'coded' : fx(S.drug.conc, 2) + ' mg/mL', cap: '#b91c1c', kind: 'glass', liq: 'url(#milk)', level: S.drug.left / Math.max(1, S.drug.vol), w: 54, h: 84, ts: 5.4 });
+      $('btlG').innerHTML = b;
+      board(); drawMag();
+    }
+    function board() {
+      const rows = S.rats.filter(r => r.group).sort((a, b) => a.id - b.id);
+      const X = [12, 56, 96, 150, 196];
+      let h = lbl(165, 18, 'SCHEDULE (written as you go)', { s: 10.5, w: 800, c: '#0a1f44' }) + ['Rat', 'Grp', 'Loaded', 'Cage', 'Next reading due'].map((t, i) => lbl(X[i], 34, t, { s: 8, a: 'start', c: '#475569', w: 700 })).join('');
+      rows.forEach((r, i) => {
+        const k = r.reads.findIndex(v => v === null), due = k < 0 ? 'all done' : r.place !== null ? `${TP[k]} @ ${clockStr(r.dose.t + (k + 1) * 3600)}` : r.dose ? 'cage it now!' : '—';
+        const late = k >= 0 && r.place !== null && S.t > r.dose.t + (k + 1) * 3600 + 600;
+        [`R${r.id}`, GN[r.group], r.dose ? clockStr(r.dose.t) : '--:--', r.mcI !== null ? 'MC' + (r.mcI + 1) : '—', due].forEach((t, j) => h += lbl(X[j], 49 + i * Math.min(13, 148 / NRAT), t, { s: NRAT > 12 ? 6.8 : 8.2, a: 'start', c: j === 4 && (late || (r.dose && r.place === null)) ? '#dc2626' : r.place !== null ? '#1d4ed8' : '#1e293b', f: 'JetBrains Mono', w: 600 }));
+      });
+      $('board').innerHTML = h;
+    }
+    // ---------------------------------------------------------------- reading a collecting tube through the magnifier
+    function drawMag() {
+      const g = $('magG'); if (!g) return;
+      if (!S.rd || S.station !== 3) { g.innerHTML = ''; return; }
+      const rd = S.rd, r = S.rats[rd.uid], L = rd.lock;
+      const tv = L ? L.tv : collected(r, S.t), eye = L ? L.eye : rd.eye, p = eye * PARALLAX;
+      const M = MAG, K = M.K, vc = Math.round(tv * 2) / 2, Y = v => M.cy - (v - vc) * K;
+      const wx0 = M.x + 112, wx1 = M.x + 216, wy0 = M.y + 22, wy1 = M.y + M.h - 8, tx0 = wx0 + 12;
+      let ticks = '';
+      for (let j = Math.ceil((vc - 1.5) * 10); j <= Math.floor((vc + 1.5) * 10); j++) {
+        if (j < 0 || j > 150) continue;
+        const v = j / 10, y = Y(v) + p * K, maj = j % 10 === 0, mid = j % 5 === 0;
+        ticks += `<line x1="${tx0}" x2="${tx0 + (maj ? 40 : mid ? 28 : 16)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#0f172a" stroke-width="${maj ? 1.6 : mid ? 1.2 : 0.8}"/>`
+          + (maj || mid ? `<text x="${tx0 + (maj ? 44 : 32)}" y="${(y + 3.5).toFixed(1)}" font-size="${maj ? 11 : 9}" font-family="JetBrains Mono" font-weight="700" fill="#0f172a">${maj ? v.toFixed(0) : v.toFixed(1)}</text>` : '');
+      }
+      const ym = Y(tv), eyeY = clamp(ym - eye * 2.4, wy0 + 6, wy1 - 6), lvl = Math.abs(eye) <= 2;
+      const sl = slotFor(r, S.t);
+      const st = L ? ['✓ NOTED: write it down', '#4ade80'] : lvl ? ['✓ EYE LEVEL WITH MENISCUS', '#4ade80'] : eye > 0 ? ['eye too high: ▼ lower it', '#fbbf24'] : ['eye too low: ▲ raise it', '#fbbf24'];
+      g.innerHTML = `<g filter="url(#sh)"><rect x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" rx="8" fill="#0f172a" opacity=".94"/>
+        ${lbl(M.x + M.w / 2, M.y + 15, `MAGNIFIER • MC${rd.i + 1} collecting tube • read the bottom of the meniscus`, { s: 8.5, c: '#e2e8f0', f: 'JetBrains Mono' })}
+        <clipPath id="lensClip"><rect x="${wx0}" y="${wy0}" width="${wx1 - wx0}" height="${wy1 - wy0}" rx="6"/></clipPath>
+        <g clip-path="url(#lensClip)"><rect x="${wx0}" y="${wy0}" width="${wx1 - wx0}" height="${wy1 - wy0}" fill="#f0f9ff"/>
+          <path d="M ${wx0} ${(ym - 8).toFixed(1)} Q ${(wx0 + wx1) / 2} ${(ym + 8).toFixed(1)} ${wx1} ${(ym - 8).toFixed(1)} L ${wx1} ${wy1} L ${wx0} ${wy1} Z" fill="#fde047" opacity=".6"/>
+          <path d="M ${wx0} ${(ym - 8).toFixed(1)} Q ${(wx0 + wx1) / 2} ${(ym + 8).toFixed(1)} ${wx1} ${(ym - 8).toFixed(1)}" stroke="#a16207" stroke-width="1.6" fill="none"/>
+          ${ticks}<rect x="${wx0 + 4}" y="${wy0}" width="5" height="${wy1 - wy0}" fill="#fff" opacity=".55"/></g>
+        <rect x="${wx0}" y="${wy0}" width="${wx1 - wx0}" height="${wy1 - wy0}" rx="6" fill="none" stroke="#475569" stroke-width="3"/>
+        <line x1="${M.x + 52}" y1="${eyeY.toFixed(1)}" x2="${wx0 + 2}" y2="${ym.toFixed(1)}" stroke="${lvl ? '#4ade80' : '#fbbf24'}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <g transform="translate(${M.x + 38} ${eyeY.toFixed(1)})"><path d="M -16 0 Q 0 -11 16 0 Q 0 11 -16 0 Z" fill="#f8fafc" stroke="#e2e8f0"/><circle r="5.5" fill="#0369a1"/><circle r="2.4" fill="#0f172a"/><circle cx="-1.6" cy="-1.6" r="1.1" fill="#fff"/></g>
+        ${lbl(M.x + 38, wy1 - 2, 'your eye', { s: 7.5, c: '#94a3b8' })}
+        ${lbl(M.x + 232, M.y + 44, `R${r.id} • Group ${GN[r.group]}`, { s: 10, a: 'start', c: '#fff', w: 800 })}
+        ${lbl(M.x + 232, M.y + 62, `Load at ${clockStr(r.dose.t)} • now ${clockStr(S.t)}`, { s: 8.5, a: 'start', c: '#cbd5e1', f: 'JetBrains Mono' })}
+        ${lbl(M.x + 232, M.y + 80, L ? `${TP[L.k]} reading noted ${clockStr(L.t)}` : sl.err ? (r.reads[4] ? 'All readings noted' : 'Not due yet') : `${TP[sl.k]} reading due ${clockStr(r.dose.t + (sl.k + 1) * 3600)}`, { s: 8.5, a: 'start', c: '#fde68a', f: 'JetBrains Mono' })}
+        ${lbl(M.x + 232, M.y + 104, st[0], { s: 8.6, a: 'start', c: st[1], f: 'JetBrains Mono', w: 800 })}
+        ${lbl(M.x + 232, M.y + 128, 'Scale: 0.1 mL divisions', { s: 8, a: 'start', c: '#94a3b8' })}
+        ${lbl(M.x + 232, M.y + 142, '▲▼ or keys ↑↓ move your eye', { s: 8, a: 'start', c: '#94a3b8' })}
+        ${lbl(M.x + 232, M.y + 156, 'Enter = note the reading', { s: 8, a: 'start', c: '#94a3b8' })}</g>`;
+    }
+    function openReader(i) {
+      const r = S.rats[S.mc[i]];
+      S.rd = { i, uid: r.uid, eye: (Math.random() < 0.5 ? -1 : 1) * Math.round(rnd(6, 14)), lock: null };
+      beep('click'); drawMag(); renderCtx();
+      say(`Magnifier on MC${i + 1} (R${r.id}). Bring your eye level with the bottom of the meniscus (▲▼ or keys ↑↓), read the scale, then note the reading and type it in the notebook.`);
+    }
+    function eyeMove(d) {
+      if (!S.rd) return;
+      if (S.rd.lock) { say('This reading is already noted. Close the magnifier and open the tube again for the next reading.'); return; }
+      S.rd.eye = clamp(S.rd.eye + d, -24, 24); drawMag();
+    }
+    function noteReading() {
+      const rd = S.rd; if (!rd) return;
+      if (rd.lock) { say('Already noted. Close the magnifier.'); return; }
+      const r = S.rats[rd.uid], sl = slotFor(r, S.t);
+      if (sl.err) { say(sl.err, true); return; }
+      const tv = collected(r, S.t), v = Math.max(0, tv + rd.eye * PARALLAX), flags = [];
+      if (Math.abs(rd.eye) > 2) flags.push('parallax: eye not level');
+      const off = Math.round((sl.h - (sl.k + 1)) * 60); if (Math.abs(off) > 10) flags.push(`${TP[sl.k]} ${off > 0 ? 'late' : 'early'} ${Math.abs(off)} min`);
+      r.reads[sl.k] = { t: S.t, v: +v.toFixed(2), tv, flags };
+      rd.lock = { tv, eye: rd.eye, k: sl.k, t: S.t }; beep('ok');
+      say(`R${r.id} ${TP[sl.k]} reading noted at ${clockStr(S.t)}. Write the volume at the bottom of the meniscus in the notebook (to 0.1 mL).${flags.length ? ' ⚠ ' + flags.join(', ') + '.' : ''}`, flags.length > 0);
+      S.t += 15; renderNotebook(); renderCtx(); refreshChecklist(); drawMag(); dyn3();
+    }
+    function closeReader() { S.rd = null; drawMag(); renderCtx(); refreshHints(); }
+    window.addEventListener('keydown', e => {
+      if (!S || !S.rd || S.station !== 3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if (e.code === 'ArrowUp') { e.preventDefault(); eyeMove(1); }
+      if (e.code === 'ArrowDown') { e.preventDefault(); eyeMove(-1); }
+      if (e.code === 'Enter') { e.preventDefault(); noteReading(); }
+      if (e.code === 'Escape') { e.preventDefault(); closeReader(); }
+    });
+    // ---------------------------------------------------------------- handling, dosing, caging
+    function act3(a, arg) {
+      if (a === 'rat') {
+        const r = S.rats[arg];
+        if (S.hand === arg) { if (r.dose && r.place === null) { say(`R${r.id} has had its load: put it in an empty metabolism cage now.`, true); return; } S.hand = null; say(`R${r.id} back in its holding cage.`); return; }
+        const h = handRat();
+        if (h && h.dose && h.place === null) { say(`R${h.id} is loaded and still in your hand: put it in a metabolism cage first.`, true); return; }
+        if (r.place !== null) return;
+        S.rd = null; S.hand = arg; S.sel = null; beep('tick');
+        say(r.dose ? `R${r.id} (loaded) in hand: put it in an empty metabolism cage.` : `R${r.id} (${gName(r.group)}, ${fx(r.wtShown || r.wt, 1)} g) in hand. ${r.bladder ? 'Bladder emptied. Give the load.' : 'Empty its bladder first, then give the load.'}`);
+      } else if (a === 'hc') {
+        const h = handRat();
+        if (!h) { const n = inGroup(arg).filter(r => r.loc === arg).length; say(n ? `${gName(arg)}: ${n} rat${n > 1 ? 's' : ''} waiting. Click a rat itself to pick it up.` : `${gName(arg)} is empty: all its rats are in metabolism cages.`); return; }
+        if (h.dose && h.place === null) { say(`R${h.id} has been loaded: put it in a metabolism cage, not back in the holding cage (its urine would be lost).`, true); return; }
+        S.hand = null; say('Rat returned to its holding cage.');
+      } else if (a === 'mc') {
+        const uid = S.mc[arg], r = handRat();
+        if (r) {
+          if (uid !== null) { say(`MC${arg + 1} is occupied (R${S.rats[uid].id}). Choose an empty metabolism cage.`, true); return; }
+          if (!r.dose) { say('Give the saline load first: the collection starts with the load.', true); return; }
+          S.mc[arg] = r.uid; r.mcI = arg; r.place = S.t; r.loc = 'mc'; S.hand = null; beep('ok');
+          const late = Math.round((r.place - r.dose.t) / 60);
+          if (late > 5) r.dose.flags.push(`caged ${late} min after the load`);
+          say(`R${r.id} in metabolism cage MC${arg + 1} at ${clockStr(S.t)}. Readings due at ${[1, 2, 3, 4, 5].map(k => clockStr(r.dose.t + k * 3600)).join(', ')}.${late > 5 ? ` ⚠ caged ${late} min after the load: urine voided meanwhile is lost.` : ''}`, late > 5);
+          S.t += 15; renderNotebook();
+        } else if (uid !== null) openReader(arg);
+        else say(`MC${arg + 1} is empty. Pick up a loaded rat to put in it.`);
+      } else if (a === 'gav') { S.syrSel = !S.syrSel; S.sel = null; beep('tick'); say(S.syrSel ? 'Gavage syringe in hand. Click a bottle to draw up the load.' : 'Syringe put down.'); }
+      else if (a === 'b') {
+        if (!S.syrSel) { say('Pick up the gavage syringe first.', true); return; }
+        S.sel = { kind: 'draw', src: arg }; say(`Draw ${srcName(arg)} into the 5 mL syringe: enter the volume.`);
+      }
+    }
+    function emptyBladder() {
+      const r = handRat(); if (!r) return;
+      if (r.dose) { say('Too late: the bladder is emptied before the load.', true); return; }
+      if (r.bladder) { say('Bladder already emptied.'); return; }
+      r.bladder = true; S.t += 20; beep('ok');
+      say(`R${r.id}: gentle pressure on the lower abdomen and a light pull at the tail base; the residual urine is voided onto a tissue. Now give the load.`);
+      renderCtx(); drawDyn(); refreshChecklist();
+    }
+    function drawUp() {
+      const sy = S.syr, src = S.sel.src, v = parseFloat($('inDraw').value);
+      if (!(v > 0)) { say('Enter a volume in mL.', true); return; }
+      if (v > 5) { say('This syringe holds only 5 mL.', true); return; }
+      if (sy.vol > 0 && sy.src !== src) { say('The syringe still contains another solution. Expel it first.', true); return; }
+      const pool = src === 'drug' ? S.drug : src === 'urea' ? S.urea : null;
+      if (pool && pool.left < v) { say(`Only ${fx(pool.left, 2)} mL left in the bottle. Prepare a fresh batch at station 2.`, true); return; }
+      if (pool) pool.left = +(pool.left - v).toFixed(3);
+      sy.vol = +v.toFixed(3); sy.src = src; S.sel = null; S.t += 20; beep('click');
+      say(`${fx(v, 2)} mL ${srcName(src)} drawn up, air bubbles expelled. ${S.hand !== null ? 'Choose the route and administer.' : 'Now pick up the rat.'}`);
+      renderCtx(); drawDyn();
+    }
+    function expel() { const sy = S.syr; sy.vol = 0; sy.src = null; say('Syringe emptied into the waste beaker.'); renderCtx(); drawDyn(); }
+    function administer() {
+      const r = handRat(), sy = S.syr, route = $('inRoute').value;
+      if (!r || !sy.vol) { say('Pick up a rat and load the syringe first.', true); return; }
+      if (!route) { say('Choose the route.', true); return; }
+      if (r.dose) { say(`R${r.id} has already been loaded.`, true); return; }
+      if (route !== 'po') { say('A ball-tipped gavage needle is only for oral dosing. Choose oral gavage.', true); return; }
+      const wkg = r.wt / 1000, fl = [];
+      let mgkg = 0, uneven = false, water = false;
+      if (sy.src === 'drug') { mgkg = sy.vol * S.drug.conc / wkg; uneven = S.drug.uniform === false; water = !!S.drug.water; }
+      else if (sy.src === 'urea') { mgkg = sy.vol * S.urea.conc / wkg; uneven = !S.urea.dissolved; water = S.urea.liq === 'dw'; }
+      const mlkg = sy.vol / wkg;
+      r.dose = { t: S.t, src: sy.src, vol: sy.vol, route, mgkg, mlkg, uneven, water, flags: fl };
+      if (sy.src !== GSRC[r.group]) fl.push(`${srcShort(sy.src)} given to a Group ${GN[r.group]} rat`);
+      if (Math.abs(mlkg / LOAD - 1) > 0.1) fl.push(`load ${fx(mlkg, 1)} mL/kg (25 intended)`);
+      if (sy.src === 'drug' && !UNKNOWN && Math.abs(mgkg / drugP().mgkg - 1) > 0.1) fl.push(`dose ${fx(mgkg, 1)} mg/kg (${drugP().mgkg} intended)`);
+      if (sy.src === 'urea' && Math.abs(mgkg / UREA_MGKG - 1) > 0.1) fl.push(`urea ${fx(mgkg, 0)} mg/kg (1000 intended)`);
+      if (uneven) fl.push(sy.src === 'urea' ? 'urea not dissolved' : 'suspension not uniform');
+      if (water) fl.push('load made in water, not saline');
+      if (!r.bladder) fl.push('bladder not emptied');
+      r.dose.m = ratModel(r);
+      sy.vol = 0; sy.src = null; S.t += 60; beep('ok');
+      say(`R${r.id}: ${fx(r.dose.vol, 2)} mL ${srcName(r.dose.src)} given by oral gavage at ${clockStr(r.dose.t)}. Put it in an empty metabolism cage straight away.${fl.length ? ' ⚠ ' + fl.join(', ') + '.' : ''}`, fl.length > 0);
+      renderCtx(); drawDyn(); renderNotebook(); refreshChecklist();
+    }
+  </script>
+
+  <script>
+    // ================================================================ STATION 4: pooling, dilution, flame photometer
+    const FPX = 520, FPY = 226;
+    function sceneFlame() {
+      let s = room(430) + wallClock(670, 58, 30);
+      s += `<rect x="20" y="186" width="460" height="12" fill="url(#steelH)" filter="url(#sh2)"/><rect x="30" y="198" width="6" height="26" fill="#6b7280"/><rect x="464" y="198" width="6" height="26" fill="#6b7280"/>`;
+      s += bottle(36, 82, { act: 'asp:water', title: 'DIST. WATER', sub: 'blank & diluent', cap: '#64748b', kind: 'glass', liq: 'url(#liquid)', level: .75, w: 64, h: 98, ts: 6.4, ss: 5 });
+      s += bottle(124, 88, { act: 'asp:stdNa', title: 'Na⁺ STD', sub: '1.00 mmol/L', cap: '#ca8a04', kind: 'glass', liq: 'url(#liquid)', level: .7, w: 60, h: 92, ts: 7.4, ss: 5.8 });
+      s += bottle(208, 88, { act: 'asp:stdK', title: 'K⁺ STD', sub: '0.50 mmol/L', cap: '#7c3aed', kind: 'glass', liq: 'url(#liquid)', level: .7, w: 60, h: 92, ts: 7.4, ss: 5.8 });
+      // pipettes and volumetric flasks (the dilution is done from the side panel)
+      s += `<g filter="url(#sh2)">${[300, 352, 404].map((x, i) => `<path d="M${x} ${178} q -18 0 -18 -16 q 0 -14 14 -20 l 0 -${40 + i * 6} l 8 0 l 0 ${40 + i * 6} q 14 6 14 20 q 0 16 -18 16 z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="1.4"/><line x1="${x - 4}" x2="${x + 4}" y1="${112 - i * 6}" y2="${112 - i * 6}" stroke="#1e293b" stroke-width="1"/>`).join('')}
+        <rect x="440" y="62" width="4" height="118" fill="url(#glass)" stroke="#cbd5e1" stroke-width=".6"/><rect x="452" y="74" width="3" height="106" fill="url(#glass)" stroke="#cbd5e1" stroke-width=".6"/></g>${lbl(380, 214, 'Volumetric flasks & pipettes', { c: '#cbd5e1', s: 8.5 })}`;
+      s += `<g id="poolG"></g><g id="dtG"></g>`;
+      // flame photometer
+      s += `<ellipse cx="${FPX + 140}" cy="430" rx="160" ry="8" fill="url(#contactShadow)"/>
+        <rect x="${FPX + 68}" y="150" width="40" height="80" fill="url(#steel)" stroke="#475569"/><rect x="${FPX + 62}" y="144" width="52" height="10" rx="2" fill="#475569"/>
+        <rect x="${FPX}" y="${FPY}" width="280" height="202" rx="8" fill="url(#cabFront)" stroke="#64748b" filter="url(#sh)"/>
+        ${lbl(FPX + 140, FPY + 196, 'FLAME PHOTOMETER  •  Na 589 nm / K 767 nm', { s: 7, c: '#334155', f: 'JetBrains Mono' })}
+        <rect x="${FPX + 56}" y="${FPY + 12}" width="64" height="60" rx="5" fill="#0b0f16" stroke="#334155"/><g id="flameG"></g>${lbl(FPX + 88, FPY + 84, 'FLAME', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <rect x="${FPX + 140}" y="${FPY + 12}" width="128" height="58" rx="5" fill="#1f2937" stroke="#0a1f44"/><rect x="${FPX + 148}" y="${FPY + 20}" width="112" height="36" rx="3" fill="#050505"/>
+        <text x="${FPX + 252}" y="${FPY + 48}" text-anchor="end" font-family="DSEG7, JetBrains Mono, monospace" font-size="24" fill="#f97316" opacity="0.1">8.88</text>
+        <text id="fpDisp" x="${FPX + 252}" y="${FPY + 48}" text-anchor="end" font-family="DSEG7, JetBrains Mono, monospace" font-size="24" fill="#fb923c" filter="url(#glow)"></text>
+        <text id="fpUnit" x="${FPX + 204}" y="${FPY + 66}" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#cbd5e1"></text>
+        <g class="hot" data-act="fpPower"><rect x="${FPX + 14}" y="${FPY + 106}" width="30" height="44" rx="5" fill="#0b0f16" stroke="#475569"/><rect id="fpRocker" x="${FPX + 19}" y="${FPY + 111}" width="20" height="34" rx="3" fill="#7f1d1d"/>${lbl(FPX + 29, FPY + 125, 'I', { s: 8, c: '#fff', f: 'JetBrains Mono' })}${lbl(FPX + 29, FPY + 141, 'O', { s: 8, c: '#fff', f: 'JetBrains Mono' })}</g>${lbl(FPX + 29, FPY + 164, 'POWER', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <g class="hot" data-act="fpIgnite"><circle cx="${FPX + 78}" cy="${FPY + 128}" r="15" fill="#7f1d1d"/><circle cx="${FPX + 78}" cy="${FPY + 126}" r="12.5" fill="#dc2626" stroke="#450a0a"/>${lbl(FPX + 78, FPY + 129, 'IGNITE', { s: 5.8, w: 900, c: '#fff' })}</g>${lbl(FPX + 78, FPY + 164, 'GAS / IGNITE', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <g class="hot" data-act="fpFilter"><circle cx="${FPX + 130}" cy="${FPY + 128}" r="17" fill="#1f2937" stroke="#0a1f44"/><g id="fpFiltPtr"></g>${lbl(FPX + 112, FPY + 106, 'Na', { s: 7.5, c: '#a16207', w: 800 })}${lbl(FPX + 148, FPY + 106, 'K', { s: 7.5, c: '#6d28d9', w: 800 })}</g>${lbl(FPX + 130, FPY + 164, 'FILTER', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <g class="hot" data-act="fpBlank"><circle cx="${FPX + 186}" cy="${FPY + 128}" r="15" fill="#334155" stroke="#0f172a"/><circle cx="${FPX + 186}" cy="${FPY + 128}" r="11" fill="url(#steel)"/><line x1="${FPX + 186}" y1="${FPY + 128}" x2="${FPX + 186}" y2="${FPY + 117}" stroke="#0f172a" stroke-width="2.4"/></g>${lbl(FPX + 186, FPY + 164, 'BLANK (zero)', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <g class="hot" data-act="fpCal"><circle cx="${FPX + 238}" cy="${FPY + 128}" r="15" fill="#334155" stroke="#0f172a"/><circle cx="${FPX + 238}" cy="${FPY + 128}" r="11" fill="url(#steel)"/><line x1="${FPX + 238}" y1="${FPY + 128}" x2="${FPX + 246}" y2="${FPY + 120}" stroke="#0f172a" stroke-width="2.4"/></g>${lbl(FPX + 238, FPY + 164, 'CAL (std)', { s: 6.5, c: '#334155', f: 'JetBrains Mono' })}
+        <rect x="${FPX + 14}" y="${FPY + 92}" width="6" height="6" rx="3" id="fpLed" fill="#1e293b"/>
+        <path d="M ${FPX + 280} ${FPY + 70} C ${FPX + 320} ${FPY + 70}, ${FPX + 352} ${FPY + 96}, ${FPX + 366} ${FPY + 150}" stroke="#94a3b8" stroke-width="2.2" fill="none"/>
+        <line x1="${FPX + 366}" y1="${FPY + 150}" x2="${FPX + 366}" y2="${FPY + 188}" stroke="#cbd5e1" stroke-width="1.6"/>
+        <rect x="${FPX + 330}" y="${FPY + 196}" width="80" height="8" rx="2" fill="#475569"/><g id="aspG"></g>${lbl(FPX + 370, FPY + 220, 'Nebuliser capillary', { c: '#cbd5e1', s: 8.5 })}`;
+      // reference card
+      s += `<g transform="translate(716 16)" filter="url(#sh)"><rect width="272" height="124" fill="#fffdf6"/>${lbl(136, 20, 'FLAME PHOTOMETRY', { s: 11, w: 800, c: '#0a1f44' })}
+        ${lbl(10, 40, 'Standards: Na⁺ 1.00 • K⁺ 0.50 mmol/L', { s: 8.8, a: 'start', c: '#13294f', w: 700 })}
+        ${lbl(10, 56, 'Dilute urine 1 : 100 with distilled water', { s: 8.8, a: 'start', c: '#13294f' })}
+        ${lbl(10, 72, 'Power → ignite → water: BLANK → std: CAL', { s: 8.8, a: 'start', c: '#13294f' })}
+        ${lbl(10, 88, 'Blank & calibrate again on each filter', { s: 8.8, a: 'start', c: '#b91c1c', w: 700 })}
+        ${lbl(10, 104, 'Urine conc. = reading × dilution factor', { s: 8.8, a: 'start', c: '#b91c1c', w: 700 })}</g>`;
+      return s;
+    }
+    function dyn4() {
+      if (S.station !== 4) return;
+      const F = S.fp;
+      let p = '';
+      GRP.forEach((g, i) => {
+        const x = 26 + i * 88, y = 340, P = S.pool[g], ready = groupDone(g);
+        if (P) {
+          const lv = clamp(P.vol / 40, 0.08, 1) * 62;
+          p += `<g class="hot" data-act="pool:${g}" filter="url(#sh2)"><path d="M${x} ${y} L${x + 64} ${y} L${x + 60} ${y + 84} L${x + 4} ${y + 84} Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="1.6"/>
+            <rect x="${x + 5}" y="${y + 84 - lv}" width="54" height="${lv}" fill="#facc15" opacity=".62"/><rect x="${x + 12}" y="${y + 18}" width="40" height="22" rx="2" fill="#fff" opacity=".92"/>${lbl(x + 32, y + 28, 'POOL ' + GN[g], { s: 7, w: 800, c: '#0f172a' })}${lbl(x + 32, y + 37, fx(P.vol, 1) + ' mL', { s: 6, c: '#334155', f: 'JetBrains Mono' })}</g>`;
+        } else p += `<g ${ready ? `class="hot" data-act="pool:${g}"` : ''}><path d="M${x} ${y} L${x + 64} ${y} L${x + 60} ${y + 84} L${x + 4} ${y + 84} Z" fill="url(#glass)" stroke="${ready ? '#fde68a' : '#64748b'}" stroke-width="1.4" stroke-dasharray="${ready ? '' : '4 3'}"/>${lbl(x + 32, y + 36, 'Group ' + GN[g], { s: 7.5, w: 700, c: ready ? '#fde68a' : '#94a3b8' })}${lbl(x + 32, y + 48, ready ? 'click: pool tubes' : 'awaiting 5 h', { s: 6.5, c: ready ? '#fde68a' : '#94a3b8' })}</g>`;
+      });
+      $('poolG').innerHTML = p + lbl(150, 446, 'Pooled 5 h urine', { c: '#cbd5e1', s: 9 });
+      let d = `<rect x="296" y="404" width="170" height="10" rx="2" fill="#475569"/>`;
+      GRP.forEach((g, i) => {
+        const x = 310 + i * 52, D = S.dil[g];
+        if (!D) { d += `<rect x="${x}" y="330" width="22" height="78" rx="10" fill="none" stroke="#64748b" stroke-dasharray="3 3"/>`; return; }
+        d += `<g class="hot" data-act="asp:${g}" filter="url(#sh2)"><rect x="${x}" y="350" width="22" height="58" rx="10" fill="#fef9c3" opacity=".75"/><rect x="${x}" y="330" width="22" height="78" rx="10" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="1.4"/>
+          <rect x="${x - 4}" y="324" width="30" height="9" rx="2" fill="#0f766e"/>${lbl(x + 11, 372, GN[g], { s: 8, w: 900, c: '#0f172a' })}${lbl(x + 11, 384, '1:' + fx(D.DF, 0), { s: 6, c: '#334155', f: 'JetBrains Mono' })}</g>`;
+      });
+      $('dtG').innerHTML = d + lbl(381, 446, 'Diluted samples', { c: '#cbd5e1', s: 9 });
+      $('fpRocker').setAttribute('fill', F.power ? '#dc2626' : '#7f1d1d');
+      $('fpLed').setAttribute('fill', F.power ? '#22c55e' : '#1e293b');
+      const ang = F.filter === 'Na' ? -45 : 45;
+      $('fpFiltPtr').innerHTML = `<line x1="${FPX + 130}" y1="${FPY + 128}" x2="${FPX + 130 + 13 * Math.sin(ang * Math.PI / 180)}" y2="${FPY + 128 - 13 * Math.cos(ang * Math.PI / 180)}" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>`;
+      // flame: blue when only water or nothing is sprayed, yellow with sodium, lilac with potassium
+      const c = fpConc(F.asp, 'Na'), ck = fpConc(F.asp, 'K');
+      const col = !F.lit ? null : c > 0.05 ? '#fbbf24' : ck > 0.05 ? '#c084fc' : '#60a5fa';
+      $('flameG').innerHTML = col ? `<path d="M ${FPX + 88} ${FPY + 68} C ${FPX + 72} ${FPY + 56}, ${FPX + 80} ${FPY + 34}, ${FPX + 88} ${FPY + 18} C ${FPX + 96} ${FPY + 34}, ${FPX + 104} ${FPY + 56}, ${FPX + 88} ${FPY + 68} Z" fill="${col}" opacity=".9" filter="url(#glow)"/><path d="M ${FPX + 88} ${FPY + 68} C ${FPX + 82} ${FPY + 60}, ${FPX + 84} ${FPY + 50}, ${FPX + 88} ${FPY + 42} C ${FPX + 92} ${FPY + 50}, ${FPX + 94} ${FPY + 60}, ${FPX + 88} ${FPY + 68} Z" fill="#dbeafe" opacity=".85"/>` : '';
+      const A = F.asp, ax = FPX + 366;
+      const aspArt = !A ? '' : A === 'water' || A === 'stdNa' || A === 'stdK'
+        ? `<path d="M${ax - 18} ${FPY + 160} L${ax + 18} ${FPY + 160} L${ax + 16} ${FPY + 196} L${ax - 16} ${FPY + 196} Z" fill="url(#glass)" stroke="url(#glassEdge)"/><rect x="${ax - 15}" y="${FPY + 176}" width="30" height="20" fill="${A === 'water' ? '#bfdbfe' : A === 'stdNa' ? '#fde68a' : '#e9d5ff'}" opacity=".7"/>${lbl(ax, FPY + 154, A === 'water' ? 'water' : A === 'stdNa' ? 'Na⁺ std' : 'K⁺ std', { s: 7.5, c: '#fde68a' })}`
+        : `<rect x="${ax - 10}" y="${FPY + 150}" width="20" height="46" rx="9" fill="#fef9c3" opacity=".8" stroke="url(#glassEdge)"/>${lbl(ax, FPY + 144, 'Sample ' + GN[A], { s: 7.5, c: '#fde68a' })}`;
+      $('aspG').innerHTML = aspArt;
+    }
+    // concentration (mmol/L) of ion f in what is being sprayed
+    function fpConc(asp, f) {
+      if (!asp || asp === 'water') return 0;
+      if (asp === 'stdNa') return f === 'Na' ? STD.Na : 0;
+      if (asp === 'stdK') return f === 'K' ? STD.K : 0;
+      const P = S.pool[asp], D = S.dil[asp]; if (!P || !D) return 0;
+      return (f === 'Na' ? P.na : P.k) / D.DF;
+    }
+    function fpRaw(c, f) { const F = S.fp; return c * F.g0[f] + (F.blank[f] ? 0 : F.off[f]); }
+    function fpTarget() { const F = S.fp, f = F.filter; return fpRaw(fpConc(F.asp, f), f) * (F.calK[f] || 1); }
+    function act4(a, arg) {
+      const F = S.fp;
+      if (a === 'fpPower') { F.power = !F.power; if (!F.power) F.lit = false; beep('click'); say(F.power ? 'Flame photometer ON. Open the gas and press IGNITE.' : 'Flame photometer OFF (flame out).'); }
+      else if (a === 'fpIgnite') {
+        if (!F.power) { say('Switch the instrument ON first.', true); return; }
+        if (F.lit) { say('The flame is already burning.'); return; }
+        F.lit = true; beep('ok'); say('Gas on and ignited: a steady blue flame. Aspirate distilled water and set the BLANK on this filter.');
+      } else if (a === 'fpFilter') { F.filter = F.filter === 'Na' ? 'K' : 'Na'; F.shown = 0; beep('tick'); say(`Filter turned to ${F.filter} (${F.filter === 'Na' ? '589' : '767'} nm).${F.calK[F.filter] ? '' : ' Blank and calibrate on this filter before reading samples.'}`); }
+      else if (a === 'fpBlank') {
+        if (!F.lit) { say('Light the flame first.', true); return; }
+        if (F.asp !== 'water') { say('Aspirate distilled water before setting the blank.', true); return; }
+        F.blank[F.filter] = true; beep('done'); say(`Blank set on the ${F.filter} filter: distilled water reads 0.00.${F.calK[F.filter] ? ' ⚠ It was calibrated before the blank: calibrate again.' : ' Now aspirate the ' + F.filter + '⁺ standard and set CAL.'}`, !!F.calK[F.filter]);
+      } else if (a === 'fpCal') {
+        if (!F.lit) { say('Light the flame first.', true); return; }
+        const std = F.filter === 'Na' ? 'stdNa' : 'stdK';
+        if (F.asp !== std) { say(`Aspirate the ${F.filter}⁺ standard (${STD[F.filter].toFixed(2)} mmol/L) before setting CAL.`, true); return; }
+        F.calK[F.filter] = STD[F.filter] / fpRaw(STD[F.filter], F.filter); F.calBlank[F.filter] = F.blank[F.filter]; beep('done');
+        say(`Calibrated: the ${F.filter}⁺ standard now reads ${STD[F.filter].toFixed(2)} mmol/L.${F.blank[F.filter] ? ' Aspirate the diluted samples.' : ' ⚠ Calibrated before the blank was set.'}`, !F.blank[F.filter]);
+      } else if (a === 'asp') {
+        if (!F.lit) { say('Light the flame first: POWER, then IGNITE.', true); return; }
+        F.asp = arg; F.aspT = performance.now(); F.aspNoise = gauss() * 0.004; beep('tick');
+        say(arg === 'water' ? 'Aspirating distilled water.' : arg === 'stdNa' || arg === 'stdK' ? `Aspirating the ${arg === 'stdNa' ? 'Na⁺ 1.00' : 'K⁺ 0.50'} mmol/L standard.` : `Aspirating the diluted urine of Group ${GN[arg]}. Let the display settle, then record it.`);
+        S.sel = null;
+      } else if (a === 'pool') {
+        if (!groupDone(arg)) { say(`Group ${GN[arg]}: the 5 h reading of every rat must be noted first.`, true); return; }
+        if (!S.pool[arg]) { S.pool[arg] = poolGroup(arg); S.t += 120; beep('ok'); say(`The four collecting tubes of Group ${GN[arg]} drained into a clean beaker: ${fx(S.pool[arg].vol, 1)} mL of pooled urine. Click it to dilute it.`); return; }
+        S.sel = { kind: 'dil', g: arg };
+      }
+    }
+    function dilute() {
+      const g = S.sel.g, pip = parseFloat($('inPip').value), flask = parseFloat($('inFlask').value), DF = flask / pip;
+      S.dil[g] = { pip, flask, DF }; S.fp.reads[g] = {}; S.nbE[g] = { na: '', k: '', naC: '', kC: '' }; S.t += 90; beep('done');
+      say(`${pip} mL of Group ${GN[g]} urine pipetted into a ${flask} mL volumetric flask, made up to the mark with distilled water and mixed: dilution 1 : ${fx(DF, 0)}.${DF < 50 ? ' ⚠ Weak dilution: the reading may be off-scale.' : DF > 250 ? ' ⚠ Very dilute: poor precision.' : ''}`, DF < 50 || DF > 250);
+      S.sel = null; renderCtx(); drawDyn(); renderNotebook(); refreshChecklist();
+    }
+    function fpRecord() {
+      const F = S.fp, g = F.asp, f = F.filter;
+      if (!GRP.includes(g)) { say('Aspirate a diluted sample first.', true); return; }
+      if (performance.now() - F.aspT < 1500) { say('Let the display settle for a moment.', true); return; }
+      const t = fpTarget();
+      if (t > 3) { say('Over range: dilute the sample further.', true); return; }
+      const v = Math.max(0, Math.round((t + F.aspNoise) * 100) / 100), fl = [];
+      if (!F.blank[f]) fl.push(`no ${f} blank`);
+      if (!F.calK[f]) fl.push(`${f} not calibrated`); else if (!F.calBlank[f]) fl.push(`${f} calibrated before blank`);
+      if (fpConc(g, f) < (f === 'Na' ? 0.3 : 0.12)) fl.push('sample too dilute');
+      F.reads[g][f] = { v, DF: S.dil[g].DF, flags: fl }; S.t += 30; beep('ok');
+      say(`Group ${GN[g]} ${f}⁺: display reads <b>${v.toFixed(2)} mmol/L</b> (diluted 1 : ${fx(S.dil[g].DF, 0)}). Write it in the notebook and work out the urine concentration.${fl.length ? ' ⚠ ' + fl.join(', ') + '.' : ''}`, fl.length > 0);
+      renderNotebook(); renderCtx(); refreshChecklist();
+    }
+  </script>
+
+  <script>
+    // ================================================================ routing, context panel, notebook, loop
+    function act(a, arg) {
+      if (S.station === 1) act1(a); else if (S.station === 2) act2(a); else if (S.station === 3) act3(a, arg); else act4(a, arg);
+      renderCtx(); drawDyn(); refreshChecklist();
+    }
+    function buildScene() {
+      if (S.station !== 3) S.rd = null;
+      $('scene').innerHTML = DEFS + (S.station === 1 ? sceneAnimals() : S.station === 2 ? sceneSolutions() : S.station === 3 ? sceneBench() : sceneFlame());
+      drawDyn();
+    }
+    function drawDyn() { S._sceneV++; dyn1(); dyn2(); dyn3(); dyn4(); updClocks(); refreshHints(); }
+    const btn = (t, f, c = '') => `<button class="xb-btn ${c}" onclick="${f}">${t}</button>`;
+    function renderCtx() {
+      const c = $('ctx'); let t = 'Bench', h = '';
+      const hr = handRat(), sel = S.sel;
+      if (S.station === 1) {
+        t = 'Animal house';
+        h = hr ? `<b>In hand:</b> ${hr.id ? `R${hr.id} <span class="mono">(${markText(hr.id)})</span>` : 'unmarked rat'}<br>Weighed: ${hr.weighed ? fx(hr.wtShown, 1) + ' g' : '—'} • Lot: ${hr.lot ? 'Group ' + GN[hr.lot] : '—'}
+          <div class="row">${btn('Return to stock cage', "act('stock')", 'sec')}</div><p style="color:#64748b;margin-top:6px">Order: picric acid → weigh → draw a lot → put it in that group cage.</p>`
+          : `<p style="color:#64748b">Click the stock cage to pick up a rat. Switch the balance on and tare it with the empty container first.</p><p class="mono" style="font-size:11px">Allocated: I ${inGroup('C').length}/4 • II ${inGroup('U').length}/4 • III ${inGroup('T').length}/4</p>`;
+      } else if (S.station === 2) {
+        t = 'Preparation bench';
+        if (sel && sel.kind === 'weigh') h = `<b>Weigh ${sel.what === 'drug' ? drugP().short : 'urea'}</b><div class="row">Mass <input id="inMg" class="xb-in" placeholder="mg"> mg ${btn('Weigh out', 'weighPowder()')}</div>`;
+        else if (sel && sel.kind === 'mortar') h = `<b>Mortar:</b> ${fx(S.drug.mg, 1)} mg ${drugP().short}${S.drug.trit ? ' (smooth paste ✓)' : ''}<div class="row">${btn('Triturate (drop of Tween 80 + a little saline)', 'triturate()')}</div><p style="color:#64748b">Then click the cylinder to rinse the paste in.</p>`;
+        else if (sel && sel.kind === 'cyl') h = `<b>Cylinder:</b> ${fx(S.drug.mg, 1)} mg ${drugP().short}<div class="row">Make up to <input id="inVol" class="xb-in" style="width:60px" placeholder="mL"> mL with <select id="inVeh" class="xb-in" style="width:auto"><option value="saline">0.9% saline</option><option value="dw">distilled water</option></select></div><div class="row">${btn('Make up, shake & label', 'makeUp()')}</div>`;
+        else if (sel && sel.kind === 'beaker') h = `<b>Beaker:</b> ${fx(S.urea.mg, 1)} mg urea${S.urea.vol ? ` in ${S.urea.vol} mL • stirred ${fx(stirSec() / 60, 1)} min` : ''}
+          ${S.urea.vol ? '' : `<div class="row">Add <input id="inUV" class="xb-in" style="width:60px" placeholder="mL"> mL of <select id="inUL" class="xb-in" style="width:auto"><option value="saline">0.9% saline</option><option value="dw">distilled water</option></select> ${btn('Add', 'ureaAdd()')}</div>`}
+          <div class="row">${btn('Transfer to labelled bottle', 'ureaBottle()')}</div>`;
+        else if (sel && (sel.kind === 'drugBtl' || sel.kind === 'ureaBtl')) h = `<b>${sel.kind === 'drugBtl' ? 'Test-drug preparation' : 'Urea solution'}</b>: ${fx((sel.kind === 'drugBtl' ? S.drug : S.urea).left, 2)} mL left<div class="row">${btn('Discard & prepare a new batch', `newBatch('${sel.kind === 'drugBtl' ? 'drug' : 'urea'}')`, 'sec')}</div>`;
+        else h = `<p style="color:#64748b">${UNKNOWN ? 'Drug X is supplied ready, coded, in saline. ' : `Weigh ${drugP().short}, triturate it in the mortar and make it up in saline in the cylinder. `}Weigh the urea into the beaker, add saline and stir until it dissolves, then bottle it. Put your calculations in the notebook first.</p>`;
+      } else if (S.station === 3) {
+        t = 'Dosing & metabolism cages';
+        if (S.rd) {
+          const r = S.rats[S.rd.uid];
+          h = `<b>Reading MC${S.rd.i + 1}: R${r.id}</b> (${gName(r.group)})<div class="row">${btn('▲ Eye up', 'eyeMove(4)', 'sec')}${btn('▼ Eye down', 'eyeMove(-4)', 'sec')}${btn('▲', 'eyeMove(1)', 'sec')}${btn('▼', 'eyeMove(-1)', 'sec')}</div>
+            <div class="row">${S.rd.lock ? '' : btn('Note the reading', 'noteReading()')}${btn('Close magnifier', 'closeReader()', 'sec')}</div>
+            <p style="color:#64748b;margin-top:6px">Bring your eye level with the bottom of the meniscus (keys ↑↓), read the scale and type the volume in the notebook. Enter = note, Esc = close.</p>`;
+        } else if (sel && sel.kind === 'draw') h = `<b>Draw up ${srcName(sel.src)}</b><div class="row">Volume <input id="inDraw" class="xb-in" style="width:70px" placeholder="mL"> mL ${btn('Draw up', 'drawUp()')}</div>`;
+        else if (hr) {
+          h = `<b>R${hr.id}</b> • ${gName(hr.group)} • ${fx(hr.wtShown || hr.wt, 1)} g<br><span class="mono" style="font-size:11px">bladder ${hr.bladder ? 'emptied ✓' : 'not emptied'} • ${hr.dose ? `loaded ${clockStr(hr.dose.t)}` : 'no load yet'}</span>`;
+          if (!hr.dose) {
+            if (!hr.bladder) h += `<div class="row">${btn('Empty the bladder', 'emptyBladder()')}</div>`;
+            h += S.syr.vol ? `<div class="row">Give ${fx(S.syr.vol, 2)} mL ${srcName(S.syr.src)} by <select id="inRoute" class="xb-in" style="width:auto"><option value="">route…</option>${Object.entries(ROUTES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div><div class="row">${btn('Administer', 'administer()')}</div>`
+              : `<p style="color:#64748b;margin-top:6px">To dose: pick up the gavage syringe and draw from the bottle for this group.</p>`;
+            h += `<div class="row">${btn('Back to holding cage', "act('hc','" + hr.group + "')", 'sec')}</div>`;
+          } else h += `<p style="color:#b45309;margin-top:6px;font-weight:600">Loaded: click an empty metabolism cage now.</p>`;
+        } else h = `<p style="color:#64748b">Click a rat in its holding cage to pick it up; the syringe to pick it up. Click an occupied metabolism cage to read its collecting tube.</p><p class="mono" style="font-size:11px">Caged ${S.rats.filter(r => r.place !== null).length}/12</p>`;
+        if (S.syrSel && S.syr.vol && !S.rd) h += `<div class="row">${btn('Expel syringe contents', 'expel()', 'sec')}</div>`;
+      } else {
+        t = 'Flame photometer';
+        const F = S.fp;
+        if (sel && sel.kind === 'dil') h = `<b>Dilute Group ${GN[sel.g]} urine</b> (${fx(S.pool[sel.g].vol, 1)} mL pooled)
+          <div class="row">Pipette <select id="inPip" class="xb-in" style="width:auto">${[0.1, 0.2, 0.5, 1.0].map(v => `<option value="${v}">${v} mL</option>`).join('')}</select> into a <select id="inFlask" class="xb-in" style="width:auto">${[10, 25, 50, 100].map(v => `<option value="${v}">${v} mL</option>`).join('')}</select> flask</div>
+          <div class="row">${btn('Pipette, make up to the mark & mix', 'dilute()')}</div><p style="color:#64748b;margin-top:6px">Make up with distilled water. Aim for about 1 : 100.</p>`;
+        else if (GRP.includes(F.asp) && F.lit) h = `<b>Aspirating Group ${GN[F.asp]}</b> (1 : ${fx(S.dil[F.asp].DF, 0)}) on the ${F.filter} filter<div class="row">${btn(`Record ${F.filter}⁺ reading`, 'fpRecord()')}</div><p style="color:#64748b;margin-top:6px">Wait for the display to settle before recording.</p>`;
+        else h = `<p class="mono" style="font-size:11px">Power ${F.power ? 'ON' : 'OFF'} • flame ${F.lit ? 'lit' : 'out'} • filter ${F.filter}<br>Na: ${F.blank.Na ? 'blank ✓' : 'no blank'} • ${F.calK.Na ? 'cal ✓' : 'not cal.'}<br>K: ${F.blank.K ? 'blank ✓' : 'no blank'} • ${F.calK.K ? 'cal ✓' : 'not cal.'}<br>Spraying: ${!F.asp ? 'nothing' : F.asp === 'water' ? 'water' : F.asp === 'stdNa' ? 'Na⁺ standard' : F.asp === 'stdK' ? 'K⁺ standard' : 'sample ' + GN[F.asp]}</p><p style="color:#64748b">Click a bottle or tube to aspirate it into the flame.</p>`;
+      }
+      $('ctxTitle').textContent = t; c.innerHTML = h;
+    }
+    // Re-mark the notebook in place: rebuilding it on every keystroke would destroy
+    // the cell the student is clicking into next, so only the green/red class changes.
+    function markNotebook() {
+      const P = drugP();
+      document.querySelectorAll('#nbCalc input, #nbBody input, #fpBody input').forEach(inp => {
+        const k = (inp.dataset.k || '').split(':'); let cls = '';
+        if (k[0] === 'calc') cls = 'obs-in ' + (k[1] === 'urea' ? chk(S.calc.urea, UREA_MGKG / LOAD, 0.2) : UNKNOWN ? '' : chk(S.calc.conc, P.mgkg / LOAD, P.mgkg / LOAD * 0.01));
+        else if (k[0] === 'r') {
+          const r = S.rats[+k[1]]; if (!r) return;
+          cls = k[2] === 'wt' ? chk(r.nb.wt, r.wtShown, 0.05)
+            : k[2] === 'dose' ? (r.group ? chk(r.nb.dose, idealDoseMl(r), Math.max(0.02, idealDoseMl(r) * 0.02)) : '')
+            : (() => { const i = +k[2].slice(1); return r.reads[i] ? chk(r.nb.v[i], r.reads[i].v, 0.1) : ''; })();
+        } else if (k[0] === 'fp') cls = nbEchk(k[1], k[2]);
+        else return;
+        if (inp.className !== cls) inp.className = cls;
+      });
+    }
+    function nbSet(uid, f, k, v) { const r = S.rats[uid]; v = v.trim(); if (f === 'v') r.nb.v[k] = v; else r.nb[f] = v; markNotebook(); renderObservation(); refreshChecklist(); }
+    function calcSet(f, v) { S.calc[f] = v.trim(); markNotebook(); refreshChecklist(); }
+    function nbeSet(g, f, v) { S.nbE[g][f] = v.trim(); markNotebook(); renderObservation(); refreshChecklist(); }
+    function idealDoseMl(r) { const w = r.wtShown; return w ? LOAD * w / 1000 : NaN; }
+    function allFlags(r) { return [...new Set([...r.flags, ...(r.dose ? r.dose.flags : []), ...r.reads.flatMap(x => x ? x.flags : [])])]; }
+    function nbEchk(g, f) {
+      const R = S.fp.reads[g], e = S.nbE[g], rd = R[f === 'na' || f === 'naC' ? 'Na' : 'K'];
+      if (!rd) return '';
+      if (f === 'na' || f === 'k') return chk(e[f], rd.v, 0.011);
+      const truth = rd.v * rd.DF; return chk(e[f], truth, Math.max(0.5, truth * 0.015));
+    }
+    const convOk = () => chk(S.calc.urea, UREA_MGKG / LOAD, 0.2) === 'ok-in' && (UNKNOWN || chk(S.calc.conc, drugP().mgkg / LOAD, drugP().mgkg / LOAD * 0.01) === 'ok-in');
+    function renderNotebook() {
+      const P = drugP();
+      $('nbCalc').innerHTML = `Urea needed (1 g/kg in 25 mL/kg) <input data-k="calc:urea" class="obs-in ${chk(S.calc.urea, UREA_MGKG / LOAD, 0.2)}" value="${S.calc.urea}" onchange="calcSet('urea',this.value)"> mg/mL &nbsp; • &nbsp; ${UNKNOWN ? 'Drug X (coded, supplied ready)' : `${P.short} needed (${P.mgkg} mg/kg)`} <input data-k="calc:conc" class="obs-in ${UNKNOWN ? '' : chk(S.calc.conc, P.mgkg / LOAD, P.mgkg / LOAD * 0.01)}" value="${S.calc.conc}" ${UNKNOWN ? 'disabled' : ''} onchange="calcSet('conc',this.value)"> mg/mL`;
+      const rows = S.rats.filter(r => r.id).sort((a, b) => a.id - b.id);
+      $('nbBody').innerHTML = rows.length ? rows.map(r => {
+        const fl = allFlags(r);
+        return `<tr${fl.length ? ' style="background:#fff7ed"' : ''}><td><b>R${r.id}</b></td><td>${r.group ? GN[r.group] : '—'}</td>
+          <td><input data-k="r:${r.uid}:wt" class="${chk(r.nb.wt, r.wtShown, 0.05)}" value="${r.nb.wt}" onchange="nbSet(${r.uid},'wt',0,this.value)"></td>
+          <td><input data-k="r:${r.uid}:dose" class="${r.group ? chk(r.nb.dose, idealDoseMl(r), Math.max(0.02, idealDoseMl(r) * 0.02)) : ''}" value="${r.nb.dose}" onchange="nbSet(${r.uid},'dose',0,this.value)"></td>
+          ${[0, 1, 2, 3, 4].map(k => `<td><input data-k="r:${r.uid}:v${k}" class="${r.reads[k] ? chk(r.nb.v[k], r.reads[k].v, 0.1) : ''}" value="${r.nb.v[k]}" onchange="nbSet(${r.uid},'v',${k},this.value)"></td>`).join('')}
+          <td style="text-align:left">${fl.map(f => `<span class="flag">${f}</span>`).join('')}</td></tr>`;
+      }).join('') : `<tr><td colspan="10" style="color:#94a3b8;font-family:Inter">Mark rats in the animal house to start your notebook.</td></tr>`;
+      $('fpBody').innerHTML = GRP.map(g => {
+        const D = S.dil[g], R = S.fp.reads[g], e = S.nbE[g], fl = [...(R.Na ? R.Na.flags : []), ...(R.K ? R.K.flags : [])];
+        return `<tr><td><b>${GN[g]}</b></td><td>${D ? '1 : ' + fx(D.DF, 0) : '—'}</td>
+          ${['na', 'k', 'naC', 'kC'].map(f => `<td><input data-k="fp:${g}:${f}" class="${nbEchk(g, f)}" value="${e[f]}" ${D ? '' : 'disabled'} onchange="nbeSet('${g}','${f}',this.value)"></td>`).join('')}
+          <td style="text-align:left">${[...new Set(fl)].map(f => `<span class="flag">${f}</span>`).join('')}</td></tr>`;
+      }).join('');
+    }
+    function frame(dt, dtR) {
+      S.t += dt;
+      $('labClock').textContent = clockStr(S.t) + ' (' + fmtHMS(S.t) + ')';
+      frame.n = (frame.n || 0) + 1;
+      if (S.station === 3 && S.rd && !S.rd.lock && frame.n % 6 === 0) drawMag();
+      if (S.station === 4) {
+        const F = S.fp, d = $('fpDisp');
+        if (d) {
+          if (!F.power) { d.textContent = ''; $('fpUnit').textContent = ''; }
+          else if (!F.lit) { d.textContent = '----'; $('fpUnit').textContent = 'no flame'; }
+          else {
+            const tg = fpTarget();
+            F.shown += (tg - F.shown) * Math.min(1, dtR * 2.5);
+            d.textContent = tg > 3 && F.shown > 2.9 ? 'OVER' : Math.max(0, F.shown + F.aspNoise + Math.sin(performance.now() / 230) * 0.0015).toFixed(2);
+            $('fpUnit').textContent = `${F.filter}⁺ mmol/L`;
+          }
+        }
+      }
+      if (frame.n % 15 === 0) { updClocks(); refreshChecklist(); }
+      if (frame.n % 40 === 0 && S.station === 3) { S._sceneV++; dyn3(); refreshHints(); }
+      if (frame.n % 40 === 0 && S.station === 2 && S.urea.stir) dyn2();
+    }
+  </script>
+  <script>
+    // ================================================================ protocol checklist
+    const nOk = f => S.rats.filter(f).length;
+    function doseTg() {
+      const hr = handRat();
+      if (hr) {
+        if (!hr.dose) { if (!hr.bladder) return []; if (!S.syrSel) return ['gav']; if (!S.syr.vol) return ['b:' + GSRC[hr.group]]; return []; }
+        const i = S.mc.findIndex(x => x === null); return i < 0 ? [] : ['mc:' + i];
+      }
+      const r = S.rats.find(x => x.group && x.place === null); return r ? ['rat:' + r.uid] : [];
+    }
+    function mcTg(k) {
+      if (S.rd) return [];
+      const r = S.rats.find(x => x.place !== null && x.reads[k] === null && x.reads.slice(0, k).every(Boolean) && S.t >= x.dose.t + (k + 1 - 0.17) * 3600);
+      return r ? ['mc:' + r.mcI] : [];
+    }
+    function fpTg(f) {
+      const F = S.fp, std = f === 'Na' ? 'stdNa' : 'stdK';
+      if (!F.power) return ['fpPower']; if (!F.lit) return ['fpIgnite']; if (F.filter !== f) return ['fpFilter'];
+      if (!F.blank[f]) return F.asp === 'water' ? ['fpBlank'] : ['asp:water'];
+      if (!F.calK[f]) return F.asp === std ? ['fpCal'] : ['asp:' + std];
+      return [];
+    }
+    function readTg(f) {
+      const F = S.fp; if (F.filter !== f) return ['fpFilter'];
+      const g = GRP.find(g => S.dil[g] && !F.reads[g][f]); if (!g) return [];
+      return F.asp === g ? [] : ['asp:' + g];
+    }
+    const STEPS = [
+      { g: 'Animal house', st: 1, t: 'Balance ON and tared (empty container)', done: () => !!S.balTared, how: 'Click the balance once to switch it on and again (with no rat in hand) to tare the empty container.', tg: () => ['balance'] },
+      { g: 'Animal house', st: 1, t: () => `Mark, weigh & randomise rats (${GRP.reduce((s, g) => s + inGroup(g).length, 0)}/${NRAT})`, done: () => GRP.every(g => inGroup(g).length === PER),
+        how: 'Pick a rat from the stock cage → picric acid (identity code) → balance → lot jar → the group cage named on the lot. Write each weight in the notebook.',
+        tg: () => { const hr = handRat(); if (!hr) return ['stock']; if (!hr.id) return ['picric']; if (!hr.weighed) return ['balance']; if (!hr.lot) return ['lots']; return ['cage' + hr.lot]; } },
+      { g: 'Animal house', st: 1, t: 'Body weights written in the notebook', done: () => S.rats.every(r => r.id && chk(r.nb.wt, r.wtShown, 0.05) === 'ok-in'), how: 'Type the balance reading of every rat in the Wt column of your notebook (below the bench).', tg: () => [] },
+      { g: 'Preparation', st: 2, t: 'Concentrations calculated in the notebook', done: convOk, how: 'In the notebook enter the urea and test-drug concentrations you need: mg/mL = dose (mg/kg) ÷ 25 mL/kg.', tg: () => [] },
+      { g: 'Preparation', st: 2, t: 'Urea solution in saline (≥ 20 mL, dissolved)', done: () => S.urea.labelled,
+        how: 'Analytical balance: place a boat and TARE. Weigh the urea, tip it into the beaker, add normal saline, switch the stirrer on until it dissolves (≥ 2 min), then transfer to a labelled bottle.',
+        tg: () => { const A = S.abal, U = S.urea; if (U.inBk) { if (!U.vol) return ['beaker']; if (stirSec() < 120) return U.stir ? [] : ['stirrer']; return ['beaker']; } if (A.mg && A.what === 'urea') return ['beaker']; if (!A.boat || !A.tared) return ['abal']; return ['ureaJar']; } },
+      { g: 'Preparation', st: 2, t: () => UNKNOWN ? 'Drug X: coded preparation supplied' : `${drugP().short} in saline (≥ 20 mL)`, done: () => S.drug.labelled,
+        how: () => `Weigh enough ${drugP().short} for ≥ 20 mL at your concentration, triturate it in the mortar (a drop of Tween 80, a little saline), rinse into the cylinder, make up with saline, shake and label.`,
+        tg: () => { const A = S.abal, D = S.drug; if (D.inCyl) return ['cyl']; if (D.inMortar) return ['mortar']; if (A.mg && A.what === 'drug') return ['mortar']; if (!A.boat || !A.tared) return ['abal']; return ['drugJar']; } },
+      { g: 'Dosing', st: 3, t: 'Load volume of each rat in the notebook', done: () => S.rats.every(r => r.id && chk(r.nb.dose, idealDoseMl(r), Math.max(0.02, idealDoseMl(r) * 0.02)) === 'ok-in'),
+        how: 'Every rat receives 25 mL/kg: volume (mL) = 25 × body wt (kg). Type it in the Load column.', tg: () => [] },
+      { g: 'Dosing', st: 3, t: () => `Empty bladder, load & cage each rat (${nOk(r => r.place !== null)}/${NRAT})`, done: () => S.rats.every(r => r.place !== null),
+        how: () => `Pick up a rat → Empty the bladder → gavage syringe → draw its load (I saline, II urea, III ${drugName()}) → oral gavage → Administer → click an empty metabolism cage at once.`, tg: doseTg },
+      ...[0, 1, 2, 3, 4].map(k => ({ g: 'Urine collection', st: 3, t: () => `${TP[k]} readings (${nOk(r => r.reads[k])}/${NRAT})`, done: () => S.rats.every(r => r.reads[k]),
+        how: `${k + 1} h after each rat's load (see the board): click its metabolism cage, bring your eye level with the meniscus, note the reading and type it in the notebook.`, tg: () => mcTg(k) })),
+      { g: 'Urine collection', st: 3, t: 'Every tube reading written in the notebook', done: () => S.rats.every(r => r.reads.every((x, k) => x && chk(r.nb.v[k], x.v, 0.1) === 'ok-in')), how: 'Check that every reading is in your notebook (green = matches the tube to 0.1 mL).', tg: () => [] },
+      { g: 'Electrolytes', st: 4, t: () => `Pool & dilute each group's urine (${GRP.filter(g => S.dil[g]).length}/3)`, done: () => GRP.every(g => S.dil[g]),
+        how: 'When a group\'s 5 h readings are done, click its place on the bench to pool the four tubes, then click the pooled urine and dilute it about 1 : 100 in distilled water.',
+        tg: () => { const g = GRP.find(g => !S.dil[g] && groupDone(g)); return g ? ['pool:' + g] : []; } },
+      { g: 'Electrolytes', st: 4, t: 'Flame lit; Na⁺ blank & calibration', done: () => S.fp.blank.Na && !!S.fp.calK.Na, how: 'POWER → IGNITE. Filter on Na. Aspirate distilled water → BLANK. Aspirate the Na⁺ standard → CAL.', tg: () => fpTg('Na') },
+      { g: 'Electrolytes', st: 4, t: () => `Na⁺ of each diluted sample (${GRP.filter(g => S.fp.reads[g].Na).length}/3)`, done: () => GRP.every(g => S.fp.reads[g].Na), how: 'With the Na filter, aspirate each diluted sample, let the display settle and record it.', tg: () => readTg('Na') },
+      { g: 'Electrolytes', st: 4, t: 'K⁺ filter: blank & calibration', done: () => S.fp.blank.K && !!S.fp.calK.K, how: 'Turn the filter to K. Aspirate water → BLANK. Aspirate the K⁺ standard → CAL.', tg: () => fpTg('K') },
+      { g: 'Electrolytes', st: 4, t: () => `K⁺ of each diluted sample (${GRP.filter(g => S.fp.reads[g].K).length}/3)`, done: () => GRP.every(g => S.fp.reads[g].K), how: 'With the K filter, aspirate each diluted sample, let the display settle and record it.', tg: () => readTg('K') },
+      { g: 'Electrolytes', st: 4, t: 'Readings & urine concentrations in the notebook', done: () => GRP.every(g => ['na', 'k', 'naC', 'kC'].every(f => nbEchk(g, f) === 'ok-in')), how: 'Type each displayed reading, then multiply by your dilution factor for the urine concentration (mmol/L).', tg: () => [] },
+      { g: 'Analysis', st: 0, t: 'Urine output, Lipschitz value & Na⁺/K⁺ (observation sheet)', done: () => analysisOk(), how: 'Open the Observation Sheet: enter the mean mL/100 g of each group, the diuretic actions, the Lipschitz value and the Na⁺/K⁺ ratios.', tg: () => [] },
+      { g: 'Analysis', st: 0, t: 'Identify Drug X', opt: true, done: () => !!$('unknownDrugDeduction').value, how: 'Decide from the volume and the electrolyte pattern.', tg: () => [] }
+    ];
+
+    // ================================================================ observation sheet (from the student's notebook)
+    const nbv = (r, k) => { const v = parseFloat(r.nb.v[k]); return isFinite(v) ? v : NaN; };
+    const nbw = r => { const w = parseFloat(r.nb.wt); return isFinite(w) && w > 0 ? w : NaN; };
+    function per100(g, k = 4) { const a = inGroup(g).map(r => nbv(r, k) / nbw(r) * 100).filter(isFinite); return a.length >= 2 ? a : null; }
+    const gMean = (g, k = 4) => { const a = per100(g, k); return a ? mean(a) : NaN; };
+    function ion(g, f) { const v = parseFloat(S.nbE[g][f]); return isFinite(v) && v > 0 ? v : NaN; }
+    const nakT = g => ion(g, 'naC') / ion(g, 'kC');
+    const ms = (a, d = 2) => a ? `${mean(a).toFixed(d)} ± ${sem(a).toFixed(d)}` : '--';
+    function analysisOk() {
+      if (!GRP.every(g => per100(g))) return false;
+      const ok = (v, t, tol) => chk(v, t, tol) === 'ok-in';
+      return GRP.every(g => ok(S.notes.mean[g], gMean(g), 0.021)) && ['U', 'T'].every(g => ok(S.notes.act[g], gMean(g) / gMean('C'), 0.021))
+        && ok(S.notes.lip, gMean('T') / gMean('U'), 0.021) && GRP.every(g => ok(S.notes.nak[g], nakT(g), 0.051));
+    }
+    // In place, for the same reason as markNotebook().
+    function markObservation() {
+      document.querySelectorAll('#obsTables input, #cmpBody input').forEach(inp => {
+        const k = (inp.dataset.k || '').split(':'); if (k[0] !== 'n') return;
+        const f = k[1], g = k[2]; let cls;
+        if (f === 'mean') { const a = per100(g); cls = 'obs-in ' + (a ? chk(S.notes.mean[g], mean(a), 0.021) : ''); }
+        else cls = 'obs-in ' + chk(f === 'lip' ? S.notes.lip : S.notes[f][g], +inp.dataset.t, f === 'nak' ? 0.051 : 0.021);
+        if (inp.className !== cls) inp.className = cls;
+      });
+    }
+    function noteSet(f, g, v) { if (f === 'lip') S.notes.lip = v.trim(); else S.notes[f][g] = v.trim(); markObservation(); refreshChecklist(); }
+    function tableFor(g) {
+      const title = g === 'C' ? 'Group I: 0.9% NaCl 25 mL/kg (control)' : g === 'U' ? 'Group II: Urea 1 g/kg (standard)' : `Group III: ${UNKNOWN ? 'Unknown Mystery Drug (Drug X)' : drugP().name}`;
+      const rs = inGroup(g).sort((a, b) => a.id - b.id), a = per100(g);
+      const hd = g === 'C' ? 'bg-slate-100 text-slate-800' : g === 'U' ? 'bg-amber-50 text-amber-900' : 'bg-rose-50 text-rose-900';
+      return `<div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="${hd} px-4 py-2 border-b border-slate-200 text-xs font-bold uppercase tracking-wide">${title}</div>
+        <table class="obs-table w-full text-[11px] text-center"><thead><tr><th>Rat</th><th>Wt (g)</th><th>1 h</th><th>2 h</th><th>3 h</th><th>4 h</th><th>5 h</th><th>mL/100 g</th></tr></thead>
+        <tbody class="font-mono">${rs.length ? rs.map(r => `<tr${allFlags(r).length ? ' style="background:#fff7ed"' : ''}><td class="font-bold">R${r.id}</td><td>${r.nb.wt || '--'}</td>${[0, 1, 2, 3, 4].map(k => { const v = nbv(r, k); return `<td>${isFinite(v) ? v.toFixed(1) : '--'}</td>`; }).join('')}<td class="font-bold">${isFinite(nbv(r, 4) / nbw(r)) ? (nbv(r, 4) / nbw(r) * 100).toFixed(2) : '--'}</td></tr>`).join('') : '<tr><td colspan="8" class="text-slate-400 py-3 font-sans">No rats allocated yet</td></tr>'}</tbody>
+        <tfoot><tr class="bg-slate-50 text-[10.5px] font-mono"><td colspan="7" class="font-sans font-semibold text-left px-2">Mean mL/100 g at 5 h (your calc.)</td><td><input data-k="n:mean:${g}" class="obs-in ${a ? chk(S.notes.mean[g], mean(a), 0.021) : ''}" value="${S.notes.mean[g]}" onchange="noteSet('mean','${g}',this.value)"></td></tr>
+        <tr class="bg-slate-100 text-[10.5px] font-mono"><td colspan="7" class="font-sans font-semibold text-left px-2">SEM (n = ${rs.length})</td><td>${a ? sem(a).toFixed(3) : '--'}</td></tr></tfoot></table>
+        <div class="px-3 py-1.5 text-[10px] text-slate-500">Cumulative urine (mL) read from the collecting tube, from your notebook. Rows shaded orange had a technique fault.</div></div>`;
+    }
+    function renderObservation() {
+      $('obsTables').innerHTML = GRP.map(tableFor).join('');
+      $('cmpHeadT').textContent = `Group III: ${drugName()}`;
+      const pf = p => p < 0.001 ? '< 0.001' : p.toFixed(3);
+      const inp = (f, g, truth) => `<input data-k="n:${f}:${g}" data-t="${truth}" class="obs-in ${chk(f === 'lip' ? S.notes.lip : S.notes[f][g], truth, f === 'nak' ? 0.051 : 0.021)}" value="${f === 'lip' ? S.notes.lip : S.notes[f][g]}" onchange="noteSet('${f}','${g}',this.value)">`;
+      const rows = [
+        ['Urine, mL/100 g (mean ± SEM)', g => ms(per100(g))],
+        ['Diuretic action (V ÷ V control)', g => g === 'C' ? '1.00' : inp('act', g, gMean(g) / gMean('C'))],
+        ['Lipschitz value (V ÷ V urea)', g => g === 'C' ? '—' : g === 'U' ? '1.00' : inp('lip', 'T', gMean('T') / gMean('U'))],
+        ['Urine Na⁺ (mmol/L)', g => fx(ion(g, 'naC'), 0)],
+        ['Urine K⁺ (mmol/L)', g => fx(ion(g, 'kC'), 0)],
+        ['Na⁺/K⁺ ratio (your calc.)', g => inp('nak', g, nakT(g))],
+        ['Unpaired t-test vs control', g => { if (g === 'C') return '—'; const a = per100('C'), b = per100(g); if (!a || !b) return '--'; const r = tTest(b, a); return `${pf(r.p)} ${stars(r.p)}`; }]
+      ];
+      $('cmpBody').innerHTML = rows.map(([l, f]) => `<tr><td class="p-2 border-r text-left font-sans font-semibold text-slate-700">${l}</td>${GRP.map(g => `<td class="p-2 border-r">${f(g)}</td>`).join('')}</tr>`).join('');
+      lineChart('chartTime', { series: GRP.map(g => ({ name: `${GN[g]} ${g === 'C' ? 'Saline' : g === 'U' ? 'Urea' : drugName()}`, color: GCOL[g], pts: [0, 1, 2, 3, 4].map(k => per100(g, k) ? [k + 1, mean(per100(g, k)), sem(per100(g, k))] : null).filter(Boolean) })).filter(s => s.pts.length).map(s => ({ ...s, pts: [[0, 0, 0], ...s.pts] })),
+        xMin: -0.2, xMax: 5.2, yMin: 0, xTicks: [0, 1, 2, 3, 4, 5].map(v => [v, v + ' h']), xLabel: 'Time after the saline load', yLabel: 'Urine (mL/100 g)', empty: 'Enter readings in the notebook' });
+      barChart('chartIon', { bars: GRP.map(g => { const v = nakT(g); return { label: 'Group ' + GN[g], v: isFinite(v) ? v : NaN, color: GCOL[g], note: isFinite(v) ? v.toFixed(2) : '' }; }), yLabel: 'Na⁺/K⁺', yMin: 0, empty: 'Needs the flame-photometer results' });
+      const ready = GRP.every(g => per100(g) && per100(g).length >= 3) && ['C', 'T'].every(g => isFinite(nakT(g)));
+      const inf = $('lblInference'), det = $('lblInferenceDetail');
+      if (!ready) { inf.innerText = 'Pending'; det.innerText = 'Complete the 5 h readings of every group and the flame-photometer results, and write them in your notebook.'; return; }
+      const act = gMean('T') / gMean('C'), lip = gMean('T') / gMean('U'), nak = nakT('T'), nakC = nakT('C'), kT = ion('T', 'kC'), kC = ion('C', 'kC');
+      const p = tTest(per100('T'), per100('C')).p;
+      const txt = `Diuretic action ${act.toFixed(2)}, Lipschitz value ${lip.toFixed(2)} (${lip > 1 ? 'positive: more active than urea' : 'not above urea'}), Na⁺/K⁺ ${nak.toFixed(2)} vs ${nakC.toFixed(2)} in the control.`;
+      if (nak >= 3.2 && kT < kC * 0.85) { inf.innerText = 'Potassium-sparing natriuresis'; det.innerText = `${txt} Little extra volume, but Na⁺ rises while K⁺ falls: the pattern of an aldosterone antagonist acting on the collecting duct.`; }
+      else if (nak < 1.6 && kT > kC * 1.4) { inf.innerText = 'Weak diuresis with marked K⁺ loss'; det.innerText = `${txt} The volume rises a little but K⁺ is lost out of proportion to Na⁺: a bicarbonate diuresis, as with a carbonic anhydrase inhibitor.`; }
+      else if (!(p < 0.05) || act < 1.2) { inf.innerText = 'No significant diuretic activity'; det.innerText = `${txt} The urine output does not differ significantly from the saline control.`; }
+      else if (act >= 2.5) { inf.innerText = 'Potent, high-ceiling diuresis'; det.innerText = `${txt} A large, rapid saluresis far beyond urea, most of it in the first hours: typical of a loop diuretic.`; }
+      else if (act >= 1.7 && nak >= 2.2) { inf.innerText = 'Moderate saluretic diuresis'; det.innerText = `${txt} A clear increase in volume with Na⁺ excreted more than K⁺: typical of a thiazide-type diuretic.`; }
+      else { inf.innerText = 'Mild diuretic activity'; det.innerText = `${txt} A modest but significant increase in urine output.`; }
+    }
+    function buildResults() {
+      const choice = $('unknownDrugDeduction').value;
+      const faults = S.rats.filter(r => allFlags(r).length).length;
+      const reads = S.rats.flatMap(r => r.reads.map((x, k) => x ? chk(r.nb.v[k], x.v, 0.1) : null)).filter(x => x !== null);
+      return {
+        rows: [['Test drug', UNKNOWN ? 'Unknown Mystery Drug' : drugP().name], ['Rats (I / II / III)', GRP.map(g => inGroup(g).length).join(' / ')],
+          ...GRP.map(g => [`Urine at 5 h, Group ${GN[g]}`, isFinite(gMean(g)) ? gMean(g).toFixed(2) + ' mL/100 g' : '--']),
+          ['Diuretic action of the test drug', isFinite(gMean('T') / gMean('C')) ? (gMean('T') / gMean('C')).toFixed(2) : '--'],
+          ['Lipschitz value of the test drug', isFinite(gMean('T') / gMean('U')) ? (gMean('T') / gMean('U')).toFixed(2) : '--'],
+          ['Na⁺/K⁺ (control / test)', `${fx(nakT('C'), 2)} / ${fx(nakT('T'), 2)}`],
+          ['Tube readings written correctly', `${reads.filter(x => x === 'ok-in').length} / ${reads.length}`], ['Rats with a technique fault', faults],
+          ['Your deduction', choice ? PROFILES[choice].short : 'Not submitted']],
+        text: !UNKNOWN ? drugP().desc : choice ? `${choice === mysteryKey ? 'CORRECT DIAGNOSIS.' : 'INCORRECT.'} The mystery drug was ${PROFILES[mysteryKey].name}. ${PROFILES[mysteryKey].desc}` : 'Compare the volume (diuretic action, Lipschitz value) and the Na⁺/K⁺ pattern: loop and thiazide diuretics are saluretic, a carbonic anhydrase inhibitor wastes K⁺, an aldosterone antagonist spares it. Submit your deduction.'
+      };
+    }
+    function submitEvaluation() { if (!$('unknownDrugDeduction').value) { say('Select your deduced compound first.', true); return; } refreshChecklist(); openResultsModal(); }
+  </script>
+  <script>
+    // ================================================================ drug choice, reference data, viva, init
+    function presetDrug() {
+      if (UNKNOWN) { const p = drugP(), c = p.mgkg / LOAD; S.drug = { mg: c * 30, trit: true, inMortar: false, inCyl: false, vol: 30, veh: 'saline', labelled: true, conc: c, left: 30, uniform: true, water: false, coded: true }; }
+      else S.drug = { mg: 0, trit: false, inMortar: false, inCyl: false, vol: 0, veh: null, labelled: false, conc: 0, left: 0 };
+    }
+    function onDrugSelectChange() {
+      const v = $('drugSelect').value;
+      if (S.rats.some(r => r.dose)) { say('Rats have already been dosed. Restart the practical to change the test drug.', true); $('drugSelect').value = UNKNOWN ? 'unknown' : DRUG; return; }
+      UNKNOWN = v === 'unknown'; if (!UNKNOWN) DRUG = v;
+      presetDrug(); S.calc.conc = '';
+      const b = $('drugStatusBadge'); b.innerText = UNKNOWN ? 'Mystery Exam Drug' : 'Drug: ' + drugP().short;
+      b.className = `text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold ${UNKNOWN ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}`;
+      buildScene(); renderCtx(); renderNotebook(); refreshChecklist();
+      say(`Test drug set to ${UNKNOWN ? 'the coded Drug X (supplied ready in saline; give 25 mL/kg p.o.)' : drugP().name}.`);
+    }
+    // Reference data for automated platform tests only (no button; blocked in exam mode)
+    function loadReferenceDataset() {
+      UNKNOWN = false; DRUG = 'furosemide'; $('drugSelect').value = 'furosemide';
+      S = freshState(); S.balOn = S.balTared = true;
+      S.calc = { urea: '40', conc: '0.4' };
+      S.urea = { mg: 1000, inBk: false, vol: 25, liq: 'saline', stir: false, stirT: 300, st0: 0, labelled: true, conc: 40, left: 7, dissolved: true };
+      S.drug = { mg: 10, trit: true, inMortar: false, inCyl: false, vol: 25, veh: 'saline', labelled: true, conc: 0.4, left: 7, uniform: true, water: false };
+      const order = GRP.flatMap(g => Array(PER).fill(g));
+      S.rats.forEach((r, i) => {
+        const g = order[i], src = GSRC[g], vol = +(LOAD * r.wt / 1000).toFixed(2), conc = src === 'urea' ? 40 : src === 'drug' ? 0.4 : 0;
+        Object.assign(r, { id: i + 1, weighed: true, wtShown: r.wt, lot: g, group: g, loc: 'mc', bladder: true });
+        r.dose = { t: i * 150, src, vol, route: 'po', mgkg: vol * conc / (r.wt / 1000), mlkg: vol / (r.wt / 1000), uneven: false, water: false, flags: [] };
+        r.dose.m = ratModel(r); r.place = r.dose.t + 30; r.mcI = i; S.mc[i] = r.uid;
+        r.reads = [0, 1, 2, 3, 4].map(k => { const t = r.dose.t + (k + 1) * 3600, tv = collected(r, t); return { t, v: +tv.toFixed(2), tv, flags: [] }; });
+        r.nb = { wt: String(r.wt), dose: vol.toFixed(2), v: r.reads.map(x => x.v.toFixed(1)) };
+      });
+      S.t = 5 * 3600 + NRAT * 150 + 600;
+      Object.assign(S.fp, { power: true, lit: true, blank: { Na: true, K: true }, calK: { Na: 1 / S.fp.g0.Na, K: 1 / S.fp.g0.K }, calBlank: { Na: true, K: true } });
+      GRP.forEach(g => {
+        S.pool[g] = poolGroup(g); S.dil[g] = { pip: 0.1, flask: 10, DF: 100 };
+        ['Na', 'K'].forEach(f => { S.fp.reads[g][f] = { v: +((f === 'Na' ? S.pool[g].na : S.pool[g].k) / 100).toFixed(2), DF: 100, flags: [] }; });
+        const R = S.fp.reads[g]; S.nbE[g] = { na: R.Na.v.toFixed(2), k: R.K.v.toFixed(2), naC: (R.Na.v * 100).toFixed(0), kC: (R.K.v * 100).toFixed(0) };
+      });
+      GRP.forEach(g => { S.notes.mean[g] = gMean(g).toFixed(3); S.notes.nak[g] = nakT(g).toFixed(3); });
+      S.notes.act = { U: (gMean('U') / gMean('C')).toFixed(3), T: (gMean('T') / gMean('C')).toFixed(3) }; S.notes.lip = (gMean('T') / gMean('U')).toFixed(3);
+      goStation(4); renderNotebook(); renderObservation(); refreshChecklist();
+      say('Reference dataset loaded (saline vs urea vs furosemide 10 mg/kg p.o.).');
+    }
+    window.MCP_PROBE = function () {
+      if (UNKNOWN) { const e = $('unknownDrugDeduction'); return { given: e ? e.value : '', truth: mysteryKey, kind: 'choice' }; }
+      return { given: S ? S.notes.lip : '', truth: S ? gMean('T') / gMean('U') : null, kind: 'number', tol: 15 };
+    };
+    const QUIZ = [
+      { q: 'In the Lipschitz test every rat receives:', o: ['The same oral saline load per kg (25 mL/kg)', 'A different load in each group', 'No fluid at all', 'Water ad libitum during the collection'], a: 0, e: 'The identical load means the kidneys of every group start with the same water and salt to excrete; only the drug differs.' },
+      { q: 'Urine is collected for:', o: ['5 h', '30 min', '24 h', '72 h'], a: 0 },
+      { q: 'The Lipschitz value uses which standard?', o: ['Urea', 'Furosemide', 'Mannitol', 'Spironolactone'], a: 0 },
+      { q: 'The Lipschitz value of a test drug is:', o: ['Urine volume of the test group ÷ urine volume of the urea group', 'Test volume ÷ control volume', 'Na⁺ ÷ K⁺ of the test group', 'The urine volume itself'], a: 0, e: 'A value above 1 means the drug is more active than urea and counts as positive.' },
+      { q: 'Urea 1 g/kg is given dissolved in the 25 mL/kg load. The solution must contain:', o: ['40 mg/mL', '4 mg/mL', '25 mg/mL', '1 mg/mL'], a: 0, e: '1000 mg/kg ÷ 25 mL/kg = 40 mg/mL. A 180 g rat receives 4.5 mL.' },
+      { q: 'Why is the bladder emptied before the load?', o: ['Residual urine would be added to the first reading', 'To make the rat drink', 'To reduce the dose volume', 'It is not necessary'], a: 0 },
+      { q: 'Why must each rat go into its metabolism cage straight after dosing?', o: ['Urine voided on the bench is lost from the collection', 'To keep it warm', 'So that it can eat', 'To calm it'], a: 0 },
+      { q: 'Reading the collecting tube from above the meniscus gives:', o: ['A parallax error', 'The correct value', 'A lower dose', 'No difference'], a: 0, e: 'Read the bottom of the meniscus with your eye level with it.' },
+      { q: 'Furosemide acts on the:', o: ['Thick ascending limb (NKCC2)', 'Distal convoluted tubule', 'Collecting duct', 'Glomerulus'], a: 0 },
+      { q: 'A high urinary Na⁺/K⁺ ratio with little extra volume suggests:', o: ['A potassium-sparing natriuretic such as spironolactone', 'A potassium-wasting drug', 'An osmotic diuretic', 'No effect'], a: 0 },
+      { q: 'Acetazolamide gives a weak diuresis with:', o: ['Marked K⁺ loss and a low Na⁺/K⁺ ratio', 'K⁺ retention', 'No change in electrolytes', 'Very high Na⁺/K⁺'], a: 0 },
+      { q: 'Before reading samples on the flame photometer you must, on each filter:', o: ['Set the blank with water, then calibrate with the standard', 'Only switch it on', 'Calibrate with urine', 'Read the standard last'], a: 0 }
+    ];
+    // options are shuffled on every load, so the right answer is not always in the same place
+    QUIZ.forEach(q => { const right = q.o[q.a]; q.o = shuffle(q.o); q.a = q.o.indexOf(right); });
+    function newExperiment() { S = freshState(); presetDrug(); goStation(1); renderNotebook(); refreshChecklist(); say(`New practical: ${NRAT} fasted rats are in the stock cage. Switch the balance on and tare it first.`); }
+    function onPerChange() {
+      const v = +$('perSelect').value;
+      if (S.nextId > 1) { say('Rats are already marked. Restart the practical to change the group size.', true); $('perSelect').value = PER; return; }
+      PER = v; NRAT = 3 * PER; NMC = NRAT; S = freshState(); presetDrug(); goStation(1); renderNotebook(); refreshChecklist();
+      say(`${PER} rats per group: ${NRAT} fasted rats are in the stock cage. Switch the balance on and tare it first.`);
+    }
+    function init() {
+      S = freshState(); presetDrug();
+      $('unknownDrugDeduction').innerHTML += MYSTERY_KEYS.map(k => `<option value="${k}">${PROFILES[k].name}</option>`).join('');
+      $('unknownDrugDeduction').addEventListener('change', refreshChecklist);
+      $('scene').addEventListener('click', onSceneClick);
+      goStation(1); renderNotebook(); refreshChecklist();
+      say(`${NRAT} fasted rats (150–200 g), ${PER} per group, are in the stock cage. Start by switching on the balance and taring the empty container.`);
+      startLoop((dt, dtR) => frame(dt, dtR));
+      const _sw = switchTab; window.switchTab = function (id) { _sw(id); if (id === 'experiment') { buildScene(); renderNotebook(); } };
+    }
+  </script>
+
+  <script>
+    // =====================================================================
+    // LiveRodent: breathing, blinks, ear and whisker movement for every mouse or rat on screen.
+    // Visual only: nothing here reads or changes a fall-off time, paw volume or any recorded value.
+    // Animals are found afresh each step, so it keeps working when a scene is redrawn.
+    // =====================================================================
+    const LiveRodent = (function (breathHz) {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+      const TAU = 2 * Math.PI;
+      // Slots are per animal position: each has its own phase, so animals never move in unison.
+      const slots = [];
+      const slot = i => slots[i] || (slots[i] = { ph: Math.random() * TAU, blinkAt: 2 + Math.random() * 8, blinkEnd: 0, burst: 0, burstAt: 1 + Math.random() * 5, guardAt: 2 + Math.random() * 6, guard: 0 });
+      let clock = 0, last = null, since = 0, slowFor = 0, gap = 16, low = false;
+      function step(dt) {
+        const animals = document.querySelectorAll('.lvBreath');
+        animals.forEach((g, i) => {
+          const s = slot(i), host = g.closest('[data-sed]'), sed = host ? +host.dataset.sed || 0 : 0;
+          // Breathing: 1 + a*sin(2*pi*f*t), scaled about the feet (y = 16) so the paws stay planted.
+          // Sedation lowers both rate (to 65%) and depth (to 70%).
+          if (!low) {
+            const f = breathHz * (1 - .35 * sed), a = .018 * (1 - .3 * sed);
+            g.setAttribute('transform', `translate(0 16) scale(1 ${(1 + a * Math.sin(TAU * f * clock + s.ph)).toFixed(4)}) translate(0 -16)`);
+          }
+          // Blinks every 4 to 12 s, 120 ms long. As sedation deepens the lid droops and stays partly down.
+          if (clock > s.blinkAt) { s.blinkAt = clock + 4 + Math.random() * 8; s.blinkEnd = clock + .12; }
+          const lid = g.querySelector('.lvLid');
+          if (lid) lid.setAttribute('opacity', clock < s.blinkEnd ? '1' : (sed > .5 ? ((sed - .5) * 1.4).toFixed(2) : '0'));
+          // Twitch bursts: envelope b decays by 7% per step on a 9 Hz sine, and sedation suppresses them.
+          if (clock > s.burstAt) { s.burstAt = clock + 2 + Math.random() * 4; s.burst = 1; }
+          s.burst *= .93;
+          const tw = s.burst * Math.sin(TAU * 9 * clock + s.ph) * (1 - sed);
+          const drift = 3 * Math.sin(clock * .9 + s.ph) * (1 - sed);
+          const ear = g.querySelector('.lvEar'), wh = g.querySelector('.lvWhisk');
+          if (ear) ear.setAttribute('transform', `rotate(${(drift + tw * 5).toFixed(2)} 23 -12)`);
+          if (wh) wh.setAttribute('transform', `rotate(${(tw * 4).toFixed(2)} 41 2.6)`);
+          // Guarding: an inflamed paw is briefly lifted every 3 to 8 s, more often seen as swelling grows.
+          const paw = g.querySelector('.lvPaw');
+          if (paw) {
+            const sw = +paw.dataset.sw || 0;
+            if (sw > .25 && clock > s.guardAt) { s.guardAt = clock + 3 + Math.random() * 5 * (1.2 - sw); s.guard = 1; }
+            s.guard *= .9;
+            paw.setAttribute('transform', `translate(0 ${(-3.5 * sw * s.guard).toFixed(2)})`);
+          }
+        });
+      }
+      function frame(ts) {
+        requestAnimationFrame(frame);
+        if (last === null) last = ts;
+        const dt = Math.min(.1, (ts - last) / 1000); last = ts;
+        if (document.hidden) return;
+        // Guardrail for low-spec lab PCs: if frames stay slow for 2 s, stop the breathing (it
+        // repaints the fur filters, the costly part) and run the small movements at 12 fps.
+        gap += (dt * 1000 - gap) * .1;
+        slowFor = gap > 40 ? slowFor + dt : 0;
+        if (slowFor > 2) low = true;
+        clock += dt; since += dt;
+        if (since < (low ? 1 / 12 : 1 / 30)) return;
+        since = 0; step(dt);
+      }
+      requestAnimationFrame(frame);
+      return { get low() { return low; } };
+    })(1.4);   // resting breathing rate in Hz
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

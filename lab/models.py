@@ -96,22 +96,17 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
 
-CATEGORIES = [('In-vivo', 'In-vivo simulations', 'Behavioural, anticonvulsant, analgesic, anti-inflammatory, cardiovascular and gastrointestinal studies'),
-              ('Isolated tissue', 'Isolated tissue experiments', 'Frog and rat preparations, kymograph recording and dose–response curves'),
-              ('Bioassay', 'Bioassay experiments', 'Histamine bioassays, three-point and four-point designs, and pA2 estimation'),
-              ('Molecular biology', 'Molecular biology experiments', 'RNA and DNA isolation, cDNA synthesis, PCR analysis and gel electrophoresis'),
-              ('Cell culture', 'Cell culture experiments', 'Cultured cell handling, 96-well plate assays, cell viability and IC50'),
-              ('Neurobehavioural', 'Neurobehavioural experiments', 'Learning, memory, anxiety, avoidance and antidepressant tests: Y-maze, radial arm maze, light-dark box, water maze, Barnes maze, pole climbing and forced swim'),
-              ('Ethics and clinical', 'Ethics, pharmacovigilance and clinical trials', 'Animal ethics review, adverse drug reaction reporting and clinical trial design'),
-              ('Biochemical assays', 'Biochemical and immunoassays', 'Serum biochemistry, ELISA and oxidative stress markers'),
-              ('Laboratory foundations', 'Laboratory foundations', 'Laboratory animals, equipment, salt solutions and organ bath setup'),
-              ('Calculations and statistics', 'Calculations and statistics', 'Dose conversion and dilutions, LD50, pharmacokinetic parameters and the statistical tests used on experimental data'),
-              ('In silico', 'In silico methods', 'Computer-based drug discovery, including molecular docking')]
+# The catalogue is grouped by kind of experiment and numbered through in this order, basic to advanced
+# inside each group (lab/modules.json carries the numbers).
+CATEGORIES = [('Foundations', 'Foundations, calculations and ethics', 'Laboratory basics, salt solutions and blood collection, dose and LD50 calculations, animal ethics, pharmacovigilance, clinical trials and docking'),
+              ('Isolated tissue', 'Isolated tissue experiments', 'Frog, rat, guinea-pig and rabbit preparations: dose–response curves, bioassays, pA2 and pD2'),
+              ('In-vivo', 'In-vivo experiments', 'Animal-based screening: CNS, analgesic, anti-inflammatory, gastrointestinal, renal, cardiovascular and metabolic models, and neurobehavioural tests'),
+              ('In-vitro', 'In-vitro experiments', 'Serum biochemistry, mast cells, antioxidant and enzyme assays, ELISA, cell viability and PCR')]
 
 
-LEVELS = [('Basic', 'B.Pharm practicals: core techniques, screening methods, isolated tissues, bioassays, serum biochemistry and laboratory foundations'),
-          ('Advanced', 'M.Pharm screening: neurobehavioural models of learning, memory, avoidance and depression, and animal ethics review'),
-          ('Research', 'Research methods: molecular biology, cell-based and biochemical assays, in silico methods, pharmacovigilance and clinical trial design')]
+LEVELS = [('Basic', 'B.Pharm practicals'),
+          ('Advanced', 'M.Pharm screening'),
+          ('Research', 'Research methods')]
 
 
 class Experiment(models.Model):

@@ -8,7 +8,7 @@ def _clean(text):
 
 def attempt_report(at):
     """A plain dict, used as JSON by bridge.js and by the assignment page. Mirrors Attempt.compute_auto_score()."""
-    from .views_public import EXP_PROBES        # imported here: views_public imports the models this module needs
+    from .views_public import probe_for         # imported here: views_public imports the models this module needs
     a = at.assignment
     exam = a.exam_mode
     viva = (at.payload or {}).get('viva') or {}
@@ -26,7 +26,7 @@ def attempt_report(at):
             advice = f'{missed} question{"s" if missed != 1 else ""} missed. Revise {"them" if missed != 1 else "it"} below.'
         parts.append({'key': 'viva', 'label': 'Viva', 'weight': 40, 'fraction': at.viva_score / at.viva_total, 'value': f'{at.viva_score}/{at.viva_total}', 'advice': advice})
     if at.answer_ok is not None:
-        numeric = (EXP_PROBES.get(a.experiment.no) or ('', '', 'choice', 0))[2] == 'number'
+        numeric = (probe_for(a.experiment) or ('', '', 'choice', 0))[2] == 'number'
         if at.answer_ok:
             value, advice = 'Correct', 'Your value for the unknown is within the accepted range.' if numeric else 'You identified the unknown correctly.'
         elif not at.answer_given:

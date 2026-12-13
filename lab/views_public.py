@@ -24,7 +24,7 @@ from .models import CATEGORIES, LEVELS, Assignment, Attempt, Experiment, FreeYea
 from .permissions import audit, client_ip
 
 
-FEATURED = (4, 11, 12, 14, 18, 21)      # the experiments previewed on the home page
+FEATURED = (11, 17, 24, 31, 36, 41)     # the experiments previewed on the home page
 
 
 def _catalogue(request):
@@ -54,15 +54,6 @@ def _sections(exps):
     return [dict(cat=c, name=n, sub=sub, items=[e for e in exps if e.category == c]) for c, n, sub in CATEGORIES]
 
 
-def _levels(exps):
-    out = []
-    for level, sub in LEVELS:
-        items = [e for e in exps if e.level == level]
-        if items:
-            out.append(dict(level=level, sub=sub, n=len(items), groups=[s for s in _sections(items) if s['items']]))
-    return out
-
-
 def landing(request):
     exps, trial = _catalogue(request)
     return render(request, 'lab/landing.html', {'featured': [e for e in exps if e.no in FEATURED], 'sections': _sections(exps), 'n_total': len(exps), 'trial': trial})
@@ -71,7 +62,7 @@ def landing(request):
 def modules(request):
     exps, trial = _catalogue(request)
     left = sum(1 for e in exps if e.trial_state == access.AVAILABLE) if trial else None
-    return render(request, 'lab/modules.html', {'levels': _levels(exps), 'sections': _sections(exps), 'n_total': len(exps), 'trial': trial, 'trial_left': left})
+    return render(request, 'lab/modules.html', {'levels': [l for l, _ in LEVELS if any(e.level == l for e in exps)], 'sections': _sections(exps), 'n_total': len(exps), 'trial': trial, 'trial_left': left})
 
 
 def documentation(request):
@@ -205,35 +196,40 @@ def healthz(request):
 
 
 # ------------------------------------------------------------------ experiment pages
-# How to read each module's own answer for auto-scoring: (selector of the student's answer, JS expression of the truth, kind, tolerance %)
+# How to read each module's own answer for auto-scoring: (selector of the student's answer, JS expression of the truth, kind, tolerance %).
+# Keyed by the slug without its number, so renumbering the catalogue cannot hand a module another's marking.
 EXP_PROBES = {
-    1: ('#routeDeduction', 'codedRoute', 'choice', 0),
-    2: ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
-    3: ('#unknownDeductionSelect', 'assignedMysteryDrugKey', 'choice', 0),
-    4: ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
-    5: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    9: ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
-    10: ('#unknownDrugDeduction', 'S.mystery[S.mode]', 'choice', 0),
-    11: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    13: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    14: ('#answerIn', 'TRUE_T', 'number', 10),
-    15: ('#answerIn', 'TRUE_T', 'number', 10),
-    16: ('#answerIn', 'TRUE_T', 'number', 10),
-    17: ('#answerIn', 'TRUE_T', 'number', 10),
-    18: ('#answerIn', 'TRUE_PA2', 'number', 3.5),
-    19: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    20: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    21: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    26: ('#answerIn', 'trueFold()', 'number', 15),
-    27: ('#answerIn', 'trueIC50()', 'number', 25),
-    28: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    29: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    30: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    31: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    32: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    33: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
-    34: ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'routes-of-drug-administration': ('#routeDeduction', 'codedRoute', 'choice', 0),
+    'effects-of-drugs-on-rabbit-eye': ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
+    'anticonvulsant-activity-mes-electroconvulsometer': ('#unknownDeductionSelect', 'assignedMysteryDrugKey', 'choice', 0),
+    'muscle-relaxant-activity-rota-rod': ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
+    'anticonvulsant-activity-ptz-induced-seizures': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'locomotor-activity-actophotometer': ('#unknownDrugDeduction', 'mysteryDrugKey', 'choice', 0),
+    'catalepsy-and-stereotypy': ('#unknownDrugDeduction', 'S.mystery[S.mode]', 'choice', 0),
+    'anxiolytic-activity-elevated-plus-maze': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'physostigmine-and-atropine-on-ach-drc-rat-ileum': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'histamine-bioassay-matching-method': ('#answerIn', 'TRUE_T', 'number', 10),
+    'histamine-bioassay-interpolation-and-bracketing': ('#answerIn', 'TRUE_T', 'number', 10),
+    'three-point-bioassay': ('#answerIn', 'TRUE_T', 'number', 10),
+    'four-point-bioassay': ('#answerIn', 'TRUE_T', 'number', 10),
+    'pa2-value-schild-plot': ('#answerIn', 'TRUE_PA2', 'number', 3.5),
+    'analgesic-activity-eddys-hot-plate': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'analgesic-activity-tail-flick-analgesiometer': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'anti-inflammatory-activity-carrageenan-paw-oedema': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'polymerase-chain-reaction-pcr-analysis': ('#answerIn', 'trueFold()', 'number', 15),
+    'mtt-assay-cell-viability-ic50': ('#answerIn', 'trueIC50()', 'number', 25),
+    'y-maze-spontaneous-alternation': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'radial-arm-maze-working-reference-memory': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'light-dark-box-anxiety': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'morris-water-maze-spatial-memory': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'barnes-maze-spatial-memory': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'pole-climbing-conditioned-avoidance': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
+    'forced-swim-test-antidepressant': ('#unknownDrugDeduction', 'mysteryKey', 'choice', 0),
 }
+
+def probe_for(exp):
+    return EXP_PROBES.get(exp.slug.split('-', 1)[-1])
+
 
 FACULTY_BLOCK = re.compile(r'<div class="hidden md:block text-right">\s*<div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1\.5">.*?Dept\. of Pharmacology</div>\s*</div>', re.S)
 
@@ -266,8 +262,26 @@ REPORT_TOP = re.compile(r'<div id="viewObservation"[^>]*>\s*<div class="space-y-
 EXP_ASSET = re.compile(r'(?<=["\'])(?:\.\.)?/assets/((?:css|js)/[\w.-]+)(?=["\'])')
 
 
+_FORMER = None
+
+
+def former_slugs():
+    """Old page addresses mapped to the current ones, from the catalogue's 'was' lists."""
+    global _FORMER
+    if _FORMER is None:
+        mods = json.loads((settings.BASE_DIR / 'lab' / 'modules.json').read_text(encoding='utf-8'))
+        _FORMER = {old: m['slug'] for m in mods for old in m.get('was', [])}
+    return _FORMER
+
+
 def experiment_page(request, slug):
-    exp = get_object_or_404(Experiment, slug=slug)
+    exp = Experiment.objects.filter(slug=slug).first()
+    if exp is None:
+        moved = former_slugs().get(slug)
+        if moved:       # a module renumbered when the catalogue was regrouped: keep old links working
+            qs = request.META.get('QUERY_STRING')
+            return redirect(reverse('experiment', args=[moved]) + ('.html' if request.path.endswith('.html') else '') + (f'?{qs}' if qs else ''))
+        raise Http404
     path = settings.EXPERIMENTS_DIR / f'{slug}.html'
     if not path.exists():
         raise Http404
@@ -323,7 +337,7 @@ def experiment_page(request, slug):
     loc = (u.college.location_text if u.is_authenticated and u.college and u.college.location_text else settings.SITE_DEFAULT_LOCATION)
     page = page.replace('Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module', f'{html.escape(loc)} • {html.escape(settings.SITE_TAGLINE)}')
     page = page.replace('href="../index.html"', f'href="{reverse("modules")}"')
-    probe = EXP_PROBES.get(exp.no)
+    probe = probe_for(exp)
     probe_js = ''
     if probe:
         sel, expr, kind, tol = probe

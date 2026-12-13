@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 25: pD2 Values of Agonists: Guinea-Pig Ileum • XPRISM</title>
+  <meta name="description" content="Hands-on virtual practical: prepare Tyrode solution, dissect out a length of guinea-pig ileum, record log dose-response curves to acetylcholine, histamine and 5-HT on one strip, and work out the pD2 value and intrinsic activity of each agonist.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <script src="../assets/js/tone.min.js"></script>
+  <script src="../assets/js/lab-bench.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
+    .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .xb-calc input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; margin: 0 2px; }
+    .xb-tbl input.wide { width: 70px; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    @media print {
+      header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
+      #viewObservation { display: flex !important; box-shadow: none; border: none; }
+    }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-calc input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; margin: 0 2px; }
+    .xb-tbl input.wide { width: 70px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
+
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
+  <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+    <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
+      <div class="min-w-0 border-l border-slate-200 pl-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+      </div>
+      <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
+    </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+        <div class="text-xs font-semibold text-slate-800 flex items-center justify-end space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Dr. Vara Prasad Saka</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
+      </div>
+      <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
+        <a class="site-nav-btn" href="24-pa2-value-schild-plot.html" title="Previous: Exp #24 pA2 Value: Schild Plot">‹</a><a class="site-nav-btn" href="26-pa2-prazosin-rat-anococcygeus.html" title="Next: Exp #26 pA2 of Prazosin: Rat Anococcygeus">›</a>
+        <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+          <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <span class="hidden sm:inline bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-md font-medium border border-indigo-200 whitespace-nowrap">Exp #25</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER / VIEW TABS -->
+
+  <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
+    <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
+      <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 25</span>
+      <span class="truncate">Examination 25: To Determine the pD&#8322; Values of Acetylcholine, Histamine and 5-HT on the Isolated Guinea-Pig Ileum</span>
+    </div>
+    <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Experiment Bench</button>
+      <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet &amp; Graphs</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
+
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <!-- TAB 1: TASK DESCRIPTION -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="max-w-5xl space-y-6">
+        <div class="border-b pb-4">
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Determination of the pD&#8322; Values of Three Agonists on the Isolated Guinea-Pig Ileum</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">You do the whole practical yourself. Weigh out the salts and make up two litres of <strong>Tyrode solution</strong>; dilute each of the three drug stocks &mdash; <strong>acetylcholine</strong>, <strong>histamine</strong> and <strong>5-hydroxytryptamine</strong> &mdash; into its own tube; open the guinea pig, follow the great caecum to the ileocaecal junction and take a length of <strong>ileum</strong> well above it; mount a 3 cm piece in the jacketed organ bath at 37 &deg;C on an isotonic lever and record on a smoked drum. Record a complete <strong>log dose&ndash;response curve for each agonist in turn on the same piece of gut</strong>, washing thoroughly and resting the tissue when you change over. Read each EC&#8325;&#8320; at half of <em>that</em> agonist&rsquo;s own maximum, take <strong>pD&#8322; = &minus;log EC&#8325;&#8320;</strong>, and compare the maxima to get the <strong>intrinsic activity</strong> of each.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">Three receptors, one strip</h3><p class="text-xs text-slate-600 leading-relaxed">The guinea-pig ileum carries <strong>muscarinic M&#8323;</strong> receptors and <strong>H&#8321;</strong> receptors on the smooth muscle itself, and <strong>5-HT&#8323;</strong> receptors on the neurones of the myenteric plexus running within its wall. One piece of gut therefore answers all three agonists, which is the only fair way to compare them: the same number of receptors, the same lever and the same tissue lie behind every curve.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Potency and efficacy</h3><p class="text-xs text-slate-600 leading-relaxed font-mono">pD&#8322; = &minus;log&#8321;&#8320; EC&#8325;&#8320;<br>&alpha; = E&#8344;&#8336;&#8339;(agonist) / E&#8344;&#8336;&#8339;(ACh)</p><p class="text-xs text-slate-600 leading-relaxed">pD&#8322; is read from where the curve sits along the x-axis &mdash; how little drug is needed. Intrinsic activity is read from how high it climbs. The two are independent: a drug may be very potent and still never produce the full contraction.</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Watch what 5-HT does</h3><p class="text-xs text-slate-600 leading-relaxed">Acetylcholine and histamine act straight on the muscle. 5-HT does not: it excites the plexus, which then releases acetylcholine onto the muscle. An indirect agonist is limited by how much transmitter the neurones can release, so its curve stops short of the top. If your 5-HT curve plateaus below the acetylcholine maximum, that is not a mistake &mdash; it is the result.</p></div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 pt-2">
+          <div>
+            <div class="inline-block px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-bold font-mono mb-2">REQUIREMENTS</div>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Guinea pig, 400&ndash;500 g, starved for 24 h with water allowed</li>
+              <li>AR salts for Tyrode solution, distilled water, analytical balance, 2 L volumetric flask</li>
+              <li>Acetylcholine chloride, histamine acid phosphate and 5-HT creatinine sulphate, each 1 mg/mL as the base, made up fresh</li>
+              <li>Graduated pipettes and test tubes for the working dilutions</li>
+              <li>Jacketed 20 mL organ bath with reservoir, thermostatic circulator and aerator</li>
+              <li>Isotonic frontal writing lever, smoked-drum kymograph, stopwatch, dissecting board and instruments</li>
+            </ul>
+          </div>
+          <div>
+            <div class="inline-block px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-bold font-mono mb-2">PROCEDURE</div>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
+              <li>Prepare 2 L of Tyrode solution; dilute each stock into its own tube: ACh 2 &micro;g/mL, histamine 20 &micro;g/mL, 5-HT 10 &micro;g/mL.</li>
+              <li>Open the abdomen, move the coils aside, follow the great caecum to the ileocaecal junction and cut a length of ileum at least 10 cm above it.</li>
+              <li>Trim the mesentery, flush the lumen clear, cut a 3 cm length and tie a thread to each end.</li>
+              <li>Mount it in the bath at 37 &deg;C under 0.5 g, aerate gently and equilibrate for 30 min, washing every 10 min.</li>
+              <li>Give six graded doses of acetylcholine in ascending order, in roughly half-log steps from 0.01 to 1.0 mL: 30 s contact, two washes, one dose every three minutes.</li>
+              <li>Wash three times, rest the gut ten minutes, then repeat with histamine and again with 5-HT.</li>
+              <li>Plot all three curves against log concentration, read each EC&#8325;&#8320; at half of its own maximum, take pD&#8322; = &minus;log EC&#8325;&#8320; and work out the intrinsic activity of each.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
+    </div>
+
+    <!-- TAB 2: EXPERIMENT BENCH -->
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar">
+          <div class="xb-st" id="stationBtns">
+            <button data-s="1" onclick="goStation(1)"><span class="n">1</span>Solutions</button>
+            <button data-s="2" onclick="goStation(2)"><span class="n">2</span>Ileum</button>
+            <button data-s="3" onclick="goStation(3)"><span class="n">3</span>Organ bath &amp; kymograph</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="mono" style="font-size:11px;color:#475569">lab clock <b id="labClock">00:00:00</b></span>
+            <div class="xb-speed" id="speedBtns"></div>
+          </div>
+        </div>
+        <div class="xb-scene">
+          <svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="xb-strip" id="stripBox" style="display:none">
+          <div class="xb-strip-h"><span>Kymograph record: drag the ruler to a response and read its height (mm) from the baseline</span><span id="stripInfo"></span></div>
+          <div id="kymoStrip" class="scroll-thin"></div>
+        </div>
+        <div class="xb-fb" id="actionFeedback">
+          <div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">&#8505;</span><span id="feedbackText">Ready.</span></div>
+          <span id="phaseIndicator" class="mono" style="font-size:11px;color:#94a3b8"></span>
+        </div>
+        <div class="xb-nbk">
+          <div class="xb-h"><span>Lab notebook: type every figure yourself (green = right, red = check again)</span></div>
+          <div style="max-height:320px;overflow:auto" class="scroll-thin">
+            <table class="xb-tbl"><thead><tr><th>#</th><th>Solution</th><th>Volume (mL)</th><th>Code</th><th>Dose (&micro;g)</th><th>Height (mm)</th><th>Notes</th></tr></thead>
+            <tbody id="nbBody"></tbody></table>
+            <div id="nbCalc" class="xb-calc" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="xb-side">
+        <div class="xb-now" id="nowBox"></div>
+        <div class="xb-card"><div class="xb-h"><span id="ctxTitle">Bench</span></div><div class="xb-ctx" id="ctx"></div></div>
+        <div class="xb-card"><div class="xb-h"><span>Assay design</span></div><div class="xb-ctx" id="planBox"></div></div>
+        <div class="xb-card">
+          <div class="xb-h"><span>Protocol checklist</span><label class="tgl"><input type="checkbox" id="hintToggle" checked onchange="HINTS=this.checked;refreshHints()"> highlight next</label></div>
+          <ul class="xb-steps" id="checklist"></ul>
+        </div>
+        <details class="xb-card xb-man">
+          <summary>Lab manual: quick reference</summary>
+          <table>
+            <tr><td>Tyrode, g/L</td><td class="mono">NaCl 8.0 &bull; KCl 0.2 &bull; NaH&#8322;PO&#8324; 0.05 &bull; MgCl&#8322; 0.1 &bull; NaHCO&#8323; 1.0 &bull; glucose 1.0 &bull; CaCl&#8322; 0.2</td></tr>
+            <tr><td>Bath</td><td class="mono">20 mL, 37 &deg;C, gentle aeration</td></tr>
+            <tr><td>Load</td><td class="mono">0.5 g, isotonic lever</td></tr>
+            <tr><td>Stocks</td><td class="mono">ACh &bull; histamine &bull; 5-HT, each 1 mg/mL as the base</td></tr>
+            <tr><td>Tube A / B / C</td><td class="mono">ACh 2 &bull; histamine 20 &bull; 5-HT 10 &micro;g/mL</td></tr>
+            <tr><td>Bath concentration</td><td class="mono">volume (mL) &times; strength (&micro;g/mL) &divide; 20 mL</td></tr>
+            <tr><td>Mol. wt (base)</td><td class="mono">ACh 146.2 &bull; histamine 111.2 &bull; 5-HT 176.2</td></tr>
+            <tr><td>Time cycle</td><td class="mono">30 s contact, 2 washes, next dose 3 min after the last</td></tr>
+            <tr><td>Changing agonist</td><td class="mono">3 washes and 10 min rest</td></tr>
+            <tr><td>pD&#8322;</td><td class="mono">&minus;log&#8321;&#8320; EC&#8325;&#8320; (mol/L), read at 50 % of that agonist&rsquo;s own maximum</td></tr>
+            <tr><td>Intrinsic activity</td><td class="mono">own maximum &divide; the acetylcholine maximum</td></tr>
+          </table>
+        </details>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet &rarr;</button>
+          <button class="xb-btn sec" onclick="if(confirm('Discard everything and start the practical again with a fresh unknown?')) newExperiment()">Restart practical</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- TAB 3: OBSERVATION SHEET -->
+    <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-6">
+        <div class="border-b pb-4 flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: pD&#8322; Values of Three Agonists</h2>
+            <p class="text-xs text-slate-500" id="obsSub">values come from your notebook</p>
+          </div>
+          <button class="xb-btn sec" onclick="renderObservation()">Refresh from notebook</button>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="curveBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="ecBox"></div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">THREE LOG DOSE&ndash;RESPONSE CURVES ON ONE PIECE OF ILEUM</div><svg id="chartDrc" viewBox="0 0 640 280" class="w-full"></svg></div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">pD&#8322; OF EACH AGONIST</div><svg id="chartPd2" viewBox="0 0 640 280" class="w-full"></svg></div>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3 shadow-sm" id="calcBox"></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Inference</div>
+          <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+          <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
+        <div class="text-xs text-slate-500 font-mono">XPRISM &bull; pD&#8322; Values of Agonists, Guinea-Pig Ileum</div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
+          <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition">Print Report</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print border-t border-slate-200 bg-white shrink-0">
+    <div class="max-w-7xl mx-auto px-6 py-3 text-xs text-slate-500 font-mono flex justify-between flex-wrap gap-2">
+      <span>XPRISM • Exp #25 • © 2026 Aaron Innovations</span>
+      <span>Simulations are teaching aids that reduce animal use, in line with CCSEA 3Rs guidance. • <a href="../index.html" class="text-teal-700 hover:underline">All experiments</a></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: VIVA -->
+  <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">pD&#8322; Values of Agonists: Viva-Voce</h3>
+        <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
+      <div id="quizBody" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-xs text-slate-700"></div>
+      <div class="pt-3 border-t flex justify-end space-x-2">
+        <button onclick="renderQuiz()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+        <button onclick="evaluateQuestions()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow">Submit Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESULTS -->
+  <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-bold text-slate-800">Laboratory Results Summary</h3>
+        <button onclick="closeModal('modalResults')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="resBody" class="space-y-2 text-xs"></div>
+      <div id="resExplanation" class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 leading-relaxed text-[11px]"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal('modalResults')" class="px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
+  <script src="../assets/js/invivo-bench.js"></script>
+  <script src="../assets/js/pss-bench.js"></script>
+  <script src="../assets/js/dissect-bench.js"></script>
+  <script src="../assets/js/ileum-bath.js"></script>
+  <script>
+    // =====================================================================
+    // EXP 49: pD2 values of three agonists on the isolated guinea-pig ileum.
+    // The student makes Tyrode solution and a working dilution of each of
+    // acetylcholine, histamine and 5-hydroxytryptamine, dissects out a
+    // length of ileum, and records a separate log dose-response curve for
+    // each agonist on one preparation. pD2 = -log EC50, read at 50 % of
+    // that agonist's own maximum; the ratio of maxima gives the intrinsic
+    // activity, which is how a partial agonist shows itself.
+    // Solutions bench = PB, dissection = DB, organ bath and kymograph = IB.
+    // =====================================================================
+    SPEEDS = [1, 5, 20, 60];
+    const BATH_ML = 20;
+    const CYCLE_S = 180;
+    // Tyrode solution, g per litre
+    const RX = {
+      NaCl:    { name: 'Sodium chloride', f: 'NaCl', g: 8.0, cap: '#1d4ed8' },
+      KCl:     { name: 'Potassium chloride', f: 'KCl', g: 0.2, cap: '#b91c1c' },
+      NaH2PO4: { name: 'Sodium dihydrogen phosphate', f: 'NaH₂PO₄', g: 0.05, cap: '#7c3aed' },
+      MgCl2:   { name: 'Magnesium chloride', f: 'MgCl₂', g: 0.1, cap: '#be185d' },
+      NaHCO3:  { name: 'Sodium bicarbonate', f: 'NaHCO₃', g: 1.0, cap: '#15803d' },
+      Glucose: { name: 'Glucose (dextrose)', f: 'C₆H₁₂O₆', g: 1.0, cap: '#ea580c' },
+      CaCl2:   { name: 'Calcium chloride, anhydrous', f: 'CaCl₂', g: 0.2, cap: '#0f766e' }
+    };
+    const SALT_ORDER = ['NaCl', 'KCl', 'NaH2PO4', 'MgCl2', 'NaHCO3', 'Glucose', 'CaCl2'];
+    const PSS_L = 2;
+    // the three agonists: each has its own stock vial, its own working tube and its own receptor
+    const DRUGS = {
+      A: { key: 'A', drug: 'acetylcholine', short: 'ACh', recep: 'muscarinic M₃', mw: 146.21, conc: 2, colour: '#0d9488' },
+      B: { key: 'B', drug: 'histamine', short: 'HIS', recep: 'H₁', mw: 111.15, conc: 20, colour: '#b45309' },
+      C: { key: 'C', drug: '5-hydroxytryptamine', short: '5-HT', recep: '5-HT₃ on the plexus', mw: 176.22, conc: 10, colour: '#be123c' }
+    };
+    const TUBE_DEF = {
+      A: { label: 'Acetylcholine 2 µg/mL', short: 'ACh 2 µg/mL', conc: 2, top: '2', tag: 'ACh' },
+      B: { label: 'Histamine 20 µg/mL', short: 'histamine 20 µg/mL', conc: 20, top: '20', tag: 'HIS' },
+      C: { label: '5-HT 10 µg/mL', short: '5-HT 10 µg/mL', conc: 10, top: '10', tag: '5-HT' }
+    };
+    const KEYS = ['A', 'B', 'C'];
+    // the truth the student is measuring, hidden from the page, a little different every attempt.
+    // pD2 values are for the guinea-pig ileum: acetylcholine the most potent, histamine the least.
+    let TRUTH = null;
+    function newTruth() {
+      TRUTH = {
+        A: { pd2: +(7.10 + Math.random() * 0.30).toFixed(2), ia: 1 },
+        B: { pd2: +(6.05 + Math.random() * 0.30).toFixed(2), ia: 1 },
+        // 5-HT acts indirectly, through the myenteric plexus, and cannot reach the full contraction
+        C: { pd2: +(6.60 + Math.random() * 0.30).toFixed(2), ia: +(0.62 + Math.random() * 0.10).toFixed(2) }
+      };
+    }
+    newTruth();
+    const EMAX = 56, HILL = 1.3;
+    const ec50Ug = k => Math.pow(10, -TRUTH[k].pd2) * DRUGS[k].mw * 1000;     // mol/L -> µg/mL
+    const ugToM = (k, u) => u * 1e-3 / DRUGS[k].mw;
+    const sci = (v, d = 2) => { if (!isFinite(v) || v <= 0) return '—'; const e = Math.floor(log10(v)); return `${(v / Math.pow(10, e)).toFixed(d)}×10${sup(e)}`; };
+    const sup = n => String(n).replace('-', '⁻').replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
+
+    let S = null;
+    function freshState() {
+      return Object.assign({
+        t: 0, station: 1, sel: null, warned: {}, _sceneV: 0,
+        nb: {}, notes: { valid: '' },
+        run: 'A', runs: { A: { started: 0 }, B: { started: 0 }, C: { started: 0 } }, calc: {}
+      }, PB.fresh(), IB.fresh(), DB.fresh());
+    }
+
+    // ---------------------------------------------------------------- the solutions bench
+    PB.cfg = {
+      station: 1, pss: 'Tyrode', litres: PSS_L, rx: RX, order: SALT_ORDER, lastSalt: 'CaCl2',
+      stocks: [
+        { name: 'ACETYLCHOLINE', sub: 'chloride', strength: '1 mg/mL', note: '(as the base, made up fresh)', conc: 1000, units: 'µg/mL', shelf: 'ACh stock' },
+        { name: 'HISTAMINE', sub: 'acid phosphate', strength: '1 mg/mL', note: '(as the base)', conc: 1000, units: 'µg/mL', shelf: 'Histamine stock' },
+        { name: '5-HYDROXY-', sub: 'tryptamine creatinine sulphate', strength: '1 mg/mL', note: '(as the base, kept dark)', conc: 1000, units: 'µg/mL', shelf: '5-HT stock' }
+      ],
+      tubes: TUBE_DEF, tubeMax: 15,
+      redraw: () => { drawDyn(); renderCtx(); }
+    };
+
+    // ---------------------------------------------------------------- the dissection
+    DB.cfg = {
+      station: 2,
+      animal: { name: 'Guinea pig', sub: 'Cavia porcellus, 450 g', note: 'starved 24 h, water allowed • humanely killed (CCSEA)' },
+      board: 'guinea pig',
+      coat: 'agouti', tail: false,
+      pss: 'Tyrode', pssReady: () => PB.ready(),
+      organ: 'ileum', pieceLen: '3 cm length', flush: true,
+      tools: { forceps: 'forceps', scissors: 'fine scissors', pins: 'dissecting pins', thread: 'cotton thread', syringe: 'syringe with blunt cannula' },
+      tissueBody: '#f0cfc4', tissueEdge: '#b4786b', tissueW: 11, dishW: 22,
+      openSay: 'Abdominal wall opened and laid back. The <b>caecum</b> of the guinea pig is enormous and fills the left half of the belly; follow it to the <b>ileocaecal junction</b> and the <b>ileum</b> runs away from it. Take a length at least 10 cm above the junction: the last few centimetres are unreliable.',
+      dishSay: 'Ileum in Tyrode. Trim the mesentery, flush the lumen clear with a syringe of warm Tyrode, cut a 3 cm length and tie a thread to each end.',
+      dishHint: 'Close-up of the dish. Scissors to trim the mesentery, syringe to flush the lumen, then scissors for the 3 cm length; cotton thread at each end.',
+      mesSay: 'Mesentery trimmed away close to the gut wall.',
+      mesForceps: 'Holding the gut by its mesentery: the wall itself is not squeezed.',
+      mesHow: 'Scissors: cut the mesentery away close to the gut without nicking the wall.',
+      findHow: 'Move the coils of gut with the forceps, follow the great caecum to the ileocaecal junction, then cut a length of ileum well above it.',
+      findTg: () => S.gp.found ? ['ileum'] : ['gut'],
+      endLabels: ['oral end', 'anal end'],
+      dishD: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [562, 200], [658, 236], [728, 283]]],
+      dishDCut: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [521, 198], [575, 209], [622, 226]]],
+      dishPhoto: { name: 'organ-gp-ileum', trimmed: 'organ-gp-ileum-trim', organOnly: true, x: 200, y: 162, w: 556, h: 187 },
+      pieceAt: [420, 430, 540],
+      // The board is the real dissection, plate by plate: nothing of the animal is drawn.
+      viscera: () => '',
+      visceraOver: g => {
+        if (!g.found) return tag(500, 300, 'coils of gut and the great caecum: move them aside', '#7c2d12');
+        if (g.excised) return tag(500, 330, 'length of ileum taken', '#7c2d12');
+        return tag(446, 330, 'caecum', '#7c2d12') + tag(560, 300, 'ileum', '#9d174d') + tag(500, 392, 'colon', '#5b5a1a');
+      },
+      visceraHot: g => {
+        let s = `<rect class="hot" data-act="gut" x="458" y="236" width="84" height="100" fill="#fff" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="caecum" cx="452" cy="330" rx="24" ry="20" fill="#fff" opacity="0"/>`;
+        if (g.found && !g.excised) s += `<path class="hot" data-act="ileum" d="M532 318 C544 302 552 292 560 286" fill="none" stroke="#fff" stroke-width="20" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="colon" cx="500" cy="382" rx="18" ry="14" fill="#fff" opacity="0"/>`;
+        return s;
+      },
+      organAct: function (a, arg, g) {
+        if (a === 'gut') {
+          if (g.tool === 'scissors') { say('⚠ Do not cut blindly into the coils: move them with the blunt forceps until you can see the caecum.', true); return; }
+          if (g.tool !== 'forceps') { say('Pick up the blunt forceps to move the gut.', true); return; }
+          if (!g.found) { g.found = true; beep('ok'); say('Coils moved aside. The <b>caecum</b> is the great sacculated pouch filling the left half of the belly — in a guinea pig it may hold a tenth of the body weight. Follow it to the <b>ileocaecal junction</b>: the <b>ileum</b> is the narrow loop running into it.'); }
+          else say('The coils are held aside; the caecum and the ileum are both in view.');
+        }
+        else if (a === 'caecum') say(g.tool === 'scissors' ? '⚠ That is the caecum, not the ileum. It is the landmark, not the tissue.' : 'Caecum: the landmark. Follow it to the junction and take the ileum at least 10 cm above it.', g.tool === 'scissors');
+        else if (a === 'colon') say('Colon: thicker walled and sacculated, with faecal pellets forming in it. Not the tissue for this bath.');
+        else if (a === 'ileum') {
+          if (g.tool === 'forceps') { say('Terminal ileum: thin walled and translucent, with its mesentery fanning out. Its longitudinal muscle carries muscarinic M₃ receptors, its own H₁ receptors, and a myenteric plexus through which 5-HT acts indirectly — three receptors on one strip, which is what makes this the classical tissue for comparing agonists.'); return; }
+          if (g.tool !== 'scissors') { say('Use the scissors to cut the length of ileum free.', true); return; }
+          if (g.excised) { say('A length of ileum is already out. Take it to the dish.', true); return; }
+          if (!g.found) { say('Find the caecum and the ileocaecal junction first.', true); return; }
+          g.excised = true; g.seg = 'distal'; beep('ok');
+          say('Cut about 10 cm of ileum free, well above the ileocaecal junction, and lift it into the dish of Tyrode. Keep the oral end marked: the gut only contracts properly one way up.');
+        }
+      }
+    };
+
+    // ---------------------------------------------------------------- the organ bath
+    IB.cfg = {
+      station: 3, mixStation: 1,
+      pss: 'Tyrode', tissue: 'ileum', units: 'µg/mL',
+      tempLo: 36, tempHi: 38, load: 0.5, spontF: 0.22, spasmF: 0.2,
+      driftT: 3600 * 10,                   // three whole curves have to come off one preparation
+      tempNote: 'Guinea-pig ileum in Tyrode: 37 °C. Below 32 °C the gut will hardly answer at all.',
+      // each agonist has its own potency and its own ceiling: 5-HT acts through the plexus and is partial
+      ec50: ec50Ug('A'), hill: HILL, emax: EMAX, tubePx: 5,
+      ec50For: src => ec50Ug(DRUGS[src] ? src : 'A'),
+      emaxFor: src => EMAX * (DRUGS[src] ? TRUTH[src].ia : 1),
+      tubes: KEYS.map(k => ({ k, top: TUBE_DEF[k].top, sub: TUBE_DEF[k].tag, label: `tube ${k} (${TUBE_DEF[k].short})` })),
+      tubeVol: k => PB.tubeVol(k),
+      tubeConc: k => PB.tubeConc(k),
+      tubeMixed: k => PB.tubeMixed(k),
+      tubeLabel: k => TUBE_DEF[k].conc,
+      tubeTake: (k, v) => PB.tubeTake(k, v),
+      tyrode: { left: () => PB.left(), take: q => PB.take(q) },
+      pssQuality: () => PB.quality(),
+      onInject: r => curveOnInject(r),
+      redraw: () => refreshHints()
+    };
+  </script>
+  <script>
+    // ================================================================ routing, context panel
+    function act(a, arg) {
+      if (S.station === 1) PB.act(a, arg);
+      else if (S.station === 2) DB.act(a, arg);
+      else IB.act(a, arg);
+      renderCtx(); drawDyn(); refreshChecklist();
+    }
+    function buildScene() {
+      if (!S) return;
+      $('scene').innerHTML = IB.DEFS + (S.station === 1 ? PB.scene() : S.station === 2 ? DB.scene() : IB.scene());
+      drawDyn();
+      if (S.station === 3) IB.onStation();
+      else { const sb = $('stripBox'); if (sb) sb.style.display = 'none'; }
+    }
+    function drawDyn() {
+      if (!S) return;
+      S._sceneV++;
+      if (S.station === 1) PB.dyn(); else if (S.station === 2) DB.dyn(); else IB.dyn(0);
+      refreshHints();
+    }
+    function renderCtx() {
+      if (!S) return;
+      const t = ['Solutions bench', 'Dissection: guinea-pig ileum', 'Organ bath & kymograph'][S.station - 1];
+      $('ctxTitle').textContent = t;
+      $('ctx').innerHTML = S.station === 1 ? PB.ctx() : S.station === 2 ? DB.ctx() : IB.ctx();
+      if (S.station === 3) IB.afterCtx();
+      renderPlan();
+    }
+
+    // ================================================================ the three curves
+    const num = v => { const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+    const recUg = r => (r.doseLabel || 0) / BATH_ML;                 // bath concentration, µg/mL
+    const recM = r => ugToM(r.src, recUg(r));
+    const drugRecs = k => S.recs.filter(r => r.src === k && r.closed);
+    const drugCount = k => drugRecs(k).filter(r => recUg(r) > 0).length;
+    const drugPts = k => drugRecs(k).filter(r => isFinite(num(r.sh)) && recUg(r) > 0)
+      .map(r => ({ x: log10(recM(r)), y: num(r.sh) })).sort((a, b) => a.x - b.x);
+    const curveDone = k => drugCount(k) >= 6;
+    const maxOf = k => { const p = drugPts(k); return p.length ? Math.max(...p.map(q => q.y)) : NaN; };
+
+    // changing over from one agonist to another needs a thorough wash and a rest
+    function curveOnInject(r) {
+      const prev = S.recs[S.recs.length - 2];
+      if (prev && prev.src !== r.src) {
+        // the engine has already reset washesSince for this dose, so count the washes from the log
+        const w = S.washLog.filter(t => t > prev.injT).length;
+        if (w < 3) r.flags.push(`agonist changed after only ${w} wash${w === 1 ? '' : 'es'}`);
+        const gap = S.t - prev.injT;
+        if (gap < 600) r.flags.push(`only ${fmtMS(gap)} before changing agonist`);
+        else r.flags = r.flags.filter(f => !/^gap /.test(f));       // that rest is the protocol, not a lapse
+      }
+      renderPlan();
+    }
+    function renderPlan() {
+      const box = $('planBox'); if (!box || !S) return;
+      box.innerHTML = `<p style="margin:0 0 6px">One preparation, <b>three agonists</b>, six graded doses of each.</p>
+        <table style="font-size:11px;border-collapse:collapse;width:100%">${KEYS.map(k => {
+          const n = drugCount(k), D = DRUGS[k];
+          return `<tr><td style="padding-right:6px;color:${D.colour};font-weight:700">${D.short}</td><td style="color:#64748b">${D.recep}</td><td class="mono" style="color:${n >= 6 ? '#047857' : '#64748b'}">${n}/6${n >= 6 ? ' ✓' : ''}</td></tr>`;
+        }).join('')}</table>
+        <p style="color:#64748b;margin:6px 0 0">Finish one agonist before starting the next. When you change over, wash the bath at least three times and leave the gut ten minutes to settle.</p>`;
+    }
+
+    // ================================================================ EC50, pD2, intrinsic activity
+    const valid = r => r.closed && IB.recValid(r);
+    // EC50 read off the student's own points at 50 % of THAT agonist's own maximum
+    function ec50Of(k) {
+      const p = drugPts(k), mx = maxOf(k);
+      if (p.length < 2 || !isFinite(mx)) return NaN;
+      const half = mx / 2;
+      for (let i = 1; i < p.length; i++) {
+        if (p[i - 1].y <= half && p[i].y >= half) {
+          const f = (half - p[i - 1].y) / (p[i].y - p[i - 1].y);
+          return Math.pow(10, p[i - 1].x + f * (p[i].x - p[i - 1].x));
+        }
+      }
+      return NaN;
+    }
+    const usedEc = k => { const v = num(S.calc['ec_' + k]); return isFinite(v) ? v : ec50Of(k); };
+    function calcTruths() {
+      const o = { ec: {}, pd2: {}, ia: {} };
+      const mA = maxOf('A');
+      KEYS.forEach(k => {
+        o.ec[k] = ec50Of(k);
+        o.pd2[k] = -log10(usedEc(k));
+        o.ia[k] = maxOf(k) / mA;
+      });
+      // the rank order the student's own pD2 values give
+      o.rank = KEYS.slice().filter(k => isFinite(num(S.calc['pd2_' + k]) || o.pd2[k]))
+        .sort((a, b) => (num(S.calc['pd2_' + b]) || o.pd2[b]) - (num(S.calc['pd2_' + a]) || o.pd2[a]));
+      return o;
+    }
+
+    // ---------------------------------------------------------------- notebook
+    const rel = (v, p, fl = 0) => Math.max(Math.abs(v) * p, fl);
+    function cellTruth(k) {
+      if (k[0] === 'r') {
+        const r = S.recs.find(x => x.n === +k[1]); if (!r) return [NaN, 0];
+        if (k[2] === 'd') return [r.doseLabel, rel(r.doseLabel, 0.02, 0.002)];
+        if (k[2] === 'h') return [r.peak, 1];
+      }
+      return [NaN, 0];
+    }
+    function cellVal(k) {
+      if (k[0] === 'r') { const r = S.recs.find(x => x.n === +k[1]); return r ? (k[2] === 'd' ? r.sd : r.sh) : ''; }
+      return '';
+    }
+    const cellClass = k => { const [v, tol] = cellTruth(k); return chk(cellVal(k), v, tol); };
+    const nb = key => cellClass(key.split(':')) === 'ok-in';
+    function markNotebook() {
+      document.querySelectorAll('#nbBody input').forEach(i => {
+        const k = (i.dataset.k || '').split(':'); if (!k[0]) return;
+        const c = cellClass(k); if (i.className !== c) i.className = c;
+      });
+    }
+    function nbSet(key, v) {
+      const k = key.split(':'); v = v.trim();
+      if (k[0] === 'r') { const r = S.recs.find(x => x.n === +k[1]); if (r) r[k[2] === 'd' ? 'sd' : 'sh'] = v; }
+      markNotebook(); refreshChecklist();
+    }
+    const cell = (key, w = 62) => `<input data-k="${key}" class="${cellClass(key.split(':'))}" value="${cellVal(key.split(':')) || ''}" style="width:${w}px" onchange="nbSet('${key}',this.value)">`;
+    const drugChip = r => { const D = DRUGS[r.src]; return D ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-weight:700;color:#fff;background:${D.colour}">${D.short}</span>` : '—'; };
+    function renderNotebook() {
+      if (!S) return;
+      $('nbBody').innerHTML = S.recs.length ? S.recs.map(r => `<tr>
+        <td class="mono"><b>${r.n}</b></td>
+        <td style="text-align:left">${IB.srcName(r.src)}</td>
+        <td class="mono">${r.vol.toFixed(2)}</td>
+        <td>${drugChip(r)}</td>
+        <td>${cell(`r:${r.n}:d`)}</td>
+        <td>${r.closed ? cell(`r:${r.n}:h`) : '<span style="color:#92400e">recording&hellip;</span>'}</td>
+        <td style="text-align:left">${r.flags.length ? r.flags.map(f => `<span class="flag">${f}</span>`).join(' ') : (r.closed ? '<span style="color:#047857">ok</span>' : '')}</td></tr>`).join('')
+        : `<tr><td colspan="7" style="color:#64748b;padding:8px">No doses yet. Set the bath up at station 3, equilibrate, then take the three agonists one at a time.</td></tr>`;
+      $('nbCalc').innerHTML = KEYS.map(k => {
+        const p = drugPts(k);
+        return `<b style="color:${DRUGS[k].colour}">${DRUGS[k].short}</b>: ${p.length ? p.map(q => fx(q.y, 1)).join(', ') + ' mm' : '&mdash;'}`;
+      }).join(' &nbsp;&bull;&nbsp; ') + ` &nbsp;&bull;&nbsp; <span style="color:#64748b">EC&#8325;&#8320;, pD&#8322; and intrinsic activity are on the observation sheet</span>`;
+      markNotebook();
+    }
+    function onRecordClosed(r) { renderNotebook(); refreshChecklist(); }
+  </script>
+  <script>
+    // ================================================================ protocol checklist
+    const recsDone = () => S.recs.length > 0 && S.recs.every(r => !r.closed || (nb(`r:${r.n}:d`) && nb(`r:${r.n}:h`)));
+    const allCurves = () => KEYS.every(curveDone);
+    const ecDone = () => allCurves() && KEYS.every(k => { const t = ec50Of(k), v = num(S.calc['ec_' + k]); return isFinite(t) && isFinite(v) && v > 0 && Math.abs(log10(v) - log10(t)) <= 0.08; });
+    const pd2Done = () => allCurves() && KEYS.every(k => { const t = -log10(usedEc(k)), v = num(S.calc['pd2_' + k]); return isFinite(t) && isFinite(v) && Math.abs(v - t) <= 0.08; });
+    const iaDone = () => { const o = calcTruths(); return allCurves() && KEYS.every(k => { const v = num(S.calc['ia_' + k]); return isFinite(o.ia[k]) && isFinite(v) && Math.abs(v - o.ia[k]) <= 0.06; }); };
+    window.STEPS = [].concat(
+      PB.steps(),
+      DB.steps(),
+      IB.steps().map(x => Object.assign(x, { g: 'Organ bath' })),
+      [
+        { g: 'The curves', st: 3, t: () => `Acetylcholine: six graded doses (${drugCount('A')}/6)`, done: () => curveDone('A'), how: () => `Tube A is 2 µg/mL — acetylcholine is the most potent of the three, so it is made up five times weaker. Work up in roughly half-log steps: 0.01, 0.03, 0.1, 0.3, 0.6 and 1.0 mL, each with 30 s contact, two washes and the next dose ${fmtMS(CYCLE_S)} after the last. The curve must run from almost nothing to a plateau.`, tg: () => IB.doseTg() },
+        { g: 'The curves', st: 3, t: () => `Histamine: six graded doses (${drugCount('B')}/6)`, done: () => curveDone('B'), how: 'Tube B is 20 µg/mL — ten times stronger than the acetylcholine tube, because histamine is about ten times less potent here. The same six volumes will do, and the curve should again reach a plateau. Wash three times and leave the gut ten minutes before changing over.', tg: () => IB.doseTg() },
+        { g: 'The curves', st: 3, t: () => `5-HT: six graded doses (${drugCount('C')}/6)`, done: () => curveDone('C'), how: 'Tube C is 10 µg/mL. The same six volumes again. 5-HT contracts the ileum indirectly, through the myenteric plexus; watch whether it can reach the same height as acetylcholine.', tg: () => IB.doseTg() },
+        { g: 'Analysis', st: 0, t: 'Dose and height for every response', done: recsDone, how: 'Dose = volume × the strength of that tube. Drag the ruler on the record and read each height in mm.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'EC₅₀ of each agonist', done: ecDone, how: 'On the observation sheet, read off the molar concentration that gave half of that agonist’s own maximum.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'pD₂ = −log EC₅₀ for each agonist', done: pd2Done, how: 'Take the negative logarithm of each EC₅₀ in mol/L.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'Intrinsic activity of each agonist', done: iaDone, how: 'Divide each agonist’s own maximum by the maximum acetylcholine reached. A full agonist gives 1.', tg: () => [] }
+      ]
+    );
+
+    // ================================================================ observation sheet
+    function calcSet(id, v) { S.calc[id] = v.trim(); renderObservation(); refreshChecklist(); }
+    const ck = (v, truth, tolAbs, tolRel = 0) => { if (v === '' || v === undefined || !isFinite(truth)) return ''; const x = +v; return isFinite(x) && Math.abs(x - truth) <= Math.max(tolAbs, Math.abs(truth) * tolRel) ? 'ok-in' : 'bad-in'; };
+    const ckLog = (v, truth, tol) => { if (v === '' || v === undefined || !isFinite(truth) || truth <= 0) return ''; const x = +v; return isFinite(x) && x > 0 && Math.abs(log10(x) - log10(truth)) <= tol ? 'ok-in' : 'bad-in'; };
+    function renderObservation() {
+      if (!S) return;
+      const C = S.calc, o = calcTruths(), mA = maxOf('A');
+      $('obsSub').textContent = `Guinea-pig ileum in Tyrode at ${fx(S.heat.set, 1)} °C • ${S.recs.filter(r => r.closed).length} responses recorded • values come from your notebook`;
+      const rows = [];
+      KEYS.forEach(k => drugPts(k).forEach(p => rows.push([
+        DRUGS[k].short, sci(Math.pow(10, p.x)), fx(p.x, 2), fx(p.y, 1),
+        isFinite(mA) ? fx(p.y / mA * 100, 0) : '&mdash;'])));
+      $('curveBox').innerHTML = `<div class="px-3 py-2 text-xs font-bold text-white" style="background:#7e13b5">Every response, agonist by agonist</div>`
+        + tableHTML(['Agonist', '[agonist] mol/L', 'log[agonist]', 'Height mm', '% of the ACh maximum'], rows.length ? rows : [['&mdash;', '&mdash;', '&mdash;', '&mdash;', '&mdash;']]);
+      const row = k => {
+        const t = ec50Of(k), tp = -log10(usedEc(k)), D = DRUGS[k];
+        return `<tr><td style="color:${D.colour};font-weight:700">${D.short}</td><td style="text-align:left">${D.drug}</td><td style="text-align:left">${D.recep}</td>
+          <td class="mono">${isFinite(maxOf(k)) ? fx(maxOf(k), 1) : '&mdash;'}</td>
+          <td><input id="ec_${k}" class="obs-in ${ckLog(C['ec_' + k], t, 0.08)}" value="${C['ec_' + k] || ''}" onchange="calcSet('ec_${k}',this.value)"></td>
+          <td><input id="pd2_${k}" class="obs-in ${ck(C['pd2_' + k], tp, 0.08)}" value="${C['pd2_' + k] || ''}" onchange="calcSet('pd2_${k}',this.value)"></td>
+          <td><input id="ia_${k}" class="obs-in ${ck(C['ia_' + k], o.ia[k], 0.06)}" value="${C['ia_' + k] || ''}" onchange="calcSet('ia_${k}',this.value)"></td></tr>`;
+      };
+      $('ecBox').innerHTML = `<div class="px-3 py-2 text-xs font-bold text-white" style="background:#0f766e">EC&#8325;&#8320;, pD&#8322; and intrinsic activity</div>`
+        + `<table class="obs-table w-full text-[11px] text-center"><thead><tr><th></th><th>Agonist</th><th>Receptor</th><th>Own max (mm)</th><th>EC&#8325;&#8320; (mol/L)</th><th>pD&#8322;</th><th>Intrinsic activity</th></tr></thead><tbody class="font-mono">`
+        + KEYS.map(row).join('') + `</tbody></table>`
+        + `<div class="px-3 py-1.5 text-[11px] bg-slate-50 border-t">Each EC&#8325;&#8320; is read at <b>50 % of that agonist&rsquo;s own maximum</b>, because potency and maximal effect are separate things. Intrinsic activity compares the maxima: acetylcholine is taken as 1.</div>`;
+      $('calcBox').innerHTML = `<div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-2">What the two numbers mean</div>
+        <p class="text-[11px] text-slate-600 mb-1 font-mono">pD&#8322; = &minus;log&#8321;&#8320; EC&#8325;&#8320; &nbsp;&bull;&nbsp; intrinsic activity &alpha; = E&#8344;&#8336;&#8339; (agonist) / E&#8344;&#8336;&#8339; (acetylcholine)</p>
+        <p class="text-[11px] text-slate-600 mb-2">pD&#8322; measures <b>potency</b>: how little of the drug is needed, which depends on affinity for the receptor. Intrinsic activity measures <b>efficacy</b>: how much the drug can make the tissue do once it is there. A drug can be potent and still partial. The two are read from the same curve but from different parts of it &mdash; potency from its position along the x-axis, efficacy from its height.</p>
+        <div class="calc-row" style="border-top:1px solid #e2e8f0;padding-top:6px"><span><b>Rank order of potency</b> (most potent first, e.g. ACh &gt; 5-HT &gt; histamine)</span>
+          <input id="rankIn" class="obs-in" style="width:180px" value="${C.rankIn || ''}" onchange="calcSet('rankIn',this.value)"></div>`;
+      const series = KEYS.map(k => ({ name: `${DRUGS[k].short} (${DRUGS[k].drug})`, color: DRUGS[k].colour,
+        pts: drugPts(k).map(p => [+p.x.toFixed(3), +(isFinite(mA) ? p.y / mA * 100 : p.y).toFixed(1)]) })).filter(z => z.pts.length);
+      lineChart('chartDrc', { xLabel: 'log₁₀ [agonist] (mol/L)', yLabel: '% of the acetylcholine maximum', yMin: 0, series, hlines: [{ y: 50, color: '#cbd5e1', label: '50 %' }], empty: 'Record the acetylcholine curve first' });
+      const bars = KEYS.filter(k => isFinite(o.pd2[k])).map(k => ({ label: DRUGS[k].short, v: +o.pd2[k].toFixed(2), color: DRUGS[k].colour }));
+      barChart('chartPd2', { yLabel: 'pD₂', bars, empty: 'Work out an EC₅₀ for each agonist' });
+      const inf = $('lblInference'), det = $('lblInferenceDetail');
+      const got = KEYS.every(k => isFinite(num(C['pd2_' + k])));
+      if (!got) { inf.innerText = 'Pending'; det.innerText = 'Record all three curves, read off each EC50 at half of that agonist’s own maximum and take its negative logarithm.'; return; }
+      const mine = KEYS.slice().sort((a, b) => num(C['pd2_' + b]) - num(C['pd2_' + a]));
+      const err = KEYS.map(k => num(C['pd2_' + k]) - TRUTH[k].pd2);
+      const worst = Math.max(...err.map(Math.abs));
+      const iaC = num(C.ia_C);
+      inf.innerText = `pD₂: acetylcholine ${fx(num(C.pd2_A), 2)} • 5-HT ${fx(num(C.pd2_C), 2)} • histamine ${fx(num(C.pd2_B), 2)}`;
+      det.innerText = `On this one strip of ileum the order of potency is ${mine.map(k => DRUGS[k].short).join(' > ')}: acetylcholine needs the least, histamine the most, and the three differ by about a log unit each, which is why a log scale is the only sensible way to draw them. Your figures are within ${fx(worst, 2)} of the values this preparation was built on. Potency is not the whole story: ${isFinite(iaC) && iaC < 0.85 ? `5-HT reached only ${fx(iaC * 100, 0)} % of the acetylcholine maximum, so its intrinsic activity is about ${fx(iaC, 2)} and it is a partial agonist here` : 'look again at how high each curve climbed before calling them all full agonists'}. That is because 5-HT does not act on the muscle itself but on 5-HT₃ receptors of the myenteric plexus, releasing acetylcholine indirectly — an indirect agonist can be potent and still never produce the full contraction. Acetylcholine and histamine act straight on the muscle, on M₃ and H₁ receptors, and both are full agonists.`;
+    }
+    function buildResults() {
+      const cells = [...document.querySelectorAll('#nbBody input')].map(i => i.className);
+      const o = calcTruths();
+      return {
+        rows: [['Preparation', `Guinea-pig ileum, Tyrode ${fx(S.heat.set, 1)} °C, 0.5 g load`],
+          ['Solution made', PB.ready() ? `Tyrode ${PSS_L} L, batch ${S.flask.batch}` : 'not prepared'],
+          ['Curves recorded', `${KEYS.filter(curveDone).length} / 3`]]
+          .concat(KEYS.map(k => [`${DRUGS[k].short}: EC50 / pD2 / α`,
+            `${isFinite(o.ec[k]) ? sci(o.ec[k]) + ' M' : '--'} / ${S.calc['pd2_' + k] || '--'} / ${S.calc['ia_' + k] || '--'}`]))
+          .concat([['Rank order given', S.calc.rankIn || '--'],
+            ['Faulty records', String(S.recs.filter(r => r.closed && !valid(r)).length)],
+            ['Notebook cells right', `${cells.filter(c => c === 'ok-in').length} / ${cells.length}`]]),
+        text: 'pD2 is the negative logarithm of the molar concentration of an agonist that produces half of its own maximal effect, and it is the standard measure of potency on an isolated tissue: a bigger pD2 means less drug is needed. It says nothing about how large that maximum is, which is what intrinsic activity measures, and the guinea-pig ileum shows the difference plainly because 5-HT acts on it indirectly. Three things make this a fair comparison: the three curves come from one piece of tissue, so the same number of receptors and the same lever are behind all of them; each curve is given in ascending order on a fixed cycle, so run-down is spread evenly; and the gut is washed thoroughly and rested when the agonist is changed, because histamine given on top of unwashed acetylcholine would read as a response to histamine that it never produced. The ileum also becomes refractory if doses follow too quickly, which is why the three-minute cycle is kept throughout.'
+      };
+    }
+  </script>
+  <script>
+    // ================================================================ viva, restart, init
+    window.MCP_PROBE = function () { const e = document.getElementById('pd2_A'); return { given: e ? e.value : (S ? (S.calc.pd2_A || '') : ''), truth: TRUTH.A.pd2, kind: 'number', tol: 0.2 }; };
+    const QUIZ = [
+      { q: 'pD₂ is defined as:', o: ['The negative logarithm of the molar EC₅₀ of an agonist', 'The dose giving the maximum response', 'The negative logarithm of the antagonist concentration', 'The slope of the log dose–response curve'], a: 0 },
+      { q: 'A drug with a pD₂ of 7 compared with one of 6 is:', o: ['Ten times more potent', 'Ten times less potent', 'Equally potent', 'Twice as potent'], a: 0 },
+      { q: 'Intrinsic activity measures:', o: ['How large a maximum the drug can produce, taken against a full agonist', 'How little drug is needed', 'How tightly the drug binds', 'How quickly the drug acts'], a: 0 },
+      { q: '5-HT contracts the guinea-pig ileum mainly by:', o: ['Acting on 5-HT₃ receptors of the myenteric plexus and releasing acetylcholine', 'Acting straight on muscarinic receptors', 'Releasing histamine from mast cells', 'Opening voltage-gated calcium channels in the muscle'], a: 0 },
+      { q: 'Acetylcholine contracts this tissue through:', o: ['Muscarinic M₃ receptors on the smooth muscle', 'Nicotinic receptors on the muscle', 'H₁ receptors', 'α₁ adrenoceptors'], a: 0 },
+      { q: 'Each EC₅₀ is read at half of that agonist’s OWN maximum because:', o: ['Potency and maximal effect are separate properties, and a partial agonist never reaches the full height', 'It is easier to read', 'The curves have different slopes', 'The tissue runs down'], a: 0 },
+      { q: 'The guinea-pig ileum is chosen for comparing agonists because:', o: ['One strip carries muscarinic, histamine and 5-HT receptors and answers all three', 'It is the cheapest tissue', 'It never runs down', 'It contracts without any drug'], a: 0 },
+      { q: 'Why is the bath washed three times and the tissue rested when the agonist is changed?', o: ['So that none of the previous agonist is left to add to the next response', 'To cool the bath', 'To refill the reservoir', 'To reset the kymograph'], a: 0 },
+      { q: 'A log scale is used on the x-axis because:', o: ['The three agonists differ in potency by whole orders of magnitude and the curve becomes sigmoid', 'It makes the line straight everywhere', 'Concentrations cannot be plotted otherwise', 'It removes the need for a control'], a: 0 },
+      { q: 'If doses are given too close together the ileum:', o: ['Becomes refractory and the later responses are falsely small', 'Responds more strongly', 'Stops beating', 'Changes receptor type'], a: 0 },
+      { q: '5-HT solutions are kept in the dark because:', o: ['5-HT is oxidised and broken down by light', 'It is explosive', 'It stains the glassware', 'Light raises its pH'], a: 0 },
+      { q: 'An agonist with high potency but an intrinsic activity of 0.6 is:', o: ['A partial agonist', 'A full agonist', 'A competitive antagonist', 'An inverse agonist'], a: 0 }
+    ];
+    QUIZ.forEach(q => { const right = q.o[q.a]; q.o = shuffle(q.o); q.a = q.o.indexOf(right); });
+    function newExperiment() {
+      newTruth();
+      S = freshState();
+      goStation(1); renderNotebook(); renderPlan(); refreshChecklist();
+      say('Fresh bench, a new guinea pig and fresh ampoules of all three agonists. Start by making up the Tyrode solution.');
+    }
+    function frame(dt, dtR) {
+      IB.frame(dt, dtR);
+      const c = $('labClock'); if (c) c.textContent = fmtHMS(S.t);
+      if (S.station === 2 && S.gp.view === 'dish' && S.t - S.gp.flushT < 8) DB.dyn();
+      if ((frame._n = (frame._n || 0) + 1) % 12 === 0) refreshChecklist();
+    }
+    function init() {
+      S = freshState();
+      const svg = $('scene');
+      svg.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const [a, a0] = t.dataset.act.split(':'); act(a, a0 !== undefined && /^-?\d+$/.test(a0) ? +a0 : a0); });
+      svg.addEventListener('pointerdown', e => DB.down(e));
+      svg.addEventListener('pointermove', e => DB.move(e));
+      window.addEventListener('pointerup', () => DB.up());
+      goStation(1); renderNotebook(); renderPlan(); refreshChecklist();
+      say('pD₂ values of three agonists. Station 1: weigh out the salts, make up two litres of Tyrode solution, then dilute each of the three drug stocks into its own tube.');
+      startLoop((dt, dtR) => frame(dt, dtR));
+      const _sw = switchTab; window.switchTab = function (id) { _sw(id); if (id === 'experiment') { buildScene(); renderNotebook(); renderPlan(); } if (id === 'observation') renderObservation(); };
+    }
+  </script>
+  <script src="../assets/js/viva.js"></script>
+  <script src="../assets/js/bench-fit.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Modules{% endblock %}
-{% block meta_description %}Browse XPRISM virtual pharmacology modules for B.Pharm and M.Pharm: in-vivo, isolated tissue, bioassay, neurobehavioural, molecular and clinical practicals.{% endblock %}
+{% block meta_description %}Browse XPRISM virtual pharmacology modules for B.Pharm and M.Pharm, grouped as foundations, isolated tissue, in-vivo and in-vitro experiments.{% endblock %}
 {% block content %}
 <section class="xh-cat-head">
   <div>
@@ -30,37 +30,29 @@
 
 <div class="xh-filterbar">
   <div class="xh-filtergroups">
+    <div id="catFilters" class="xh-filters" role="group" aria-label="Filter by group">
+      <button data-cat="all" aria-pressed="true" class="catBtn">All groups</button>
+      {% for s in sections %}{% if s.items %}<button data-cat="{{ s.cat }}" aria-pressed="false" class="catBtn">{{ s.cat }}</button>{% endif %}{% endfor %}
+    </div>
     <div id="lvlFilters" class="xh-filters" role="group" aria-label="Filter by level">
       <button data-level="all" aria-pressed="true" class="catBtn">All levels</button>
-      {% for l in levels %}<button data-level="{{ l.level }}" aria-pressed="false" class="catBtn">{{ l.level }}</button>{% endfor %}
-    </div>
-    <div id="catFilters" class="xh-filters" role="group" aria-label="Filter by category">
-      <button data-cat="all" aria-pressed="true" class="catBtn">All categories</button>
-      {% for s in sections %}{% if s.items %}<button data-cat="{{ s.cat }}" aria-pressed="false" class="catBtn">{{ s.cat }}</button>{% endif %}{% endfor %}
+      {% for l in levels %}<button data-level="{{ l }}" aria-pressed="false" class="catBtn">{{ l }}</button>{% endfor %}
     </div>
   </div>
   <input id="search" placeholder="Search experiments, drugs, apparatus…" class="w-64 max-w-full bg-white border border-slate-300 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500" aria-label="Search experiments">
 </div>
 
-{% for l in levels %}
-<section class="xh-level levelSection" data-level="{{ l.level }}">
+{% for s in sections %}{% if s.items %}
+<section class="xh-level catSection" data-cat="{{ s.cat }}">
   <div class="xh-level-head">
-    <div><h2>{{ l.level }}</h2><p>{{ l.sub }}</p></div>
-    <span class="mono text-[11px] text-slate-500 shrink-0">{{ l.n }} experiment{{ l.n|pluralize }}</span>
+    <div><h2>{{ s.name }}</h2><p>{{ s.sub }}</p></div>
+    <span class="mono text-[11px] text-slate-500 shrink-0">{% with last=s.items|last %}Exp {{ s.items.0.no|stringformat:"02d" }}–{{ last.no|stringformat:"02d" }}{% endwith %} • {{ s.items|length }} experiment{{ s.items|length|pluralize }}</span>
   </div>
-  {% for s in l.groups %}
-  <div class="pt-4 catSection" data-cat="{{ s.cat }}">
-    <div class="flex items-end justify-between gap-3 mb-3">
-      <div><h3 class="xh-subhead">{{ s.name }}</h3><p class="text-xs text-slate-500">{{ s.sub }}</p></div>
-      <span class="mono text-[11px] text-slate-500 shrink-0">{{ s.items|length }} experiment{{ s.items|length|pluralize }}</span>
-    </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {% for e in s.items %}{% include 'lab/_exp_card.html' %}{% endfor %}
-    </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-4">
+    {% for e in s.items %}{% include 'lab/_exp_card.html' %}{% endfor %}
   </div>
-  {% endfor %}
 </section>
-{% endfor %}
+{% endif %}{% endfor %}
 <p id="noMatch" class="hidden text-sm text-slate-500 text-center py-16">No experiments match your search.</p>
 {% endblock %}
 {% block scripts %}
@@ -70,14 +62,10 @@
     const q = document.getElementById('search');
     function apply() {
       const t = q.value.trim().toLowerCase(); let shown = 0;
-      document.querySelectorAll('.levelSection').forEach(ls => {
-        let inLevel = 0;
-        ls.querySelectorAll('.catSection').forEach(sec => {
-          let n = 0;
-          sec.querySelectorAll('.expCard').forEach(c => { const ok = (level === 'all' || ls.dataset.level === level) && (cat === 'all' || sec.dataset.cat === cat) && (!t || c.dataset.text.includes(t)); c.style.display = ok ? '' : 'none'; if (ok) n++; });
-          sec.style.display = n ? '' : 'none'; inLevel += n;
-        });
-        ls.style.display = inLevel ? '' : 'none'; shown += inLevel;
+      document.querySelectorAll('.catSection').forEach(sec => {
+        let n = 0;
+        sec.querySelectorAll('.expCard').forEach(c => { const ok = (cat === 'all' || sec.dataset.cat === cat) && (level === 'all' || c.dataset.level === level) && (!t || c.dataset.text.includes(t)); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+        sec.style.display = n ? '' : 'none'; shown += n;
       });
       document.getElementById('noMatch').classList.toggle('hidden', shown > 0);
     }

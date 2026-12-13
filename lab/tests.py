@@ -58,8 +58,8 @@ class Base(TestCase):
         cls.batch.faculty.add(cls.fac)
         Enrollment.objects.create(batch=cls.batch, student=cls.st)
         Enrollment.objects.create(batch=cls.batch, student=cls.st2)
-        cls.e18 = Experiment.objects.get(no=18)
-        cls.e14 = Experiment.objects.get(no=14)
+        cls.e18 = Experiment.objects.get(no=24)
+        cls.e14 = Experiment.objects.get(no=17)
         cls.a = Assignment.objects.create(batch=cls.batch, experiment=cls.e18, due_at=timezone.now() + timezone.timedelta(days=3), max_marks=10, max_attempts=2, created_by=cls.fac)
 
     def login(self, u):
@@ -76,7 +76,7 @@ class PublicTests(Base):
         self.assertContains(r, settings.LEGAL['grievance_email'])
 
     def test_visitors_must_sign_in_for_every_experiment(self):
-        r = self.client.get(Experiment.objects.get(no=1).url)
+        r = self.client.get(Experiment.objects.get(no=27).url)
         self.assertEqual(r.status_code, 302)
         self.assertIn('/accounts/login/', r['Location'])
         self.assertContains(self.client.get('/'), 'Start free trial')
@@ -98,7 +98,7 @@ class PublicTests(Base):
         self.assertContains(home, 'class="expCard', count=6)
         self.assertContains(self.client.get('/modules/'), 'class="expCard', count=64)
         docs = self.client.get('/documentation/')
-        self.assertContains(docs, 'id="exp-18"')
+        self.assertContains(docs, 'id="exp-24"')
         self.assertContains(docs, 'Exam mode')
 
     def test_no_semester_terms_in_the_lab(self):
@@ -108,17 +108,16 @@ class PublicTests(Base):
             self.assertNotRegex(self.client.get(url).content.decode(), r'(?i)semester|\bsem\s+v', url)
 
     def test_pcr_module_is_catalogued_and_marks_the_fold_change(self):
-        e = Experiment.objects.get(no=26)
-        self.assertEqual(e.category, 'Molecular biology')
-        self.assertContains(self.client.get('/modules/'), 'xh-tag-mol')
+        e = Experiment.objects.get(no=64)
+        self.assertEqual(e.category, 'In-vitro')
         self.login(self.st)
         r = self.client.get(e.url)
         self.assertContains(r, 'Polymerase Chain Reaction')
         self.assertContains(r, 'trueFold()')
 
     def test_mtt_module_is_catalogued_and_marks_the_ic50(self):
-        e = Experiment.objects.get(no=27)
-        self.assertEqual(e.category, 'Cell culture')
+        e = Experiment.objects.get(no=62)
+        self.assertEqual(e.category, 'In-vitro')
         self.assertContains(self.client.get('/modules/'), 'xh-tag-cell')
         self.login(self.st)
         r = self.client.get(e.url)
@@ -126,61 +125,110 @@ class PublicTests(Base):
         self.assertContains(r, 'trueIC50()')
 
     def test_maze_modules_are_catalogued_and_mark_the_unknown(self):
-        modules = self.client.get('/modules/')
-        self.assertContains(modules, 'xh-tag-neuro', count=7)
-        self.assertContains(modules, 'Neurobehavioural experiments')
         self.login(self.st)
-        for no, title in ((28, 'Y-Maze'), (29, 'Radial Arm Maze'), (30, 'Light-Dark Box'), (31, 'Morris Water Maze'), (32, 'Barnes Maze'), (33, 'Pole Climbing'), (34, 'Forced Swim Test')):
+        for no, title in ((51, 'Y-Maze'), (52, 'Radial Arm Maze'), (37, 'Light-Dark Box'), (53, 'Morris Water Maze'), (54, 'Barnes Maze'), (55, 'Pole Climbing'), (56, 'Forced Swim Test')):
             e = Experiment.objects.get(no=no)
-            self.assertEqual(e.category, 'Neurobehavioural')
+            self.assertEqual(e.category, 'In-vivo')
             r = self.client.get(e.url)
             self.assertContains(r, title)
             self.assertContains(r, 'unknownDrugDeduction')
             self.assertContains(r, 'mysteryKey')
 
     def test_bootstrap_hides_a_module_dropped_from_the_catalogue(self):
-        gone = Experiment.objects.create(no=99, slug='99-dropped', title='Dropped Module', category='Molecular biology', level='Research')
+        gone = Experiment.objects.create(no=99, slug='99-dropped', title='Dropped Module', category='In-vitro', level='Research')
         call_command('bootstrap_lab', stdout=io.StringIO())
         gone.refresh_from_db()
         self.assertFalse(gone.is_active)
         self.assertNotContains(self.client.get('/modules/'), 'Dropped Module')
-        self.assertTrue(Experiment.objects.get(no=70).is_active)
+        self.assertTrue(Experiment.objects.get(no=64).is_active)
 
-    def test_modules_page_is_grouped_by_level(self):
-        DROPPED = (56, 57, 58, 65, 66, 68)
-        research = (26, 27, 35, 37, 39, 40, 43, 69, 70)
-        advanced = (48, 49, 64, 67)
-        expected = {no: 'Research' if no in research else 'Advanced' if ((28 <= no <= 36 and no != 30) or no in advanced) else 'Basic' for no in range(1, 71) if no not in DROPPED}
-        self.assertEqual(dict(Experiment.objects.values_list('no', 'level')), expected)
+    def test_modules_are_grouped_by_kind_and_numbered_basic_to_advanced(self):
+        groups = [('Foundations', 1, 9), ('Isolated tissue', 10, 26), ('In-vivo', 27, 56), ('In-vitro', 57, 64)]
+        rank = {'Basic': 0, 'Advanced': 1, 'Research': 2}
+        for cat, lo, hi in groups:
+            rows = list(Experiment.objects.filter(is_active=True, category=cat).order_by('no').values_list('no', 'level'))
+            self.assertEqual([no for no, _ in rows], list(range(lo, hi + 1)), cat)
+            self.assertEqual([rank[l] for _, l in rows], sorted(rank[l] for _, l in rows), f'{cat} is not basic to advanced')
+        for e in Experiment.objects.filter(is_active=True):
+            self.assertTrue(e.slug.startswith(f'{e.no:02d}-'), e.slug)
         page = self.client.get('/modules/').content.decode()
-        positions = [page.index(f'<section class="xh-level levelSection" data-level="{level}">') for level in ('Basic', 'Advanced', 'Research')]
+        positions = [page.index(f'<section class="xh-level catSection" data-cat="{cat}">') for cat, _, _ in groups]
         self.assertEqual(positions, sorted(positions))
-        self.assertLess(page.index('Histamine Bioassay: Matching Method'), positions[1])
-        self.assertLess(page.index('Light-Dark Box'), positions[1])
-        self.assertTrue(positions[1] < page.index('Barnes Maze') < positions[2])
-        self.assertGreater(page.index('MTT Assay'), positions[2])
-        self.assertEqual(page.count('class="catBtn"'), 2 + 3 + 11)
+        self.assertTrue(positions[1] < page.index('Histamine Bioassay: Matching Method') < positions[2])
+        self.assertTrue(positions[2] < page.index('Barnes Maze') < positions[3])
+        self.assertGreater(page.index('MTT Assay'), positions[3])
+        self.assertEqual(page.count('class="catBtn"'), 1 + 4 + 1 + 3)
+        self.assertNotIn('levelSection', page)
+
+    def test_each_page_carries_its_own_number_and_its_neighbours(self):
+        mods = json.loads((settings.BASE_DIR / 'lab' / 'modules.json').read_text(encoding='utf-8'))
+        for i, m in enumerate(mods):
+            page = (settings.EXPERIMENTS_DIR / f"{m['slug']}.html").read_text(encoding='utf-8')
+            for text in (f"<title>Exp {m['no']}:", f">Exp #{m['no']}<", f"MODULE {m['no']}<", f"Examination {m['no']}:"):
+                self.assertIn(text, page, m['slug'])
+            if i:
+                self.assertIn(f'href="{mods[i - 1]["slug"]}.html" title="Previous: Exp #{mods[i - 1]["no"]} ', page, m['slug'])
+            if i < len(mods) - 1:
+                self.assertIn(f'href="{mods[i + 1]["slug"]}.html" title="Next: Exp #{mods[i + 1]["no"]} ', page, m['slug'])
+
+    def test_old_page_addresses_redirect_to_the_renumbered_ones(self):
+        self.login(self.st)
+        r = self.client.get('/experiments/14-histamine-bioassay-matching-method.html?a=7')
+        self.assertRedirects(r, '/experiments/17-histamine-bioassay-matching-method.html?a=7', fetch_redirect_response=False)
+        r = self.client.get('/experiments/01-routes-of-drug-administration')
+        self.assertRedirects(r, '/experiments/27-routes-of-drug-administration', fetch_redirect_response=False)
+        self.assertEqual(self.client.get('/experiments/14-no-such-module.html').status_code, 404)
+
+    def test_renumbering_keeps_assignments_on_the_same_experiment(self):
+        """Rows are matched by slug and former slug, never by number, so work stays with its experiment."""
+        from .management.commands.bootstrap_lab import Command
+        mods = json.loads((settings.BASE_DIR / 'lab' / 'modules.json').read_text(encoding='utf-8'))
+        hist = Experiment.objects.get(slug='17-histamine-bioassay-matching-method')
+        a = Assignment.objects.create(batch=self.batch, experiment=hist, due_at=timezone.now(), created_by=self.fac)
+        # put every row back on its old number and slug, as production had them before the regrouping
+        rows = {e.slug: e for e in Experiment.objects.all()}
+        for e in rows.values():
+            Experiment.objects.filter(pk=e.pk).update(no=1000 + e.pk, slug=f'tmp-{e.pk}')
+        for m in mods:
+            if m['slug'] in rows:
+                old = m['was'][0]
+                Experiment.objects.filter(pk=rows[m['slug']].pk).update(no=int(old.split('-', 1)[0]), slug=old)
+        # and a module dropped earlier, still on a number the new catalogue wants
+        dropped = Experiment.objects.create(no=56, slug='56-pharmacokinetic-parameters-from-plasma-data', title='PK', category='Calculations and statistics', level='Basic', is_active=False)
+        self.assertEqual(Experiment.objects.get(pk=hist.pk).no, 14)
+        Command.sync(mods)
+        hist.refresh_from_db(); a.refresh_from_db(); dropped.refresh_from_db()
+        self.assertEqual((hist.no, hist.slug), (17, '17-histamine-bioassay-matching-method'))
+        self.assertEqual(a.experiment_id, hist.pk)
+        for m in mods:
+            e = Experiment.objects.get(no=m['no'])
+            self.assertEqual((e.slug, e.title), (m['slug'], m['title']))
+        self.assertEqual(dropped.slug, '56-pharmacokinetic-parameters-from-plasma-data')
+        self.assertNotEqual(dropped.no, 56)
+        Command.sync(mods)       # a second run changes nothing
+        self.assertEqual(Experiment.objects.get(pk=hist.pk).no, 17)
 
     def test_case_worksheet_modules_open(self):
         self.login(self.st)
-        for no, title in ((35, 'Naranjo'), (36, 'IAEC'), (37, 'Good Clinical Practice')):
+        for no, title in ((7, 'Naranjo'), (6, 'IAEC'), (8, 'Good Clinical Practice')):
             e = Experiment.objects.get(no=no)
-            self.assertEqual(e.category, 'Ethics and clinical')
+            self.assertEqual(e.category, 'Foundations')
             self.assertContains(self.client.get(e.url), title)
 
     def test_assay_modules_open(self):
         self.login(self.st)
-        for no, title in ((38, 'Creatinine'), (39, 'Sandwich ELISA'), (40, 'Reduced Glutathione')):
+        for no, title in ((57, 'Creatinine'), (61, 'Sandwich ELISA'), (59, 'Reduced Glutathione')):
             e = Experiment.objects.get(no=no)
-            self.assertEqual(e.category, 'Biochemical assays')
+            self.assertEqual(e.category, 'In-vitro')
             self.assertContains(self.client.get(e.url), title)
 
     def test_foundation_and_docking_modules_open(self):
         self.login(self.st)
-        for no, title, cat in ((41, 'Rota-rod', 'Laboratory foundations'), (42, 'Tyrode', 'Laboratory foundations'), (43, 'RMSD', 'In silico'), (44, 'Cardiac puncture', 'Laboratory foundations')):
+        for no, title in ((1, 'Rota-rod'), (2, 'Tyrode'), (9, 'RMSD'), (3, 'Cardiac puncture')):
             e = Experiment.objects.get(no=no)
-            self.assertEqual(e.category, cat)
+            self.assertEqual(e.category, 'Foundations')
             self.assertContains(self.client.get(e.url), title)
+
 
 
 class AuthTests(Base):
@@ -992,9 +1040,9 @@ class AdminTests(Base):
         r = self.client.post('/college/users/', {'first_name': 'New', 'last_name': 'Prof', 'email': '', 'username': 'newprof', 'role': Role.FACULTY}, follow=True)
         self.assertContains(r, 'Temporary password')
         self.assertTrue(User.objects.filter(username='one-newprof', role=Role.FACULTY, college=self.c1).exists())
-        ids = list(Experiment.objects.exclude(no=3).values_list('pk', flat=True))
+        ids = list(Experiment.objects.exclude(no=33).values_list('pk', flat=True))
         self.client.post('/college/experiments/', {'enabled': ids})
-        self.assertTrue(self.c1.disabled_experiments.filter(no=3).exists())
+        self.assertTrue(self.c1.disabled_experiments.filter(no=33).exists())
         self.assertEqual(self.client.get('/college/audit/').status_code, 200)
 
     def test_platform_creates_college(self):
@@ -1062,7 +1110,7 @@ class TrialTests(Base):
         self.assertContains(r, 'FREE TRIAL RULES')
         self.assertContains(r, 'CCSEA')
         self.assertContains(r, 'PETA India')
-        e1, e2 = Experiment.objects.get(no=1), Experiment.objects.get(no=2)
+        e1, e2 = Experiment.objects.get(no=27), Experiment.objects.get(no=28)
         r = self.client.get(e1.url)
         self.assertIn('agree=1', r['Location'])
         self.client.post('/agreement/', {'agree_ethics': 'on'})        # trial box missing: refused
@@ -1087,19 +1135,19 @@ class TrialTests(Base):
         self.assertContains(r, 'You have already explored', status_code=402)
         # opening another module ends the previous one
         self.assertEqual(self.client.get(e2.url).status_code, 200)
-        e3 = Experiment.objects.get(no=3)
+        e3 = Experiment.objects.get(no=33)
         self.assertEqual(self.client.get(e3.url).status_code, 200)
         self.assertEqual(TrialVisit.objects.get(user=u, experiment=e2).consumed_by, 'other_module')
         # expiry
         TrialVisit.objects.filter(user=u, experiment=e3).update(started_at=timezone.now() - timezone.timedelta(hours=settings.TRIAL_VISIT_MAX_HOURS + 1))
         self.assertEqual(self.client.get(e3.url).status_code, 302)
         # going to the home page ends an open visit
-        e5 = Experiment.objects.get(no=5)
+        e5 = Experiment.objects.get(no=34)
         self.assertEqual(self.client.get(e5.url).status_code, 200)
         self.client.get('/')
         self.assertEqual(TrialVisit.objects.get(user=u, experiment=e5).consumed_by, 'index')
         # sign-out ends an open visit
-        e4 = Experiment.objects.get(no=4)
+        e4 = Experiment.objects.get(no=31)
         self.client.get(e4.url)
         self.client.post('/accounts/logout/')
         self.assertEqual(TrialVisit.objects.get(user=u, experiment=e4).consumed_by, 'logout')
@@ -1119,7 +1167,7 @@ class TrialTests(Base):
         self.assertContains(r, 'ETHICAL USE AGREEMENT')
         self.assertNotContains(r, 'FREE TRIAL RULES')
         self.client.post('/agreement/', {'agree_ethics': 'on'})
-        e1 = Experiment.objects.get(no=1)
+        e1 = Experiment.objects.get(no=27)
         for _ in range(3):
             self.assertEqual(self.client.get(e1.url).status_code, 200)
             self.client.get('/')
@@ -1607,7 +1655,7 @@ class FreeYearInvitationTests(Base):
         self.assertIn('We met at &lt;the&gt; conference', msg.alternatives[0][0])
 
     def test_invitation_addresses_management_and_lists_about_modules_and_company(self):
-        Experiment.objects.filter(no=25).update(is_active=False)
+        Experiment.objects.filter(no=43).update(is_active=False)
         self.invite('a@college.edu')
         msg = mail.outbox[0]
         html = msg.alternatives[0][0]
@@ -1960,7 +2008,7 @@ class SiteTagTests(Base):
 
     def test_experiment_pages_have_no_banner(self):
         self.login(self.sa)
-        self.assertNotContains(self.client.get(Experiment.objects.get(no=1).url), 'cookieBanner')
+        self.assertNotContains(self.client.get(Experiment.objects.get(no=27).url), 'cookieBanner')
 
     def test_policy_denies_analytics_while_it_is_off(self):
         self.assertContains(self.client.get('/privacy/'), 'We do not use analytics')
