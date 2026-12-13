@@ -256,6 +256,12 @@ class PublicTests(Base):
             self.assertEqual(target.title, title)
             r = self.client.get(f'/experiments/{stem}.html')
             self.assertRedirects(r, f'/experiments/{target.slug}.html', fetch_redirect_response=False)
+    def test_a_link_from_before_the_atlas_redirects_past_a_parked_row(self):
+        # the catalogue was live as 27-routes-... before the atlas moved it to 28; the old row may still hold that slug
+        Experiment.objects.create(no=30999, slug='27-routes-of-drug-administration', title='old row', is_active=False)
+        self.login(self.st)
+        r = self.client.get('/experiments/27-routes-of-drug-administration.html')
+        self.assertRedirects(r, '/experiments/28-routes-of-drug-administration.html', fetch_redirect_response=False)
 
 
 

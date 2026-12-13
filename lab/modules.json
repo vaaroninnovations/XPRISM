@@ -26,7 +26,8 @@
   "slug": "03-salt-solutions-organ-bath-setup",
   "description": "Choose and prepare physiological salt solutions, set the bath conditions and mount an isolated tissue.",
   "was": [
-   "42-salt-solutions-organ-bath-setup"
+   "42-salt-solutions-organ-bath-setup",
+   "02-salt-solutions-organ-bath-setup"
   ]
  },
  {
@@ -37,7 +38,8 @@
   "slug": "04-blood-collection-techniques",
   "description": "Choose the right sampling site for each species, calculate safe blood volumes, pick the correct tube and anticoagulant, and refine your technique.",
   "was": [
-   "44-blood-collection-techniques"
+   "44-blood-collection-techniques",
+   "03-blood-collection-techniques"
   ]
  },
  {
@@ -48,7 +50,8 @@
   "slug": "05-dose-calculation-pharmacological-experiments",
   "description": "Human to animal dose conversion by body surface area, dosing volumes from body weight, stock solutions and serial dilutions for an organ bath.",
   "was": [
-   "54-dose-calculation-pharmacological-experiments"
+   "54-dose-calculation-pharmacological-experiments",
+   "04-dose-calculation-pharmacological-experiments"
   ]
  },
  {
@@ -59,7 +62,8 @@
   "slug": "06-ld50-from-given-data",
   "description": "LD50 from mortality data by the arithmetical method of Karber and by Miller and Tainter probit analysis, with its 95% confidence limits.",
   "was": [
-   "55-ld50-from-given-data"
+   "55-ld50-from-given-data",
+   "05-ld50-from-given-data"
   ]
  },
  {
@@ -70,7 +74,8 @@
   "slug": "07-animal-ethics-iaec-protocol",
   "description": "M.Pharm. Apply the 3Rs, justify group sizes with the resource equation, check a housing plan and decide on fictional IAEC proposals.",
   "was": [
-   "36-animal-ethics-iaec-protocol"
+   "36-animal-ethics-iaec-protocol",
+   "06-animal-ethics-iaec-protocol"
   ]
  },
  {
@@ -81,7 +86,8 @@
   "slug": "08-pharmacovigilance-adr-naranjo",
   "description": "M.Pharm. Fictional cases: complete a suspected ADR report, judge seriousness and assess causality with the Naranjo algorithm.",
   "was": [
-   "35-pharmacovigilance-adr-naranjo"
+   "35-pharmacovigilance-adr-naranjo",
+   "07-pharmacovigilance-adr-naranjo"
   ]
  },
  {
@@ -92,7 +98,8 @@
   "slug": "09-clinical-trial-protocol-design",
   "description": "M.Pharm. Essential documents, trial phases, sample size, randomisation, blinding and Good Clinical Practice scenarios.",
   "was": [
-   "37-clinical-trial-protocol-design"
+   "37-clinical-trial-protocol-design",
+   "08-clinical-trial-protocol-design"
   ]
  },
  {
@@ -103,7 +110,8 @@
   "slug": "10-molecular-docking-binding-affinity",
   "description": "M.Pharm. Plan and validate a docking run, then interpret binding energies for a fictional target.",
   "was": [
-   "43-molecular-docking-binding-affinity"
+   "43-molecular-docking-binding-affinity",
+   "09-molecular-docking-binding-affinity"
   ]
  },
  {
@@ -114,7 +122,8 @@
   "slug": "11-ciliary-motility-of-frog-oesophagus",
   "description": "Time for a poppy seed to travel 20 mm along the oesophagus with ACh, physostigmine and atropine.",
   "was": [
-   "07-ciliary-motility-of-frog-oesophagus"
+   "07-ciliary-motility-of-frog-oesophagus",
+   "10-ciliary-motility-of-frog-oesophagus"
   ]
  },
  {
@@ -125,7 +134,8 @@
   "slug": "12-drc-of-acetylcholine-frog-rectus-abdominis",
   "description": "Graded contractions on a kymograph; log dose–response curve and EC50.",
   "was": [
-   "12-drc-of-acetylcholine-frog-rectus-abdominis"
+   "12-drc-of-acetylcholine-frog-rectus-abdominis",
+   "11-drc-of-acetylcholine-frog-rectus-abdominis"
   ]
  },
  {
@@ -136,7 +146,8 @@
   "slug": "13-drugs-on-isolated-frog-heart",
   "description": "Force and rate of the perfused frog heart under adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors.",
   "was": [
-   "51-drugs-on-isolated-frog-heart"
+   "51-drugs-on-isolated-frog-heart",
+   "12-drugs-on-isolated-frog-heart"
   ]
  },
  {
@@ -147,7 +158,8 @@
   "slug": "14-saline-purgatives-frog-intestine",
   "description": "Four ligated sacs of frog small intestine, each filled with 1 mL and weighed over an hour in aerated Ringer. Magnesium sulphate, sodium sulphate and sodium chloride all go in at the same 600 mOsm, so the only variable is whether the gut can absorb the solute: the two sulphates hold their water and the sac gains a third of its weight, while absorbed sodium chloride ends where the plain-Ringer control ends.",
   "was": [
-   "62-saline-purgatives-frog-intestine"
+   "62-saline-purgatives-frog-intestine",
+   "13-saline-purgatives-frog-intestine"
   ]
  },
  {
@@ -158,7 +170,8 @@
   "slug": "15-physostigmine-and-atropine-on-ach-drc-rat-ileum",
   "description": "Left shift by anticholinesterase and parallel right shift by competitive antagonist.",
   "was": [
-   "13-physostigmine-and-atropine-on-ach-drc-rat-ileum"
+   "13-physostigmine-and-atropine-on-ach-drc-rat-ileum",
+   "14-physostigmine-and-atropine-on-ach-drc-rat-ileum"
   ]
  },
  {
@@ -169,7 +182,8 @@
   "slug": "16-agonists-antagonists-guinea-pig-ileum",
   "description": "Four acetylcholine dose-response curves on one piece of guinea-pig ileum: a control, one in atropine, one in an unknown antagonist and one after washing it out. A parallel shift with the maximum intact is competitive antagonism and gives pA2; a depressed maximum that does not wash out is non-competitive.",
   "was": [
-   "61-agonists-antagonists-guinea-pig-ileum"
+   "61-agonists-antagonists-guinea-pig-ileum",
+   "15-agonists-antagonists-guinea-pig-ileum"
   ]
  },
  {
@@ -180,7 +194,8 @@
   "slug": "17-spasmogens-spasmolytics-rabbit-jejunum",
   "description": "ACh, histamine and BaCl2 against atropine, mepyramine and papaverine; neurotropic vs musculotropic block.",
   "was": [
-   "50-spasmogens-spasmolytics-rabbit-jejunum"
+   "50-spasmogens-spasmolytics-rabbit-jejunum",
+   "16-spasmogens-spasmolytics-rabbit-jejunum"
   ]
  },
  {
@@ -191,7 +206,8 @@
   "slug": "18-histamine-bioassay-matching-method",
   "description": "Estimate an unknown histamine concentration on guinea-pig ileum by matching responses.",
   "was": [
-   "14-histamine-bioassay-matching-method"
+   "14-histamine-bioassay-matching-method",
+   "17-histamine-bioassay-matching-method"
   ]
  },
  {
@@ -202,7 +218,8 @@
   "slug": "19-histamine-bioassay-interpolation-and-bracketing",
   "description": "Interpolate the test response between standard doses.",
   "was": [
-   "15-histamine-bioassay-interpolation-and-bracketing"
+   "15-histamine-bioassay-interpolation-and-bracketing",
+   "18-histamine-bioassay-interpolation-and-bracketing"
   ]
  },
  {
@@ -213,7 +230,8 @@
   "slug": "20-oxytocin-bioassay-rat-uterus-interpolation",
   "description": "Graded oxytocin responses on isolated rat uterus; strength of an unknown sample read off the standard line.",
   "was": [
-   "45-oxytocin-bioassay-rat-uterus-interpolation"
+   "45-oxytocin-bioassay-rat-uterus-interpolation",
+   "19-oxytocin-bioassay-rat-uterus-interpolation"
   ]
  },
  {
@@ -224,7 +242,8 @@
   "slug": "21-three-point-bioassay",
   "description": "Two standard doses and one test dose; potency by formula.",
   "was": [
-   "16-three-point-bioassay"
+   "16-three-point-bioassay",
+   "20-three-point-bioassay"
   ]
  },
  {
@@ -235,7 +254,8 @@
   "slug": "22-serotonin-bioassay-rat-fundus-three-point",
   "description": "Two standard doses and one test dose in a Latin square; potency by the three-point formula.",
   "was": [
-   "46-serotonin-bioassay-rat-fundus-three-point"
+   "46-serotonin-bioassay-rat-fundus-three-point",
+   "21-serotonin-bioassay-rat-fundus-three-point"
   ]
  },
  {
@@ -246,7 +266,8 @@
   "slug": "23-four-point-bioassay",
   "description": "Two standard and two test doses in Latin-square order; potency ratio.",
   "was": [
-   "17-four-point-bioassay"
+   "17-four-point-bioassay",
+   "22-four-point-bioassay"
   ]
  },
  {
@@ -257,7 +278,8 @@
   "slug": "24-acetylcholine-four-point-bioassay-rat-ileum",
   "description": "Two standard and two test doses in a 4 x 4 Latin square; parallelism check and potency ratio.",
   "was": [
-   "47-acetylcholine-four-point-bioassay-rat-ileum"
+   "47-acetylcholine-four-point-bioassay-rat-ileum",
+   "23-acetylcholine-four-point-bioassay-rat-ileum"
   ]
  },
  {
@@ -268,7 +290,8 @@
   "slug": "25-pa2-value-schild-plot",
   "description": "pA2 of atropine (ACh) or mepyramine (histamine) from dose ratios.",
   "was": [
-   "18-pa2-value-schild-plot"
+   "18-pa2-value-schild-plot",
+   "24-pa2-value-schild-plot"
   ]
  },
  {
@@ -279,7 +302,8 @@
   "slug": "26-pd2-value-guinea-pig-ileum",
   "description": "EC50 of histamine, acetylcholine and carbachol converted to molar pD2 values.",
   "was": [
-   "49-pd2-value-guinea-pig-ileum"
+   "49-pd2-value-guinea-pig-ileum",
+   "25-pd2-value-guinea-pig-ileum"
   ]
  },
  {
@@ -290,7 +314,8 @@
   "slug": "27-pa2-prazosin-rat-anococcygeus",
   "description": "Noradrenaline curves against three prazosin concentrations; Schild plot and pA2 value.",
   "was": [
-   "48-pa2-prazosin-rat-anococcygeus"
+   "48-pa2-prazosin-rat-anococcygeus",
+   "26-pa2-prazosin-rat-anococcygeus"
   ]
  },
  {
@@ -301,7 +326,8 @@
   "slug": "28-routes-of-drug-administration",
   "description": "Onset and duration of pentobarbitone sleep via oral, s.c., i.m., i.p. and i.v. routes in mice.",
   "was": [
-   "01-routes-of-drug-administration"
+   "01-routes-of-drug-administration",
+   "27-routes-of-drug-administration"
   ]
  },
  {
@@ -312,7 +338,8 @@
   "slug": "29-effects-of-drugs-on-rabbit-eye",
   "description": "Mydriatics, miotics and local anaesthetics: pupil size, light reflex and corneal reflex.",
   "was": [
-   "02-effects-of-drugs-on-rabbit-eye"
+   "02-effects-of-drugs-on-rabbit-eye",
+   "28-effects-of-drugs-on-rabbit-eye"
   ]
  },
  {
@@ -323,7 +350,8 @@
   "slug": "30-local-anaesthetics",
   "description": "Surface (rabbit cornea), infiltration and nerve-block methods; onset and duration.",
   "was": [
-   "08-local-anaesthetics"
+   "08-local-anaesthetics",
+   "29-local-anaesthetics"
   ]
  },
  {
@@ -334,7 +362,8 @@
   "slug": "31-locomotor-activity-actophotometer",
   "description": "CNS depressant and stimulant effects on photocell beam counts in mice.",
   "was": [
-   "09-locomotor-activity-actophotometer"
+   "09-locomotor-activity-actophotometer",
+   "30-locomotor-activity-actophotometer"
   ]
  },
  {
@@ -345,7 +374,8 @@
   "slug": "32-muscle-relaxant-activity-rota-rod",
   "description": "Fall-off time of mice on a rotating rod before and after diazepam.",
   "was": [
-   "04-muscle-relaxant-activity-rota-rod"
+   "04-muscle-relaxant-activity-rota-rod",
+   "31-muscle-relaxant-activity-rota-rod"
   ]
  },
  {
@@ -356,7 +386,8 @@
   "slug": "33-hepatic-enzyme-induction-phenobarbitone-sleeping-time",
   "description": "Effect of enzyme inducers and inhibitors on barbiturate sleeping time in mice.",
   "was": [
-   "06-hepatic-enzyme-induction-phenobarbitone-sleeping-time"
+   "06-hepatic-enzyme-induction-phenobarbitone-sleeping-time",
+   "32-hepatic-enzyme-induction-phenobarbitone-sleeping-time"
   ]
  },
  {
@@ -367,7 +398,8 @@
   "slug": "34-anticonvulsant-activity-mes-electroconvulsometer",
   "description": "Maximal electroshock seizures in rats; abolition of tonic hind-limb extension by phenytoin.",
   "was": [
-   "03-anticonvulsant-activity-mes-electroconvulsometer"
+   "03-anticonvulsant-activity-mes-electroconvulsometer",
+   "33-anticonvulsant-activity-mes-electroconvulsometer"
   ]
  },
  {
@@ -378,7 +410,8 @@
   "slug": "35-anticonvulsant-activity-ptz-induced-seizures",
   "description": "Latency and protection against pentylenetetrazole clonic convulsions with diazepam.",
   "was": [
-   "05-anticonvulsant-activity-ptz-induced-seizures"
+   "05-anticonvulsant-activity-ptz-induced-seizures",
+   "34-anticonvulsant-activity-ptz-induced-seizures"
   ]
  },
  {
@@ -389,7 +422,8 @@
   "slug": "36-catalepsy-and-stereotypy",
   "description": "Haloperidol-induced catalepsy (bar test) and amphetamine stereotypy; reversal by anti-catatonic drugs.",
   "was": [
-   "10-catalepsy-and-stereotypy"
+   "10-catalepsy-and-stereotypy",
+   "35-catalepsy-and-stereotypy"
   ]
  },
  {
@@ -400,7 +434,8 @@
   "slug": "37-anxiolytic-activity-elevated-plus-maze",
   "description": "Open-arm entries and time spent with diazepam in mice.",
   "was": [
-   "11-anxiolytic-activity-elevated-plus-maze"
+   "11-anxiolytic-activity-elevated-plus-maze",
+   "36-anxiolytic-activity-elevated-plus-maze"
   ]
  },
  {
@@ -411,7 +446,8 @@
   "slug": "38-light-dark-box-anxiety",
   "description": "Time in the light, transitions and latency against vehicle and diazepam, with the lamp set by the student.",
   "was": [
-   "30-light-dark-box-anxiety"
+   "30-light-dark-box-anxiety",
+   "37-light-dark-box-anxiety"
   ]
  },
  {
@@ -422,7 +458,8 @@
   "slug": "39-analgesic-activity-eddys-hot-plate",
   "description": "Reaction time (paw licking / jumping) with morphine or pentazocine.",
   "was": [
-   "19-analgesic-activity-eddys-hot-plate"
+   "19-analgesic-activity-eddys-hot-plate",
+   "38-analgesic-activity-eddys-hot-plate"
   ]
  },
  {
@@ -433,7 +470,8 @@
   "slug": "40-analgesic-activity-tail-flick-analgesiometer",
   "description": "Radiant heat tail withdrawal latency and % maximum possible effect.",
   "was": [
-   "20-analgesic-activity-tail-flick-analgesiometer"
+   "20-analgesic-activity-tail-flick-analgesiometer",
+   "39-analgesic-activity-tail-flick-analgesiometer"
   ]
  },
  {
@@ -444,7 +482,8 @@
   "slug": "41-analgesic-activity-acetic-acid-writhing",
   "description": "Writhes counted for 20 min after 0.6% acetic acid i.p. in mice pretreated with aspirin, diclofenac or a test drug; percentage protection against peripheral pain.",
   "was": [
-   "53-analgesic-activity-acetic-acid-writhing"
+   "53-analgesic-activity-acetic-acid-writhing",
+   "40-analgesic-activity-acetic-acid-writhing"
   ]
  },
  {
@@ -455,7 +494,8 @@
   "slug": "42-anti-inflammatory-activity-carrageenan-paw-oedema",
   "description": "Plethysmometer paw volume and % inhibition with indomethacin / diclofenac.",
   "was": [
-   "21-anti-inflammatory-activity-carrageenan-paw-oedema"
+   "21-anti-inflammatory-activity-carrageenan-paw-oedema",
+   "41-anti-inflammatory-activity-carrageenan-paw-oedema"
   ]
  },
  {
@@ -466,7 +506,8 @@
   "slug": "43-gastrointestinal-motility-charcoal-meal",
   "description": "Percentage intestinal transit with atropine and metoclopramide; measure the charcoal front on a scale.",
   "was": [
-   "24-gastrointestinal-motility-charcoal-meal"
+   "24-gastrointestinal-motility-charcoal-meal",
+   "42-gastrointestinal-motility-charcoal-meal"
   ]
  },
  {
@@ -477,7 +518,8 @@
   "slug": "44-antidiarrhoeal-activity-castor-oil-model",
   "description": "Onset, wet and total faeces with loperamide and atropine; % inhibition.",
   "was": [
-   "25-antidiarrhoeal-activity-castor-oil-model"
+   "25-antidiarrhoeal-activity-castor-oil-model",
+   "43-antidiarrhoeal-activity-castor-oil-model"
   ]
  },
  {
@@ -488,7 +530,8 @@
   "slug": "45-anti-ulcer-activity-pylorus-ligation",
   "description": "Gastric volume, acidity and ulcer index with ranitidine / omeprazole.",
   "was": [
-   "23-anti-ulcer-activity-pylorus-ligation"
+   "23-anti-ulcer-activity-pylorus-ligation",
+   "44-anti-ulcer-activity-pylorus-ligation"
   ]
  },
  {
@@ -499,7 +542,8 @@
   "slug": "46-diuretic-activity-lipschitz-test",
   "description": "Urine volume and sodium and potassium excretion over 5 h after a saline load in rats given furosemide, hydrochlorothiazide or a test drug; Lipschitz value and saluretic index.",
   "was": [
-   "52-diuretic-activity-lipschitz-test"
+   "52-diuretic-activity-lipschitz-test",
+   "45-diuretic-activity-lipschitz-test"
   ]
  },
  {
@@ -510,7 +554,8 @@
   "slug": "47-drugs-on-blood-pressure-and-heart-rate",
   "description": "Dale's adrenaline reversal, ACh reversal after atropine, histamine and β-agonist responses in the anaesthetised rat.",
   "was": [
-   "22-drugs-on-blood-pressure-and-heart-rate"
+   "22-drugs-on-blood-pressure-and-heart-rate",
+   "46-drugs-on-blood-pressure-and-heart-rate"
   ]
  },
  {
@@ -521,7 +566,8 @@
   "slug": "48-insulin-hypoglycaemia-in-rabbits",
   "description": "Assay insulin against a standard in the living animal. Weigh and mark each rabbit, fast it 18 h, dilute the 40 IU/mL standard to a working strength, draw the rescue glucose before anything is injected, then take the fasting sample from the marginal ear vein, dose subcutaneously by body weight and follow blood glucose hourly for 5 h on the glucometer. Express each rabbit's fall against its own fasting value and work the potency by the four point parallel line assay.",
   "was": [
-   "59-insulin-hypoglycaemia-in-rabbits"
+   "59-insulin-hypoglycaemia-in-rabbits",
+   "47-insulin-hypoglycaemia-in-rabbits"
   ]
  },
  {
@@ -532,7 +578,8 @@
   "slug": "49-test-for-pyrogens-rabbit-method",
   "description": "Decide whether a parenteral preparation is pyrogenic by the only test that measures the febrile response itself. Weigh, mark and sham-condition three rabbits, free the glassware of pyrogen by dry heat, warm the sample to 37 C and give 10 mL/kg into the marginal ear vein, then record rectal temperature every 30 min for 3 h. Take each rise from that animal's own control temperature and apply the pharmacopoeial limits, repeating on five more rabbits when the first three are equivocal.",
   "was": [
-   "60-test-for-pyrogens-rabbit-method"
+   "60-test-for-pyrogens-rabbit-method",
+   "48-test-for-pyrogens-rabbit-method"
   ]
  },
  {
@@ -543,7 +590,8 @@
   "slug": "50-oral-glucose-tolerance-test",
   "description": "Tail-vein glucose at 0, 30, 60, 90 and 120 min after an oral glucose load in rats given glibenclamide, metformin or a test drug; area under the curve.",
   "was": [
-   "64-oral-glucose-tolerance-test"
+   "64-oral-glucose-tolerance-test",
+   "49-oral-glucose-tolerance-test"
   ]
  },
  {
@@ -554,7 +602,8 @@
   "slug": "51-rat-ecg-effects-of-drugs",
   "description": "Lead II ECG of anaesthetised rats before and after adrenaline, propranolol, digoxin, verapamil and a test drug; heart rate, PR, QRS, QT and QTc.",
   "was": [
-   "67-rat-ecg-effects-of-drugs"
+   "67-rat-ecg-effects-of-drugs",
+   "50-rat-ecg-effects-of-drugs"
   ]
  },
  {
@@ -565,7 +614,8 @@
   "slug": "52-y-maze-spontaneous-alternation",
   "description": "M.Pharm. Spatial working memory by spontaneous alternation, with scopolamine amnesia and reversal by a test drug; one-way ANOVA and Dunnett.",
   "was": [
-   "28-y-maze-spontaneous-alternation"
+   "28-y-maze-spontaneous-alternation",
+   "51-y-maze-spontaneous-alternation"
   ]
  },
  {
@@ -576,7 +626,8 @@
   "slug": "53-radial-arm-maze-working-reference-memory",
   "description": "M.Pharm. Food restriction, training, baiting 4 of 8 arms, then working and reference memory errors after scopolamine and a test drug.",
   "was": [
-   "29-radial-arm-maze-working-reference-memory"
+   "29-radial-arm-maze-working-reference-memory",
+   "52-radial-arm-maze-working-reference-memory"
   ]
  },
  {
@@ -587,7 +638,8 @@
   "slug": "54-morris-water-maze-spatial-memory",
   "description": "M.Pharm. Pool set-up, four days of hidden-platform training, a probe trial and video tracking; repeated-measures ANOVA.",
   "was": [
-   "31-morris-water-maze-spatial-memory"
+   "31-morris-water-maze-spatial-memory",
+   "53-morris-water-maze-spatial-memory"
   ]
  },
  {
@@ -598,7 +650,8 @@
   "slug": "55-barnes-maze-spatial-memory",
   "description": "M.Pharm. Habituation, four days of escape training, primary latency and errors, search strategy and a probe trial.",
   "was": [
-   "32-barnes-maze-spatial-memory"
+   "32-barnes-maze-spatial-memory",
+   "54-barnes-maze-spatial-memory"
   ]
  },
  {
@@ -609,7 +662,8 @@
   "slug": "56-pole-climbing-conditioned-avoidance",
   "description": "M.Pharm. Cook's pole climbing test in trained rats: avoidance and escape after chlorpromazine and a test drug, separating antipsychotic action from sedation.",
   "was": [
-   "33-pole-climbing-conditioned-avoidance"
+   "33-pole-climbing-conditioned-avoidance",
+   "55-pole-climbing-conditioned-avoidance"
   ]
  },
  {
@@ -620,7 +674,8 @@
   "slug": "57-forced-swim-test-antidepressant",
   "description": "M.Pharm. Immobility, swimming and climbing in the last 4 minutes of a 6-minute swim, with imipramine, a test drug and a locomotor check for false positives.",
   "was": [
-   "34-forced-swim-test-antidepressant"
+   "34-forced-swim-test-antidepressant",
+   "56-forced-swim-test-antidepressant"
   ]
  },
  {
@@ -631,7 +686,8 @@
   "slug": "58-serum-biochemical-parameters",
   "description": "Run the kit protocol, then calculate glucose, urea, creatinine, ALT and AST from photometer readings and interpret the pattern.",
   "was": [
-   "38-serum-biochemical-parameters"
+   "38-serum-biochemical-parameters",
+   "57-serum-biochemical-parameters"
   ]
  },
  {
@@ -642,7 +698,8 @@
   "slug": "59-antiallergic-mast-cell-stabilisation",
   "description": "Rat peritoneal mast cells challenged with compound 48/80 after sodium cromoglycate or a test drug; intact and degranulated cells counted under the microscope and percentage protection.",
   "was": [
-   "63-antiallergic-mast-cell-stabilisation"
+   "63-antiallergic-mast-cell-stabilisation",
+   "58-antiallergic-mast-cell-stabilisation"
   ]
  },
  {
@@ -653,7 +710,8 @@
   "slug": "60-antioxidant-oxidative-stress-assays",
   "description": "M.Pharm. Tissue homogenates, then MDA, reduced glutathione, SOD and catalase calculated from your own readings.",
   "was": [
-   "40-antioxidant-oxidative-stress-assays"
+   "40-antioxidant-oxidative-stress-assays",
+   "59-antioxidant-oxidative-stress-assays"
   ]
  },
  {
@@ -664,7 +722,8 @@
   "slug": "61-enzyme-assays-ache-amylase",
   "description": "Ellman acetylcholinesterase activity at 412 nm and α-amylase activity by DNS reducing sugar at 540 nm; enzyme units and inhibition by donepezil and acarbose.",
   "was": [
-   "69-enzyme-assays-ache-amylase"
+   "69-enzyme-assays-ache-amylase",
+   "60-enzyme-assays-ache-amylase"
   ]
  },
  {
@@ -675,7 +734,8 @@
   "slug": "62-elisa-cytokine-quantification",
   "description": "M.Pharm. Sandwich ELISA steps, a fitted standard curve, TNF-α concentrations and the effect of a test treatment.",
   "was": [
-   "39-elisa-cytokine-quantification"
+   "39-elisa-cytokine-quantification",
+   "61-elisa-cytokine-quantification"
   ]
  },
  {
@@ -686,7 +746,8 @@
   "slug": "63-mtt-assay-cell-viability-ic50",
   "description": "Culture and count cancer cells, seed a 96-well plate, treat with a serial dilution, convert MTT to formazan, read at 570 nm and find the IC50.",
   "was": [
-   "27-mtt-assay-cell-viability-ic50"
+   "27-mtt-assay-cell-viability-ic50",
+   "62-mtt-assay-cell-viability-ic50"
   ]
  },
  {
@@ -697,7 +758,8 @@
   "slug": "64-srb-assay-cytotoxicity-gi50",
   "description": "Sulforhodamine B staining of fixed cells in a 96-well plate after 48 h with a test compound; growth inhibition, GI50, TGI and LC50 by the NCI method.",
   "was": [
-   "70-srb-assay-cytotoxicity-gi50"
+   "70-srb-assay-cytotoxicity-gi50",
+   "63-srb-assay-cytotoxicity-gi50"
   ]
  },
  {
@@ -708,7 +770,8 @@
   "slug": "65-polymerase-chain-reaction-pcr-analysis",
   "description": "Tissue or cell selection, RNA and DNA separation, RNA quantification, cDNA preparation, real-time PCR with fold-change analysis, and gel electrophoresis of DNA and RNA.",
   "was": [
-   "26-polymerase-chain-reaction-pcr-analysis"
+   "26-polymerase-chain-reaction-pcr-analysis",
+   "64-polymerase-chain-reaction-pcr-analysis"
   ]
  }
 ]

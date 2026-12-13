@@ -275,7 +275,7 @@ def former_slugs():
 
 
 def experiment_page(request, slug):
-    exp = Experiment.objects.filter(slug=slug).first()
+    exp = Experiment.objects.filter(slug=slug, is_active=True).first()      # a dropped or renumbered row may still hold an old slug
     if exp is None:
         moved = former_slugs().get(slug)
         if not moved and not slug[:1].isdigit():    # a link by name alone, as the animal atlas makes: '<name>' -> 'NN-<name>'
