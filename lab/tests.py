@@ -245,6 +245,10 @@ class PublicTests(Base):
             for f in range(a['n']):
                 self.assertTrue((frames / f"{a['key']}-{f}.webp").exists(), f"{a['key']}-{f}")
             self.assertEqual(len(a['stats']), 6, a['name'])
+            if a.get('model'):      # a 3D model is served beside the photographs, which stay as its fallback
+                self.assertTrue((settings.BASE_DIR / 'static' / 'assets' / a['model']['src'].removeprefix('../assets/')).exists(), a['model']['src'])
+        self.assertEqual([a['key'] for a in animals if a.get('model')], ['mouse', 'rat', 'guineapig', 'rabbit', 'frog', 'zebrafish'])
+        self.assertTrue((settings.BASE_DIR / 'static' / 'assets' / 'js' / 'vendor' / 'model3d.min.js').exists())
 
     def test_atlas_links_to_modules_by_name_and_they_resolve(self):
         self.login(self.st)
@@ -1693,7 +1697,7 @@ class FreeYearInvitationTests(Base):
         self.invite('a@college.edu')
         msg = mail.outbox[0]
         html = msg.alternatives[0][0]
-        for text in ('The Management and Administration', 'About XPRISM', 'Modules in XPRISM (71)', 'Isolated tissue experiments', 'Aaron Innovations', 'Kolkata, India', 'developed by Dr. Vara Prasad Saka', self.e14.title):
+        for text in ('The Management and Administration', 'About XPRISM', 'Modules in XPRISM (64)', 'Isolated tissue experiments', 'Aaron Innovations', 'Kolkata, India', 'developed by Dr. Vara Prasad Saka', self.e14.title):
             self.assertIn(text, html)
         self.assertNotIn('New Delhi', html)
         self.assertNotIn('Castor Oil', html)
