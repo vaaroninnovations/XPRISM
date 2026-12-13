@@ -10,6 +10,9 @@ from pathlib import Path
 
 SLUG, NO, WIDTHS = sys.argv[1], int(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text())
 ROOT = Path('.')
+# /assets/ is cached for 30 days (Cloudflare and browsers), so the viewer's URL carries a hash of its contents.
+import hashlib
+M3D_V = hashlib.sha1((ROOT / 'static/assets/js/vendor/model3d.min.js').read_bytes()).hexdigest()[:8]
 SRC = (ROOT / 'experiments').glob('*-animal-ethics-iaec-protocol.html')
 src = next(SRC).read_text(encoding='utf-8')
 MODS = {m['slug'].split('-', 1)[1]: m['title'] for m in json.loads((ROOT / 'lab' / 'modules.json').read_text(encoding='utf-8'))}
@@ -531,7 +534,7 @@ page = f'''{head}<body class="min-h-screen flex flex-col bg-slate-100 overflow-x
       p.dataset.m3d = '1';
       M3D = M3D || new Promise((ok, no) => {{
         if (window.Model3D) return ok();
-        const sc = document.createElement('script'); sc.src = '../assets/js/vendor/model3d.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+        const sc = document.createElement('script'); sc.src = '../assets/js/vendor/model3d.min.js?v={M3D_V}'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
       }});
       const {{ src, yaw0, dir, ...opts }} = a.model;
       M3D.then(() => Model3D.mount(p.querySelector('.at-3d'), src, {{ rim: a.accent, ...opts }}))
@@ -670,8 +673,8 @@ page = f'''{head}<body class="min-h-screen flex flex-col bg-slate-100 overflow-x
           turn.style.transform = s.pitch !== null ? '' : `scaleX(${{(1 - .16 * Math.sin(Math.PI * u)).toFixed(4)}})`;
           shadow.style.width = (24 + 60 * Math.min(1, w)) + '%';
           const m = AT.m3d[a.key];
-          if (m) {{    // top and underside are seen with the head to the right, as in the photographs
-            m.setYaw(m3dYaw(a, s.pitch !== null ? stepOf(a) : s.th)); m.setPitch(s.pitch === 4 ? Math.PI / 2 : s.pitch === 5 ? -Math.PI / 2 : 0);
+          if (m) {{    // top and underside are seen from the 90° side view (head right), as in the photographs, however many views were photographed
+            m.setYaw(m3dYaw(a, s.pitch !== null ? 90 : s.th)); m.setPitch(s.pitch === 4 ? Math.PI / 2 : s.pitch === 5 ? -Math.PI / 2 : 0);
             turn.style.transform = '';
           }}
           const ang = Math.round(ring(s.th, 360)) % 360;

@@ -3,7 +3,7 @@
 // only while it is on screen. Bundled with three.js into assets/js/vendor/model3d.min.js.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Box3, Vector3,
-  AnimationMixer, ACESFilmicToneMapping, SRGBColorSpace,
+  AnimationMixer, ACESFilmicToneMapping, SRGBColorSpace, TextureLoader,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -42,6 +42,9 @@ function mount(el, url, opts = {}) {
 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
+    // Embedded textures load as <img> from blob: URLs (allowed by img-src). GLTFLoader's default ImageBitmapLoader
+    // fetch()es them instead, which XPRISM's Content-Security-Policy (connect-src) refuses.
+    loader.register(parser => { parser.textureLoader = new TextureLoader(parser.options.manager); return { name: 'xprism_img_textures' }; });
     loader.load(url, gltf => {
       const model = gltf.scene;
       const box = new Box3().setFromObject(model), c = box.getCenter(new Vector3()), s = box.getSize(new Vector3());

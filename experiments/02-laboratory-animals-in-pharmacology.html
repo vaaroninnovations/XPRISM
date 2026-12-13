@@ -773,7 +773,7 @@
       p.dataset.m3d = '1';
       M3D = M3D || new Promise((ok, no) => {
         if (window.Model3D) return ok();
-        const sc = document.createElement('script'); sc.src = '../assets/js/vendor/model3d.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+        const sc = document.createElement('script'); sc.src = '../assets/js/vendor/model3d.min.js?v=6fd47df5'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
       });
       const { src, yaw0, dir, ...opts } = a.model;
       M3D.then(() => Model3D.mount(p.querySelector('.at-3d'), src, { rim: a.accent, ...opts }))
