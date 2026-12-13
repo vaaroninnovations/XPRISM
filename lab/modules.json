@@ -440,30 +440,6 @@
   "description": "LD50 from mortality data by the arithmetical method of Karber and by Miller and Tainter probit analysis, with its 95% confidence limits."
  },
  {
-  "no": 56,
-  "level": "Basic",
-  "cat": "Calculations and statistics",
-  "title": "Pharmacokinetic Parameters from Plasma Data",
-  "slug": "56-pharmacokinetic-parameters-from-plasma-data",
-  "description": "Elimination rate constant, half-life, AUC by the trapezoidal rule, clearance, volume of distribution and oral bioavailability from plasma concentration-time data."
- },
- {
-  "no": 57,
-  "level": "Basic",
-  "cat": "Calculations and statistics",
-  "title": "Biostatistics I: Student's t-Test and ANOVA",
-  "slug": "57-biostatistics-t-test-anova",
-  "description": "Unpaired and paired Student's t-tests and one-way ANOVA with Dunnett's comparison on experimental pharmacology data."
- },
- {
-  "no": 58,
-  "level": "Basic",
-  "cat": "Calculations and statistics",
-  "title": "Biostatistics II: Chi-Square and Wilcoxon Signed-Rank Tests",
-  "slug": "58-biostatistics-chi-square-wilcoxon",
-  "description": "Chi-square test on a 2 × 2 table of protected animals, and the Wilcoxon signed-rank test on paired scores, with degrees of freedom and critical values."
- },
- {
   "no": 59,
   "level": "Basic",
   "cat": "In-vivo",
@@ -512,36 +488,12 @@
   "description": "Tail-vein glucose at 0, 30, 60, 90 and 120 min after an oral glucose load in rats given glibenclamide, metformin or a test drug; area under the curve."
  },
  {
-  "no": 65,
-  "level": "Advanced",
-  "cat": "Neurobehavioural",
-  "title": "Irwin Test: Behavioural Observation Battery",
-  "slug": "65-irwin-test-observation-battery",
-  "description": "Scored observations of alertness, motor activity, posture, reflexes and autonomic signs in mice after graded doses; the profile of a CNS depressant and a stimulant."
- },
- {
-  "no": 66,
-  "level": "Advanced",
-  "cat": "In-vivo",
-  "title": "Acute Oral Toxicity: OECD 423 Acute Toxic Class",
-  "slug": "66-acute-oral-toxicity-oecd-423",
-  "description": "Stepwise dosing of three female rats at a time at 5, 50, 300 or 2000 mg/kg with 14-day observation, leading to the GHS category and LD50 cut-off."
- },
- {
   "no": 67,
   "level": "Advanced",
   "cat": "In-vivo",
   "title": "Rat ECG: Effects of Drugs on Lead II",
   "slug": "67-rat-ecg-effects-of-drugs",
   "description": "Lead II ECG of anaesthetised rats before and after adrenaline, propranolol, digoxin, verapamil and a test drug; heart rate, PR, QRS, QT and QTc."
- },
- {
-  "no": 68,
-  "level": "Research",
-  "cat": "Biochemical assays",
-  "title": "Protein Estimation: Bradford and Lowry Methods",
-  "slug": "68-protein-estimation-bradford-lowry",
-  "description": "Bovine serum albumin standard curves by Coomassie dye binding at 595 nm and Folin phenol at 660 nm; protein in tissue homogenates by both methods."
  },
  {
   "no": 69,
@@ -558,13 +510,5 @@
   "title": "SRB Assay: Cytotoxicity and GI50",
   "slug": "70-srb-assay-cytotoxicity-gi50",
   "description": "Sulforhodamine B staining of fixed cells in a 96-well plate after 48 h with a test compound; growth inhibition, GI50, TGI and LC50 by the NCI method."
- },
- {
-  "no": 71,
-  "level": "Research",
-  "cat": "Biochemical assays",
-  "title": "Enzyme Inhibition: IC50 and Type of Inhibition",
-  "slug": "71-enzyme-inhibition-ic50-kinetics",
-  "description": "Initial rates at several substrate and inhibitor concentrations; IC50, Michaelis-Menten constants, Lineweaver-Burk plots and the type of inhibition with Ki."
  }
 ]
