@@ -269,6 +269,11 @@
       const n = o.bars.length;
       const f = chartFrame(svg, { ...o, xMin: 0, xMax: n, yMin: o.yMin ?? 0, yMax: o.yMax ?? top, xTicks: [] });
       const bw = (f.X(1) - f.X(0)) * 0.56;
+      // a reference level drawn across the bars, e.g. a pharmacopoeial limit (same shape as lineChart's)
+      (o.hlines || []).forEach(h => {
+        el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: f.Y(h.y), y2: f.Y(h.y), stroke: h.color || '#94a3b8', 'stroke-dasharray': '4 3' }, svg);
+        if (h.label) { const t = el('text', { x: f.W - f.m.r - 2, y: f.Y(h.y) - 3, 'text-anchor': 'end', 'font-size': 8.5, fill: h.color || '#64748b' }, svg); t.textContent = h.label; }
+      });
       o.bars.forEach((b, i) => {
         const cx = f.X(i + 0.5);
         const t = el('text', { x: cx, y: f.H - f.m.b + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#334155' }, svg); t.textContent = b.label;

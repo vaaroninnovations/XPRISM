@@ -45,6 +45,8 @@
 
       // ---------- actions ----------
       add(dk = this.drug) {
+        // cfg.canAdd lets the module refuse: no preparation on the stand, or the solution not made
+        if (this.cfg.canAdd && !this.cfg.canAdd(dk)) return false;
         if (this.phase === 'equil') { showFeedback('Wait for the blocker to equilibrate with the heart (or skip the wait).', true); return false; }
         if (this.busy()) { showFeedback(this.phase === 'hold' ? 'Wash the heart with fresh Ringer before the next drug.' : 'A response is being recorded. Wait for the contact time to finish.', true); return false; }
         const d = this.drugOf(dk);
@@ -102,6 +104,7 @@
       },
       requestMod(mk) {
         if (mk === this.mod) return;
+        if (this.cfg.canMod && !this.cfg.canMod(mk)) { this.cfg.onModSync && this.cfg.onModSync(); return; }
         if (this.busy() && this.phase !== 'equil') { showFeedback('Finish the current response (and wash) before changing the perfusion fluid.', true); this.cfg.onModSync && this.cfg.onModSync(); return; }
         const m = this.modOf(mk);
         this.mod = mk; cancelWait(); this.restLeft = 0;
@@ -436,6 +439,7 @@
       },
 
       drawScene(dtR) {
+        if (!$('lever')) return;                    // the bench is not on screen: nothing to move
         const c = this.beatShape(this.bp % 1);                 // 0 = diastole, 1 = peak systole
         const h = this.f0 * this.fMul * c;
         // The lever is pivoted on a pillar left of the heart. The thread from the apex pulls
@@ -485,6 +489,7 @@
       },
 
       drawStrip() {
+        if (!$('kymoStrip')) return;
         const box = $('kymoStrip'); if (!box) return;
         const H = 170, base = 140, sy = 1.5, sx = 1.5;
         const W = Math.max(box.clientWidth || 800, this.x * sx + 60);
@@ -502,7 +507,7 @@
 
       // ---------- drug panel ----------
       renderPanel() {
-        const c = this.cfg, box = $('obPanel'); if (!box) return;
+        const c = this.cfg, box = $(c.panelId || 'obPanel'); if (!box) return;
         const d = this.drugOf();
         const chips = c.drugs.map(x => `<button class="chip ${x.k === this.drug ? 'on' : ''}" onclick="HEART.drug='${x.k}';HEART.renderPanel()" title="${x.name}">${x.chip || x.short}</button>`).join(' ');
         const canAdd = this.phase === 'idle';

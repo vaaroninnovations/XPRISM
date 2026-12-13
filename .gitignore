@@ -7,3 +7,6 @@ node_modules/
 
 # full-size hand renders (about 8 MB each); the cut sprites are in static/assets/img/hands
 tools/hand-sprites/renders/
+
+# the demo-video recorder cache and renders (tens of thousands of files)
+tools/demo-videos/

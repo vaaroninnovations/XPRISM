@@ -469,7 +469,7 @@
   "cat": "In-vivo",
   "title": "Insulin Hypoglycaemia in Rabbits",
   "slug": "59-insulin-hypoglycaemia-in-rabbits",
-  "description": "Blood glucose from the marginal ear vein of fasted rabbits for 5 h after standard and test insulin s.c.; fall in glucose, hypoglycaemic signs and relative potency."
+  "description": "Assay insulin against a standard in the living animal. Weigh and mark each rabbit, fast it 18 h, dilute the 40 IU/mL standard to a working strength, draw the rescue glucose before anything is injected, then take the fasting sample from the marginal ear vein, dose subcutaneously by body weight and follow blood glucose hourly for 5 h on the glucometer. Express each rabbit's fall against its own fasting value and work the potency by the four point parallel line assay."
  },
  {
   "no": 60,
@@ -477,7 +477,7 @@
   "cat": "In-vivo",
   "title": "Test for Pyrogens: Rabbit Method",
   "slug": "60-test-for-pyrogens-rabbit-method",
-  "description": "Rectal temperature of three rabbits for 3 h after the test solution i.v.; the pass and fail limits of the pharmacopoeial pyrogen test, with a retest on five more rabbits."
+  "description": "Decide whether a parenteral preparation is pyrogenic by the only test that measures the febrile response itself. Weigh, mark and sham-condition three rabbits, free the glassware of pyrogen by dry heat, warm the sample to 37 C and give 10 mL/kg into the marginal ear vein, then record rectal temperature every 30 min for 3 h. Take each rise from that animal's own control temperature and apply the pharmacopoeial limits, repeating on five more rabbits when the first three are equivocal."
  },
  {
   "no": 61,
@@ -485,7 +485,7 @@
   "cat": "Isolated tissue",
   "title": "Agonists and Antagonists on Guinea-Pig Ileum",
   "slug": "61-agonists-antagonists-guinea-pig-ileum",
-  "description": "Acetylcholine and histamine responses of the guinea-pig ileum before and after atropine, mepyramine and papaverine; competitive versus non-competitive antagonism."
+  "description": "Four acetylcholine dose-response curves on one piece of guinea-pig ileum: a control, one in atropine, one in an unknown antagonist and one after washing it out. A parallel shift with the maximum intact is competitive antagonism and gives pA2; a depressed maximum that does not wash out is non-competitive."
  },
  {
   "no": 62,
@@ -493,7 +493,7 @@
   "cat": "Isolated tissue",
   "title": "Saline Purgatives on Frog Intestine",
   "slug": "62-saline-purgatives-frog-intestine",
-  "description": "Ligated sacs of frog intestine filled with magnesium sulphate, sodium sulphate or saline and weighed over 60 min; water drawn in by osmosis."
+  "description": "Four ligated sacs of frog small intestine, each filled with 1 mL and weighed over an hour in aerated Ringer. Magnesium sulphate, sodium sulphate and sodium chloride all go in at the same 600 mOsm, so the only variable is whether the gut can absorb the solute: the two sulphates hold their water and the sac gains a third of its weight, while absorbed sodium chloride ends where the plain-Ringer control ends."
  },
  {
   "no": 63,

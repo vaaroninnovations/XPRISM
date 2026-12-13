@@ -4,45 +4,115 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Exp 51: Drugs on the Isolated Frog Heart • XPRISM</title>
-  <meta name="description" content="Hands-on virtual practical: record the perfused frog heart on a Starling lever and kymograph, and study the force and rate effects of adrenaline, acetylcholine, digoxin, calcium and potassium, with atropine and propranolol to confirm the receptors.">
-    <meta name="theme-color" content="#0a1f44">
+  <meta name="description" content="Hands-on virtual practical: make frog Ringer, double-pith the frog, cannulate the heart with a Syme's cannula, perfuse it on a Starling stand and record the effect of adrenaline, acetylcholine, digoxin, calcium and potassium in plain Ringer, in atropine and in propranolol — then identify an unknown drug.">
+  <meta name="theme-color" content="#0a1f44">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/css/tailwind.css">
   <link rel="stylesheet" href="../assets/css/theme.css">
   <script src="../assets/js/tone.min.js"></script>
-  <script src="../assets/js/lab-micro.js"></script>
+  <script src="../assets/js/lab-bench.js"></script>
   <style>
     * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    input, select, textarea { background-color: #ffffff; color: #0f172a; -webkit-text-fill-color: #0f172a; caret-color: #0f172a; color-scheme: light; opacity: 1; }
+    input::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+    input:disabled, select:disabled { background-color: #f1f5f9; color: #64748b; -webkit-text-fill-color: #64748b; }
+    input:focus, select:focus { outline: 2px solid #7e13b5; outline-offset: 1px; }
     body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0a1f44; }
     .mono { font-family: 'JetBrains Mono', monospace; }
     .seg { font-family: 'DSEG7', 'JetBrains Mono', monospace; }
-    .chip { padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 600; color: #334155; transition: all .12s; }
-    .chip:hover { border-color: #9b33d9; }
-    .chip.on { background: #7e13b5; border-color: #7e13b5; color: #fff; }
-    .chip:disabled { opacity: .45; cursor: not-allowed; }
-    .btn { border-radius: 8px; font-size: 12px; font-weight: 600; transition: all .12s; }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .obs-table th, .obs-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
     .obs-table thead th { background: #f8fafc; color: #475569; font-weight: 600; }
     .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-    #viewExperiment svg text { user-select: none; }
+
+    /* ---------- bench layout (self-contained styles) ---------- */
+    .xb-wrap { display: flex; gap: 14px; flex: 1; align-items: flex-start; }
+    .xb-wrap.hidden { display: none; }
+    .xb-main { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .xb-side { width: 340px; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - 150px); }
+    @media (max-width: 1100px) { .xb-wrap { flex-direction: column; } .xb-side { width: 100%; max-height: none; } }
+    .xb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .xb-st { display: flex; gap: 4px; }
+    .xb-st button { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .xb-st button.on { background: #0a1f44; color: #fff; border-color: #0a1f44; }
+    .xb-st button .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 10px; margin-right: 5px; }
+    .xb-st button.on .n { background: #f59e0b; color: #111; }
+    .xb-st button.done .n { background: #10b981; color: #fff; }
+    .xb-scene { position: relative; background: #2a3442; }
+    #scene { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #scene text { pointer-events: none; }
+    #scene .hot { cursor: pointer; }
+    #scene .hot:hover { filter: drop-shadow(0 0 5px rgba(253,224,71,.95)); }
+    #scene .pulse { animation: xpulse 1.4s ease-in-out infinite; }
+    @keyframes xpulse { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,.3)); } 50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1)); } }
+    .xb-fb { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 8px 14px; font-size: 12px; min-height: 38px; }
+    .xb-fb b { color: #fde68a; }
+    .xb-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .xb-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .xb-now { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; font-size: 12px; color: #78350f; line-height: 1.45; }
+    .xb-now .t { font-weight: 700; color: #92400e; font-size: 12.5px; margin-bottom: 3px; }
+    .xb-ctx { font-size: 12px; color: #1e293b; line-height: 1.45; }
+    .xb-ctx .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .xb-in { width: 92px; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .xb-btn { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; background: #0a1f44; color: #fff; }
+    .xb-btn:hover { filter: brightness(1.15); }
+    .xb-btn.sec { background: #fff; color: #0a1f44; border-color: #cbd5e1; }
+    .xb-btn.warn { background: #b91c1c; }
+    .xb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .xb-steps { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .xb-steps li { display: flex; gap: 6px; padding: 3px 0; color: #94a3b8; }
+    .xb-steps li.done { color: #047857; }
+    .xb-steps li.cur { color: #92400e; font-weight: 700; }
+    .xb-steps li .k { width: 16px; flex-shrink: 0; text-align: center; }
+    .xb-steps .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; padding-top: 6px; }
+    .xb-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .xb-tbl th { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px; text-align: center; }
+    .xb-tbl td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .xb-tbl input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
+    .xb-calc input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; margin: 0 2px; }
+    .xb-tbl input.wide { width: 70px; }
+    .ok-in { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; font-weight: 700; }
+    .bad-in { border-color: #e11d48 !important; background-color: #fff1f2 !important; color: #9f1239 !important; -webkit-text-fill-color: #9f1239 !important; font-weight: 700; }
+    .flag { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: #fee2e2; color: #9f1239; margin: 1px; font-family: Inter, sans-serif; }
+    .xb-speed button { font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 0; background: transparent; color: #475569; cursor: pointer; }
+    .xb-speed { display: flex; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 2px; }
+    .xb-strip { background: #1b1b1b; border-top: 1px solid #000; position: relative; }
+    .xb-strip-h { display: flex; justify-content: space-between; color: #a3a3a3; font-size: 10.5px; padding: 5px 10px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    #kymoStrip { overflow-x: auto; }
+    .xb-man summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .06em; }
+    .xb-man table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 6px; }
+    .xb-man td { border-top: 1px solid #e2e8f0; padding: 2px 4px; }
+    .xb-pl { width: 100%; }
+    .tgl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; }
+    .obs-in { width: 64px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; }
     @media print {
       header, #subHeader, #viewTask, #viewExperiment, .no-print { display: none !important; }
       #viewObservation { display: flex !important; box-shadow: none; border: none; }
     }
+    .xb-nbk { padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .xb-calc { font-size: 12px; color: #1e293b; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .xb-tbl input { width: 54px; }
+    .xb-calc input { width: 58px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; margin: 0 2px; }
+    .xb-tbl input.wide { width: 70px; }
+    .xb-bar select.xb-in { font-family: Inter, sans-serif; font-size: 12px; padding: 3px 6px; }
+    .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
+    .xb-st button { padding: 6px 9px; }
+    .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
 
+  <!-- TOP BRANDING BAR (XPRISM Header) -->
   <header class="site-header bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between gap-3 shadow-sm shrink-0">
     <div class="flex items-center gap-3 min-w-0">
     <a href="../index.html" title="Back to Lab Home" class="shrink-0"><img src="../assets/img/xprism-lockup.png" alt="XPRISM" class="h-11 w-auto" width="146" height="49"></a>
       <div class="min-w-0 border-l border-slate-200 pl-3">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[10px] uppercase font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full border border-teal-200 font-display tracking-wide">Virtual Lab</span>
-        <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
+                <a href="../index.html" class="text-[11px] font-semibold text-teal-700 hover:underline">← All experiments</a>
       </div>
       <p class="text-xs text-slate-500">Aaron Innovations • Experimental Pharmacology Research &amp; Interactive Student Module</p>
     </div>
@@ -56,7 +126,7 @@
         <div class="text-[11px] text-slate-500 font-mono">ID: 8019152501 • Dept. of Pharmacology</div>
       </div>
       <div class="flex items-center gap-2 border-l pl-4 border-slate-200">
-        <a class="site-nav-btn" href="50-spasmogens-spasmolytics-rabbit-jejunum.html" title="Previous: Exp #50 Spasmogens and Spasmolytics: Rabbit Jejunum">‹</a><span class="site-nav-btn" aria-disabled="true">›</span>
+        <a class="site-nav-btn" href="50-spasmogens-spasmolytics-rabbit-jejunum.html" title="Previous: Exp #50 Spasmogens and Spasmolytics: Rabbit Jejunum">‹</a><a class="site-nav-btn" href="52-diuretic-activity-lipschitz-test.html" title="Next: Exp #52 Diuretic Activity: Lipschitz Test">›</a>
         <button id="audioToggleBtn" class="p-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 transition" title="Toggle sound feedback" aria-label="Toggle sound feedback">
           <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
         </button>
@@ -65,10 +135,12 @@
     </div>
   </header>
 
+  <!-- SUB-HEADER / VIEW TABS -->
+
   <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
     <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
       <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 51</span>
-      <span>Examination 51: To Study the Effect of Drugs on the Isolated Perfused Frog Heart</span>
+      <span class="truncate">Examination 51: To Study the Effect of Drugs on the Isolated Perfused Frog Heart</span>
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
       <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
@@ -80,167 +152,147 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
 
     <!-- TAB 1: TASK DESCRIPTION -->
+    <!-- TAB 1: TASK DESCRIPTION -->
     <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
       <div class="max-w-5xl space-y-6">
         <div class="border-b pb-4">
-          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">EXPERIMENT OBJECTIVE</div>
-          <h2 class="text-xl font-bold text-slate-900">Drugs on the Isolated Perfused Frog Heart</h2>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">A cannulated frog heart, perfused with frog Ringer at constant pressure, is already beating on the bench and writing on the kymograph through a Starling heart lever. Record its <strong>force</strong> (height of beat) and <strong>rate</strong> (beats per minute) before and after each drug, confirm the receptors with <strong>atropine</strong> and <strong>propranolol</strong>, and identify an unknown drug X from its cardiac profile.</p>
-          <p class="text-xs text-slate-500 mt-2 italic">XPRISM is a computer-assisted module. No animal is used: the preparation is supplied ready, and the simulation reproduces the recordings a class would obtain.</p>
+          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
+          <h2 class="text-xl font-bold text-slate-900">Effect of Drugs on the Isolated Perfused Frog Heart</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">You do the whole practical yourself. Weigh out the salts and make up two litres of <strong>frog Ringer</strong>, and dilute the adrenaline and the acetylcholine fresh into their tubes; double-pith the frog, cut through the pectoral girdle, open the pericardium over the beating heart, pass a ligature round the <strong>aortic trunk</strong>, nick it and slide in a <strong>Syme&rsquo;s cannula</strong>, tie the ligature down and cut the heart free on the cannula. Hang it on the Starling stand, join it to the Mariotte bottle, tie the apex to the lever and start the drum. Then give each of six drugs in turn &mdash; in <strong>plain Ringer</strong>, in <strong>atropine</strong> and in <strong>propranolol</strong>. One of the six is an unknown, and you identify it from its own pattern.</p>
         </div>
         <div class="grid md:grid-cols-3 gap-4">
-          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
-            <h3 class="text-sm font-bold text-sky-950">Why the frog heart</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">It is myogenic and keeps beating in plain Ringer at room temperature, with no warming or oxygenation. The sinus venosus is its pacemaker, so both rate and force can be watched for hours in one record.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
-            <h3 class="text-sm font-bold text-amber-950">What you read off the record</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">The <strong>height</strong> of each beat is the force of contraction (inotropic effect); the <strong>number of beats per minute</strong> is the rate (chronotropic effect). Both are compared with the basal record taken just before the drug.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow">3</div>
-            <h3 class="text-sm font-bold text-emerald-950">Blockers prove the receptor</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">Atropine abolishes the slowing produced by acetylcholine (muscarinic M<sub>2</sub>), and propranolol abolishes the stimulation produced by adrenaline (β<sub>1</sub>). Digoxin, calcium and potassium act without either receptor, so neither blocker changes them.</p>
-          </div>
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">Why the frog heart</h3><p class="text-xs text-slate-600 leading-relaxed">It beats for hours after it is cut out, because its pacemaker &mdash; the <strong>sinus venosus</strong> &mdash; is in the heart itself and needs no nerve supply. With no nerves, no reflexes and no circulation, every change you see is the drug acting on cardiac muscle directly. It also tolerates room temperature and a simple salt solution, which no mammalian heart does.</p></div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Force and rate are two answers</h3><p class="text-xs text-slate-600 leading-relaxed">The height of each beat on the drum is the <strong>force of contraction</strong> (inotropic effect); how closely the beats are spaced is the <strong>rate</strong> (chronotropic effect). A drug can raise one and lower the other &mdash; digoxin does exactly that &mdash; so both have to be read off every response and both expressed as a percentage of the basal record.</p></div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">The blockers do the reasoning</h3><p class="text-xs text-slate-600 leading-relaxed">An effect by itself tells you nothing about mechanism. Repeat it in <strong>atropine</strong> and in <strong>propranolol</strong> and it does: what atropine abolishes was muscarinic, what propranolol abolishes was &beta;&#8321;, and what survives both was never working through a receptor at all. That is how digoxin, calcium and potassium are told apart from the amines &mdash; and how drug X is named.</p></div>
         </div>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-950">
-            <img src="../assets/img/frog/heart-excised-photo.webp" alt="The excised amphibian heart held in a gloved hand: one conical ventricle, the paler atria above it and the truncus arteriosus leaving the front" class="w-full h-56 object-cover" loading="lazy" width="1400" height="788">
-            <figcaption class="px-3 py-2 text-[11px] text-slate-300 bg-slate-900">The heart as it comes to the bench: one conical <strong>ventricle</strong>, the two paler <strong>atria</strong> above it and the <strong>truncus arteriosus</strong> leaving the front. The sinus venosus lies behind the atria and sets the rhythm.</figcaption>
-          </figure>
-          <figure class="rounded-xl border border-slate-200 overflow-hidden bg-slate-950">
-            <img src="../assets/img/frog/frog-internal-anatomy-viscera-3d.webp" alt="Frog visceral anatomy: heart, lungs, liver lobes, stomach and intestines" class="w-full h-56 object-cover" loading="lazy" width="1200" height="896">
-            <figcaption class="px-3 py-2 text-[11px] text-slate-300 bg-slate-900">Where the heart sits among the viscera: liver lobes below and in front of it, lungs on either side. Use this to orient yourself before the viva.</figcaption>
-          </figure>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Requirements</h4>
-            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4"><li>Cannulated frog heart preparation, perfused with frog Ringer at room temperature</li><li>Constant-pressure (Mariotte) perfusion bottle and venous reservoir</li><li>Starling heart lever, kymograph with smoked paper, stand and signal marker</li><li>Adrenaline 10 µg/mL, acetylcholine 10 µg/mL, digoxin 100 µg/mL</li><li>Calcium chloride 1% w/v, potassium chloride 1% w/v</li><li>Ringer containing atropine 1 µg/mL or propranolol 1 µg/mL</li><li>An unlabelled drug X for identification</li></ul>
+        <div class="grid md:grid-cols-2 gap-6 pt-2">
+          <div>
+            <div class="inline-block px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-bold font-mono mb-2">REQUIREMENTS</div>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Frog (<em>Rana tigrina</em>), 50&ndash;70 g, and a pithing needle</li>
+              <li>AR salts for frog Ringer, distilled water, analytical balance, 2 L volumetric flask</li>
+              <li>Adrenaline bitartrate and acetylcholine chloride, 1 mg/mL as the base</li>
+              <li>Digoxin 100 &micro;g/mL, calcium chloride 1 % w/v, potassium chloride 1 % w/v, and the unknown</li>
+              <li>Atropine sulphate and propranolol hydrochloride, each 1 &micro;g/mL in Ringer</li>
+              <li>Syme&rsquo;s cannula, Mariotte bottle, retort stand, Starling heart lever, smoked-drum kymograph</li>
+              <li>Frog board, dissecting pins, bone scissors, fine scissors, blunt forceps, cotton thread</li>
+            </ul>
           </div>
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Procedure</h4>
-            <ol class="text-xs text-slate-600 space-y-1 list-decimal pl-4"><li>Let the heart settle in plain Ringer and record a steady basal tracing.</li><li>Inject the drug into the cannula, record until the peak effect, then wash with fresh Ringer and let the beat return to basal.</li><li>Note the force and rate at the peak of each response and express them as a percentage of that basal value.</li><li>Change the perfusion fluid to Ringer with atropine, allow it to equilibrate, and repeat acetylcholine and adrenaline.</li><li>Repeat with Ringer containing propranolol.</li><li>Test drug X in plain Ringer and against both blockers, then identify it from its profile.</li></ol>
+          <div>
+            <div class="inline-block px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-bold font-mono mb-2">PROCEDURE</div>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
+              <li>Prepare 2 L of frog Ringer and dilute adrenaline and acetylcholine to 10 &micro;g/mL.</li>
+              <li>Double-pith the frog: destroy the brain, then the spinal cord. The heart goes on beating.</li>
+              <li>Pin it out, open the chest and cut through the pectoral girdle; open the pericardium.</li>
+              <li>Pass a ligature round the aortic trunk, nick the trunk and slide the Syme&rsquo;s cannula into the ventricle.</li>
+              <li>Tie the ligature on the cannula, cut the heart free and hang it on the stand; connect the Mariotte bottle.</li>
+              <li>Tie the apex to the Starling lever, balance it, start the drum and record one minute of the basal beat.</li>
+              <li>Inject 0.2 mL of each drug into the cannula: 30 s contact, wash, two minutes back at basal.</li>
+              <li>Change the perfusate to Ringer + atropine, equilibrate 5 min and repeat all six; then again in propranolol.</li>
+              <li>Express every response as a percentage of basal, say which blocker abolished which, and name drug X.</li>
+            </ol>
           </div>
         </div>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6">
-        <button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow flex items-center space-x-2 transition">
-          <span>Go to Experiment Stage</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-        </button>
-      </div>
+      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Experiment Bench</button></div>
     </div>
 
     <!-- TAB 2: EXPERIMENT BENCH -->
-    <div id="viewExperiment" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[620px]">
-      <div class="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
-        <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-bold text-slate-600">Perfusion fluid:</label>
-            <select id="modSelect" onchange="HEART.requestMod(this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-1.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="none">Plain frog Ringer (control)</option>
-              <option value="atro">Ringer + Atropine 1 µg/mL</option>
-              <option value="prop">Ringer + Propranolol 1 µg/mL</option>
-            </select>
-            <span id="modBadge" class="text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold bg-indigo-100 text-indigo-800">Control</span>
+    <div id="viewExperiment" class="xb-wrap">
+      <div class="xb-main">
+        <div class="xb-bar">
+          <div class="xb-st" id="stationBtns">
+            <button data-s="1" onclick="goStation(1)"><span class="n">1</span>Solutions</button>
+            <button data-s="2" onclick="goStation(2)"><span class="n">2</span>Frog heart</button>
+            <button data-s="3" onclick="goStation(3)"><span class="n">3</span>Perfusion &amp; kymograph</button>
           </div>
-          <div class="flex items-center space-x-2">
-            <span class="text-xs font-medium text-slate-500">Speed:</span>
-            <div class="flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm" id="speedBtns"></div>
-            <button onclick="if(confirm('Discard all recorded data and start a new experiment?')) newExperiment()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow transition">New Experiment</button>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="mono" style="font-size:11px;color:#475569">lab clock <b id="labClock">00:00:00</b></span>
+            <div class="xb-speed" id="speedBtns"></div>
           </div>
         </div>
-        <div id="stepper" class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 text-[11px] font-semibold shrink-0"></div>
-        <div id="benchArea" class="flex-1 relative flex flex-col overflow-hidden" style="background:#0b101b">
-          <div id="waitCard" class="hidden absolute top-3 right-3 z-20 bg-slate-900/90 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 backdrop-blur w-60">
-            <div id="waitTitle" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold font-mono">Waiting</div>
-            <div id="waitClock" class="seg text-3xl text-amber-400 mt-1" style="text-shadow:0 0 10px rgba(251,191,36,.6)">00:00</div>
-            <div class="h-1.5 bg-slate-700 rounded mt-2 overflow-hidden"><div id="waitBar" class="h-full bg-amber-400 w-0"></div></div>
-            <button onclick="skipWait()" class="mt-2 w-full py-1 text-[11px] rounded bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold">⏩ Skip waiting</button>
+        <div class="xb-scene" style="position:relative">
+          <svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="waitCard" class="hidden" style="position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(15,23,42,.92);border:1px solid #334155;border-radius:10px;padding:8px 12px;min-width:230px;color:#e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:11px"><span id="waitTitle" style="font-weight:600"></span><span id="waitClock" class="mono" style="color:#5eead4"></span></div>
+            <div style="height:5px;border-radius:3px;background:#1e293b;margin-top:6px;overflow:hidden"><div id="waitBar" style="height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#2dd4bf)"></div></div>
+            <button onclick="skipWait()" style="margin-top:6px;font-size:10px;color:#94a3b8;text-decoration:underline">skip the wait</button>
           </div>
-          <svg id="scene" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" class="w-full block flex-1 min-h-0"></svg>
-          <div class="mx-2 mb-2 rounded-lg bg-slate-900 border border-slate-700 shrink-0"><div class="px-3 pt-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold flex justify-between"><span>Kymograph record (force and rate of the beating heart)</span><span>scroll →</span></div><div id="kymoStrip" class="overflow-x-auto scroll-thin"></div></div>
-          <div id="actionFeedback" class="m-2 mt-0 bg-slate-900/90 text-white py-2 px-4 rounded-lg text-xs flex items-center justify-between shadow-lg border border-slate-700 shrink-0">
-            <div class="flex items-center space-x-2">
-              <span id="feedbackIcon" class="text-teal-400 font-bold text-sm">ℹ</span>
-              <span id="feedbackText">Ready.</span>
-            </div>
-            <span id="phaseIndicator" class="text-[11px] font-mono text-slate-400 hidden sm:inline"></span>
+        </div>
+        <div class="xb-strip" id="stripBox" style="display:none">
+          <div class="xb-strip-h"><span>Kymograph record: the whole run, beat by beat. Height of a beat is the force, spacing is the rate</span><span id="stripInfo"></span></div>
+          <div id="kymoStrip" class="scroll-thin"></div>
+        </div>
+        <div class="xb-fb" id="actionFeedback">
+          <div style="display:flex;align-items:center;gap:8px"><span id="feedbackIcon" style="color:#2dd4bf;font-weight:700">&#8505;</span><span id="feedbackText">Ready.</span></div>
+          <span id="phaseIndicator" class="mono" style="font-size:11px;color:#94a3b8"></span>
+        </div>
+        <div class="xb-nbk">
+          <div class="xb-h"><span>Lab notebook: type every figure yourself (green = right, red = check again)</span></div>
+          <div style="max-height:320px;overflow:auto" class="scroll-thin">
+            <table class="xb-tbl"><thead><tr><th>#</th><th>Drug</th><th>Perfusing with</th><th>mL</th><th>Force (mm)</th><th>Rate (/min)</th><th>Notes</th></tr></thead>
+            <tbody id="nbBody"></tbody></table>
+            <div id="nbCalc" class="xb-calc" style="margin-top:8px"></div>
           </div>
         </div>
       </div>
-      <div class="w-full lg:w-80 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 shrink-0 overflow-y-auto">
-        <div id="obPanel" class="flex flex-col gap-2"></div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Responses (current perfusion fluid)</h3>
-          <div class="mt-1.5 border border-slate-200 rounded-lg overflow-hidden max-h-44 overflow-y-auto">
-            <table class="w-full text-[11px] text-center"><thead class="bg-slate-50 text-slate-500 sticky top-0"><tr><th class="p-1">#</th><th class="p-1">Drug</th><th class="p-1">Force mm</th><th class="p-1">Rate /min</th></tr></thead><tbody id="liveTable" class="font-mono divide-y divide-slate-100"></tbody></table>
-          </div>
+
+      <aside class="xb-side">
+        <div class="xb-now" id="nowBox"></div>
+        <div class="xb-card"><div class="xb-h"><span id="ctxTitle">Bench</span></div><div class="xb-ctx" id="ctx"></div></div>
+        <div class="xb-card"><div class="xb-h"><span>Where the experiment stands</span></div><div class="xb-ctx" id="planBox"></div></div>
+        <div class="xb-card">
+          <div class="xb-h"><span>Protocol checklist</span><label class="tgl"><input type="checkbox" id="hintToggle" checked onchange="HINTS=this.checked;refreshHints()"> highlight next</label></div>
+          <ul class="xb-steps" id="checklist"></ul>
         </div>
-        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
-          <b>How to:</b> record every drug in plain Ringer first; those are the controls. Then switch the <b>perfusion fluid</b> to atropine or propranolol, wait for it to equilibrate, and repeat the same drugs.
+        <details class="xb-card xb-man">
+          <summary>Lab manual: quick reference</summary>
+          <table>
+            <tr><td>Frog Ringer, g/L</td><td class="mono">NaCl 6.5 &bull; KCl 0.14 &bull; NaHCO&#8323; 0.2 &bull; glucose 2.0 &bull; CaCl&#8322; 0.12</td></tr>
+            <tr><td>Perfusion</td><td class="mono">Mariotte bottle, constant pressure, room temperature</td></tr>
+            <tr><td>Cannula</td><td class="mono">Syme&rsquo;s, tied into the aortic trunk</td></tr>
+            <tr><td>Tube A / B</td><td class="mono">adrenaline 10 &bull; acetylcholine 10 &micro;g/mL (1 mL of stock to 100 mL)</td></tr>
+            <tr><td>Bench reagents</td><td class="mono">digoxin 100 &micro;g/mL &bull; CaCl&#8322; 1 % &bull; KCl 1 % &bull; unknown X</td></tr>
+            <tr><td>Dose</td><td class="mono">0.2 mL of each, into the cannula</td></tr>
+            <tr><td>Blockers</td><td class="mono">atropine 1 &bull; propranolol 1 &micro;g/mL, in the Ringer itself</td></tr>
+            <tr><td>Time cycle</td><td class="mono">30 s contact, wash, 2 min back at basal</td></tr>
+            <tr><td>After a fluid change</td><td class="mono">5 min equilibration before the drugs are repeated</td></tr>
+            <tr><td>Readings</td><td class="mono">force = height of the beat (mm); rate = beats per minute</td></tr>
+            <tr><td>Expressed as</td><td class="mono">percentage of the basal force and the basal rate</td></tr>
+          </table>
+        </details>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="xb-btn sec" onclick="switchTab('observation')">Observation sheet &rarr;</button>
+          <button class="xb-btn sec" onclick="if(confirm('Discard everything and start the practical again with a fresh unknown?')) newExperiment()">Restart practical</button>
         </div>
-        <div class="pt-2 border-t border-slate-200 space-y-2 mt-auto">
-          <button onclick="switchTab('observation')" class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition">Open Observation Sheet →</button>
-        </div>
-      </div>
+      </aside>
     </div>
 
     <!-- TAB 3: OBSERVATION SHEET -->
     <div id="viewObservation" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
       <div class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+        <div class="border-b pb-4 flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h2 class="text-xl font-bold text-slate-900">Observation Table: Force and Rate of the Perfused Frog Heart</h2>
-            <p class="text-xs text-slate-500">Frog Ringer, room temperature • constant-pressure perfusion • Starling heart lever • basal recorded before every injection</p>
+            <h2 class="text-xl font-bold text-slate-900">Observation Table: Drugs on the Isolated Frog Heart</h2>
+            <p class="text-xs text-slate-500" id="obsSub">values come from your notebook</p>
           </div>
-          <div class="flex items-center space-x-3 no-print">
-            <button onclick="if(confirm('Discard all recorded data?')) newExperiment()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Reset Data</button>
-            <button onclick="loadReferenceDataset()" class="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">Load Textbook Reference Dataset</button>
-          </div>
+          <button class="xb-btn sec" onclick="renderObservation()">Refresh from notebook</button>
         </div>
-        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="gridBox"></div>
-        <div class="grid lg:grid-cols-3 gap-4">
-          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Force of contraction (% of basal)</div>
-            <svg id="chartForce" viewBox="0 0 420 260" class="w-full"></svg>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-3 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Heart rate (% of basal)</div>
-            <svg id="chartRate" viewBox="0 0 420 260" class="w-full"></svg>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Result</div>
-            <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
-            <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed">Record each drug in plain Ringer first, then repeat them against each blocker.</p>
-          </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="curveBox"></div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto shadow-sm" id="ecBox"></div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">FORCE OF CONTRACTION, DRUG BY DRUG AND PERFUSION FLUID BY PERFUSION FLUID</div><svg id="chartDrc" viewBox="0 0 640 280" class="w-full"></svg></div>
+          <div class="border border-slate-200 rounded-xl p-3 shadow-sm"><div class="text-[11px] font-bold text-slate-700 tracking-wide mb-1">HEART RATE, DRUG BY DRUG AND PERFUSION FLUID BY PERFUSION FLUID</div><svg id="chartPd2" viewBox="0 0 640 280" class="w-full"></svg></div>
         </div>
-        <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/50 flex flex-wrap items-center justify-between gap-4 no-print">
-          <div class="space-y-1">
-            <h3 class="text-sm font-bold text-slate-800">Unknown Drug X (exam deduction)</h3>
-            <p class="text-xs text-slate-600">Test drug X in plain Ringer and then against atropine and propranolol, compare force and rate with their basal values, and identify it.</p>
-          </div>
-          <div class="flex items-center space-x-3">
-            <select id="unknownDrugDeduction" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-2 font-medium shadow-sm">
-              <option value="">-- Choose deduced compound --</option>
-              <option value="ADR">Adrenaline-like (β₁ agonist)</option>
-              <option value="ACH">Acetylcholine-like (muscarinic agonist)</option>
-              <option value="DIG">Digoxin-like (cardiac glycoside)</option>
-              <option value="CA">Calcium-like (positive inotrope, no receptor)</option>
-              <option value="K">Potassium-like (cardiac depressant, no receptor)</option>
-            </select>
-            <button onclick="submitEvaluation()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow transition">Verify Deduction</button>
-          </div>
-          <div id="deductionOut" class="w-full text-xs font-semibold"></div>
+        <div class="border border-slate-200 rounded-xl p-3 shadow-sm" id="calcBox"></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[10px] text-slate-500 uppercase font-semibold font-mono">Inference</div>
+          <div id="lblInference" class="text-sm font-bold text-slate-800">Pending</div>
+          <p id="lblInferenceDetail" class="text-[11px] text-slate-600 leading-relaxed"></p>
         </div>
       </div>
       <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 mt-6 no-print">
-        <div class="text-xs text-slate-500 font-mono">XPRISM • Isolated Frog Heart Practical Evaluation</div>
+        <div class="text-xs text-slate-500 font-mono">XPRISM &bull; Drugs on the Isolated Frog Heart</div>
         <div class="flex items-center space-x-3">
           <button onclick="openModal('modalQuestions')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition">Answer Viva Questions</button>
           <button onclick="openResultsModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">Results &amp; Summary</button>
@@ -257,10 +309,11 @@
     </div>
   </footer>
 
+  <!-- MODAL: VIVA -->
   <div id="modalQuestions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="text-base font-bold text-slate-800">Isolated Frog Heart: Viva-Voce</h3>
+        <h3 class="text-base font-bold text-slate-800">Drugs on the Isolated Frog Heart: Viva-Voce</h3>
         <button onclick="closeModal('modalQuestions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
       </div>
       <div id="quizScore" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
@@ -272,6 +325,7 @@
     </div>
   </div>
 
+  <!-- MODAL: RESULTS -->
   <div id="modalResults" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
       <div class="flex items-center justify-between border-b pb-3">
@@ -286,130 +340,515 @@
     </div>
   </div>
 
+
   <script src="../assets/js/lab-core.js"></script>
+  <script src="../assets/js/lab-micro.js"></script>
+  <script src="../assets/js/animal-art.js"></script>
+  <script src="../assets/js/invivo-art.js"></script>
+  <script src="../assets/js/invivo-bench.js"></script>
+  <script src="../assets/js/pss-bench.js"></script>
+  <script src="../assets/js/dissect-bench.js"></script>
+  <script src="../assets/js/ileum-bath.js"></script>
   <script src="../assets/js/frog-heart.js"></script>
   <script>
-    // Each drug: factor on force (inotropic) and on rate (chronotropic) at the dose used,
-    // which receptor carries it, and how long the effect lasts.
-    const DRUGS = {
-      ADR: { name: 'Adrenaline 10 µg/mL', short: 'Adrenaline', chip: 'Adrenaline', dose: 0.2, rec: 'B', force: 1.62, rate: 1.45, color: PALETTE.rose },
-      ACH: { name: 'Acetylcholine 10 µg/mL', short: 'Acetylcholine', chip: 'ACh', dose: 0.2, rec: 'M', force: 0.42, rate: 0.52, color: PALETTE.teal },
-      DIG: { name: 'Digoxin 100 µg/mL', short: 'Digoxin', chip: 'Digoxin', dose: 0.2, rec: '-', force: 1.48, rate: 0.82, color: PALETTE.indigo },
-      CA: { name: 'Calcium chloride 1% w/v', short: 'Calcium', chip: 'CaCl₂', dose: 0.2, rec: '-', force: 1.38, rate: 1.08, color: PALETTE.amber },
-      K: { name: 'Potassium chloride 1% w/v', short: 'Potassium', chip: 'KCl', dose: 0.2, rec: '-', force: 0.55, rate: 0.72, color: PALETTE.sky },
-      X: { name: 'Unknown drug X', short: 'Drug X', chip: 'Drug X', dose: 0.2, rec: '?', force: 1, rate: 1, color: PALETTE.violet, hidden: true }
+    // =====================================================================
+    // EXP 51: the effect of drugs on the isolated perfused frog heart.
+    // The student makes frog Ringer, double-pithes the frog, opens the chest,
+    // passes a ligature round the aortic trunk, slides a Syme's cannula into
+    // the aorta and ties it in, then carries the heart on its cannula to the
+    // Starling stand. Six drugs are given in plain Ringer, then again in
+    // Ringer containing atropine and again in Ringer containing propranolol.
+    // Which blocker abolishes which response says which receptor each drug
+    // uses, and that is how the unknown Drug X is identified.
+    // Solutions bench = PB, dissection = DB, perfusion and kymograph = HEART.
+    // =====================================================================
+    SPEEDS = [1, 5, 20, 60];
+    const PSS_L = 2;
+    const RX = {
+      NaCl:    { name: 'Sodium chloride', f: 'NaCl', g: 6.5, cap: '#1d4ed8' },
+      KCl:     { name: 'Potassium chloride', f: 'KCl', g: 0.14, cap: '#b91c1c' },
+      CaCl2:   { name: 'Calcium chloride, anhydrous', f: 'CaCl₂', g: 0.12, cap: '#0f766e' },
+      NaHCO3:  { name: 'Sodium bicarbonate', f: 'NaHCO₃', g: 0.2, cap: '#15803d' },
+      Glucose: { name: 'Glucose (dextrose)', f: 'C₆H₁₂O₆', g: 2.0, cap: '#ea580c' }
     };
-    // Blockers: a competitive antagonist leaves only the drugs that use its own receptor untouched.
-    const MODS = {
-      none: { label: 'Plain frog Ringer', tag: 'Ringer', short: 'Control', color: '#a78bfa', blocks: '' },
-      atro: { label: 'Ringer + Atropine 1 µg/mL', tag: '+ Atropine', short: 'Atropine', equil: 300, color: '#f97316', blocks: 'M' },
-      prop: { label: 'Ringer + Propranolol 1 µg/mL', tag: '+ Propranolol', short: 'Propranolol', equil: 300, color: '#22c55e', blocks: 'B' }
+    const SALT_ORDER = ['NaCl', 'KCl', 'NaHCO3', 'Glucose', 'CaCl2'];
+
+    // The two amine solutions are unstable and are diluted fresh at the bench.
+    // The rest (digoxin, calcium, potassium) are standing bench reagents.
+    const TUBE_DEF = {
+      A: { label: 'Adrenaline 10 µg/mL', short: 'adrenaline 10 µg/mL', conc: 10, top: '10', tag: 'ADR' },
+      B: { label: 'Acetylcholine 10 µg/mL', short: 'acetylcholine 10 µg/mL', conc: 10, top: '10', tag: 'ACh' }
+    };
+
+    // Each drug: what it does to force and to rate at the dose used, and which
+    // receptor carries it ('B' = β₁, 'M' = muscarinic, '-' = no receptor at all).
+    const DRUGS = {
+      ADR: { k: 'ADR', name: 'Adrenaline 10 µg/mL (tube A)', short: 'Adrenaline', chip: 'ADR', dose: 0.2, rec: 'B', force: 1.62, rate: 1.45, tube: 'A', colour: '#be123c' },
+      ACH: { k: 'ACH', name: 'Acetylcholine 10 µg/mL (tube B)', short: 'Acetylcholine', chip: 'ACh', dose: 0.2, rec: 'M', force: 0.42, rate: 0.52, tube: 'B', colour: '#0d9488' },
+      DIG: { k: 'DIG', name: 'Digoxin 100 µg/mL', short: 'Digoxin', chip: 'Digoxin', dose: 0.2, rec: '-', force: 1.48, rate: 0.82, colour: '#4338ca' },
+      CA:  { k: 'CA', name: 'Calcium chloride 1 % w/v', short: 'Calcium', chip: 'CaCl₂', dose: 0.2, rec: '-', force: 1.38, rate: 1.08, colour: '#b45309' },
+      K:   { k: 'K', name: 'Potassium chloride 1 % w/v', short: 'Potassium', chip: 'KCl', dose: 0.2, rec: '-', force: 0.55, rate: 0.72, colour: '#0369a1' },
+      X:   { k: 'X', name: 'Unknown drug X (from the examiner)', short: 'Drug X', chip: 'Drug X', dose: 0.2, rec: '?', force: 1, rate: 1, colour: '#7c3aed', hidden: true }
     };
     const KEYS = ['ADR', 'ACH', 'DIG', 'CA', 'K', 'X'];
+    // the three perfusion fluids, in the order they are used
+    const MODS = {
+      none: { label: 'Plain frog Ringer', tag: 'Ringer', short: 'Control', color: '#a78bfa', blocks: '' },
+      atro: { label: 'Ringer + atropine 1 µg/mL', tag: '+ Atropine', short: 'Atropine', equil: 300, color: '#f97316', blocks: 'M' },
+      prop: { label: 'Ringer + propranolol 1 µg/mL', tag: '+ Propranolol', short: 'Propranolol', equil: 300, color: '#22c55e', blocks: 'B' }
+    };
     const SER = ['none', 'atro', 'prop'];
-    // the identity of drug X is drawn at random and hidden from the student
-    const mysteryKey = pick(['ADR', 'ACH', 'DIG', 'CA', 'K']);
-    DRUGS.X.force = DRUGS[mysteryKey].force; DRUGS.X.rate = DRUGS[mysteryKey].rate; DRUGS.X.rec = DRUGS[mysteryKey].rec;
+    const MNAME = m => MODS[m].short;
+
+    // the identity of drug X is drawn afresh for every preparation and hidden from the student
+    let mysteryKey = 'ADR';
     const WHY = {
-      ADR: 'force and rate both rose sharply, and the whole response disappeared in propranolol but not in atropine: a β₁ agonist.',
-      ACH: 'force and rate both fell, and the response disappeared in atropine but not in propranolol: a muscarinic agonist.',
-      DIG: 'force rose while rate fell, and neither blocker changed it: a cardiac glycoside.',
-      CA: 'force rose with little change in rate, and neither blocker changed it: calcium acting directly on the contractile machinery.',
-      K: 'force and rate both fell, and neither blocker changed it: potassium depressing the myocardium directly.'
+      ADR: 'force and rate both rose sharply, and the whole response went in propranolol but not in atropine: a β₁ agonist.',
+      ACH: 'force and rate both fell, and the response went in atropine but not in propranolol: a muscarinic agonist.',
+      DIG: 'force rose while rate fell, and neither blocker touched it: a cardiac glycoside.',
+      CA: 'force rose with little change in rate, and neither blocker touched it: calcium acting directly on the contractile machinery.',
+      K: 'force and rate both fell, and neither blocker touched it: potassium depressing the myocardium directly.'
+    };
+    function drawMystery() {
+      mysteryKey = pick(['ADR', 'ACH', 'DIG', 'CA', 'K']);
+      DRUGS.X.force = DRUGS[mysteryKey].force;
+      DRUGS.X.rate = DRUGS[mysteryKey].rate;
+      DRUGS.X.rec = DRUGS[mysteryKey].rec;
+    }
+
+    let S = null;
+    function freshState() {
+      drawMystery();
+      return Object.assign({
+        t: 0, station: 1, sel: null, warned: {}, _sceneV: 0,
+        nb: {}, calc: {},
+        // the Starling stand: what the student has done to get the heart recording
+        hm: { mounted: false, lever: false, drum: false, basalRun: 0 }
+      }, PB.fresh(), DB.fresh());
+    }
+
+    // ---------------------------------------------------------------- the solutions bench
+    PB.cfg = {
+      station: 1, pss: 'frog Ringer', litres: PSS_L, rx: RX, order: SALT_ORDER, lastSalt: 'CaCl2',
+      stocks: [
+        { name: 'ADRENALINE', sub: 'bitartrate', strength: '1 mg/mL', note: '(as the base, in acid)', conc: 1000, units: 'µg/mL', shelf: 'Adrenaline stock' },
+        { name: 'ACETYLCHOLINE', sub: 'chloride', strength: '1 mg/mL', note: '(as the base, fresh)', conc: 1000, units: 'µg/mL', shelf: 'ACh stock' }
+      ],
+      tubes: TUBE_DEF, tubeMax: 15,
+      redraw: () => { drawDyn(); renderCtx(); }
     };
 
-    function init() {
-      HEART.init({
-        perfusate: 'Frog Ringer', temp: 'Room temperature', basalForce: 24, basalRate: 42,
-        contact: 30, rest: 120, noise: 0.035,
-        drugs: KEYS.map(k => ({ k, ...DRUGS[k] })), mods: MODS,
-        onUpdate: renderAll, onModSync: () => { $('modSelect').value = HEART.mod; }
+    // ---------------------------------------------------------------- the dissection
+    DB.cfg = {
+      station: 2,
+      animal: { name: 'Frog', sub: 'Rana tigrina, 60 g', note: 'double-pithed • heart left beating (CCSEA)' },
+      board: 'frog', cannula: true,
+      coat: 'albino', tail: false,
+      pss: 'frog Ringer', pssReady: () => PB.ready(),
+      organ: 'heart',
+      tools: { forceps: 'blunt forceps', scissors: 'fine scissors', pins: 'dissecting pins', thread: 'cotton thread', cannula: "Syme's cannula" },
+      // a pithed frog is not a dead one: its heart must still be beating when you reach it
+      deathT: 'Double-pith the frog',
+      deathHow: 'Needle through the foramen magnum: destroy the brain, then turn the needle down the vertebral canal and destroy the spinal cord. The heart goes on beating.',
+      eyeSay: 'Pithing needle through the foramen magnum and twisted: the <b>brain is destroyed</b>. The corneal reflex is gone and the frog cannot feel anything.',
+      chestSay: 'Needle turned down the vertebral canal: the <b>spinal cord is destroyed</b> too, so the limbs are flaccid and there are no spinal reflexes. The heart, which has its own pacemaker, goes on beating — and that is the preparation.',
+      liftT: 'Lift the skin clear of the chest',
+      liftHow: 'Blunt forceps: pick up the skin low on the belly and hold it up, so the first cut goes through skin alone.',
+      openT: 'Cut through the pectoral girdle',
+      openHow: 'Bone scissors through the pectoral girdle on each side and lift the shield of bone away. The beating heart lies under it in its pericardium.',
+      openSay: 'Pectoral girdle cut through on both sides and lifted away. The <b>heart is beating inside its pericardium</b>, a thin transparent sac. Open that next.',
+      findHow: 'Fine scissors: snip the pericardium open and lift it clear of the heart.',
+      findTg: () => S.gp.found ? ['aorta'] : ['peri'],
+      viscera: () => '',
+      visceraOver: g => {
+        if (!g.found) return tag(488, 248, 'heart beating inside the pericardium', '#7c2d12');
+        if (g.excised) return tag(488, 248, "heart taken, on the Syme's cannula", '#7c2d12');
+        if (g.tied) return tag(488, 248, 'ligature tied on the cannula: cut the heart free below it', '#7c2d12');
+        if (g.cann) return tag(488, 248, 'cannula in the aorta: tie the ligature down on it', '#7c2d12');
+        if (g.nick) return tag(488, 248, 'aortic trunk nicked: slide the cannula in', '#7c2d12');
+        if (g.lig) return tag(488, 248, 'ligature round the aortic trunk, left loose', '#7c2d12');
+        return tag(566, 186, 'aortic trunk', '#9d174d') + tag(566, 222, 'ventricle', '#7c2d12') + tag(414, 202, 'sinus venosus', '#be123c');
+      },
+      visceraHot: g => {
+        if (!g.found) return `<ellipse class="hot" data-act="peri" cx="488" cy="207" rx="22" ry="22" fill="#fff" opacity="0"/>`;
+        return `<rect class="hot" data-act="aorta" x="475" y="185" width="26" height="15" fill="#fff" opacity="0"/>`
+          + `<ellipse class="hot" data-act="vent" cx="488" cy="216" rx="13" ry="12" fill="#fff" opacity="0"/>`
+          + `<ellipse class="hot" data-act="sinus" cx="501" cy="199" rx="8" ry="7" fill="#fff" opacity="0"/>`;
+      },
+      organAct: function (a, arg, g) {
+        if (a === 'peri') {
+          if (g.found) { say('The pericardium is already open and the heart lies free.'); return; }
+          if (g.tool !== 'scissors') { say('Take the fine scissors: the pericardium is a thin sac and has to be snipped open, not torn.', true); return; }
+          g.found = true; beep('ok');
+          say('Pericardium snipped open and lifted clear. The heart lies free and beating: a single <b>ventricle</b> below, two <b>atria</b> above, the <b>sinus venosus</b> behind them where the beat starts, and the <b>aortic trunk</b> leaving the ventricle at the top.');
+        }
+        else if (a === 'vent') {
+          if (g.tool === 'forceps') { say('⚠ Never grip the ventricle with forceps: the muscle is bruised and the beat weakens for the rest of the experiment.', true); g.squeezed++; return; }
+          say('The single ventricle: thick walled, and it is its force of contraction that the lever writes on the drum.');
+        }
+        else if (a === 'sinus') say('The sinus venosus: the pacemaker of the frog heart. The beat starts here and spreads to the atria and then the ventricle. Damage it and the heart stops, so the cannula goes in at the other end, through the aorta.');
+        else if (a === 'aorta') {
+          if (!g.found) { say('Open the pericardium first.', true); return; }
+          if (g.tool === 'thread' && !g.lig) {
+            g.lig = true; beep('ok');
+            say("Ligature passed under the aortic trunk and left loose. Now nick the aorta with the fine scissors and slide the Syme's cannula down it, towards the ventricle.");
+          }
+          else if (g.tool === 'scissors' && g.lig && !g.nick) {
+            g.nick = true; beep('ok');
+            say("A small V-shaped nick in the wall of the aortic trunk, below the ligature. Take the Syme's cannula and slide it in.");
+          }
+          else if (g.tool === 'scissors' && !g.lig) say('Pass the ligature round the aortic trunk first: cut the vessel before that and you lose the heart.', true);
+          else if (g.tool === 'cannula') {
+            if (!g.nick) { say('Nick the aortic trunk with the fine scissors first; the cannula goes in through that nick.', true); return; }
+            if (g.cann) { say('The cannula is already in. Tie the ligature down on it.'); return; }
+            g.cann = true; beep('ok');
+            say("Syme's cannula slid down the aortic trunk until its tip lies in the ventricle; a drop of Ringer in it shows it is clear. Tie the ligature down on the cannula now.");
+          }
+          else if (g.tool === 'thread' && g.cann && !g.tied) {
+            g.tied = true; beep('done');
+            say('Ligature tied firmly on the cannula. The heart now hangs from it and every drop of perfusate must pass through the ventricle. Cut the heart free below and carry it, cannula and all, to the Starling stand.');
+          }
+          else if (g.tool === 'scissors' && g.tied) {
+            if (g.excised) { say('The heart is free on its cannula. Carry it to the Starling stand at station 3.'); return; }
+            g.excised = true; beep('done');
+            say('Heart cut free below the ligature, hanging from the cannula. Carry it to the stand by the cannula alone — never by the ventricle — and tie a thread to the apex for the lever.');
+          }
+          else if (g.tool === 'thread' && g.lig && !g.cann) say('The ligature is already round the trunk and left loose. Nick the aorta and get the cannula in before you tighten it.');
+          else if (g.tool === 'forceps') say('The aortic trunk: the single vessel leaving the ventricle. The cannula goes down it so that the perfusate is driven through the heart the way blood goes.');
+          else say('Thread for the ligature, fine scissors for the nick, then the cannula.', true);
+        }
+      }
+    };
+
+    // ---------------------------------------------------------------- the Starling stand
+    const HEART_CFG = {
+      panelId: 'ctx',
+      perfusate: 'frog Ringer', temp: 'Room temperature', basalForce: 24, basalRate: 42,
+      contact: 30, rest: 120, noise: 0.035,
+      drugs: KEYS.map(k => DRUGS[k]), mods: MODS,
+      canAdd: dk => heartGate(dk),
+      canMod: mk => modGate(mk),
+      onResponse: r => heartOnResponse(r),
+      onUpdate: () => { renderNotebook(); renderPlan(); refreshChecklist(); },
+      onPanel: () => heartPanelExtra(),
+      onModSync: () => { }
+    };
+  </script>
+  <script>
+    // ================================================================ routing, scene, context
+    function act(a, arg) {
+      if (S.station === 1) PB.act(a, arg);
+      else if (S.station === 2) DB.act(a, arg);
+      else heartAct(a, arg);
+      renderCtx(); drawDyn(); refreshChecklist();
+    }
+    // the Starling stand is only reached with a cannulated heart in your hand
+    const _go = goStation;
+    window.goStation = function (n) {
+      if (n === 3 && !S.gp.excised) { say("There is no preparation yet. Cannulate the frog heart at station 2 and cut it free on the cannula first.", true); return; }
+      _go(n);
+      if (n === 3 && !S.hm.mounted) {
+        S.hm.mounted = true;
+        say("Heart hung from the Syme's cannula on the retort stand, the side arm joined to the Mariotte bottle of Ringer. Now tie the apex thread to the Starling lever and set the drum going.");
+      }
+    };
+    function buildScene() {
+      if (!S) return;
+      if (S.station === 3) { HEART.buildScene(); $('scene').insertAdjacentHTML('beforeend', heartHots()); }
+      else $('scene').innerHTML = IB.DEFS + (S.station === 1 ? PB.scene() : DB.scene());
+      drawDyn();
+      const sb = $('stripBox'); if (sb) sb.style.display = S.station === 3 ? '' : 'none';
+    }
+    function drawDyn() {
+      if (!S) return;
+      S._sceneV++;
+      if (S.station === 1) PB.dyn(); else if (S.station === 2) DB.dyn();
+      refreshHints();
+    }
+    function renderCtx() {
+      if (!S) return;
+      $('ctxTitle').textContent = ['Solutions bench', 'Dissection: frog heart', 'Perfusion stand & kymograph'][S.station - 1];
+      if (S.station === 3) HEART.renderPanel();
+      else $('ctx').innerHTML = S.station === 1 ? PB.ctx() : DB.ctx();
+      renderPlan();
+    }
+    // the clickable parts of the perfusion bench, laid over the engine's own drawing
+    function heartHots() {
+      return `<g id="hHots">
+        <rect class="hot" data-act="res" x="60" y="18" width="130" height="164" fill="#fff" opacity="0"/>
+        <circle class="hot" data-act="tap" cx="228" cy="236" r="20" fill="#fff" opacity="0"/>
+        <rect class="hot" data-act="inject" x="330" y="126" width="56" height="44" fill="#fff" opacity="0"/>
+        <circle class="hot" data-act="heart" cx="376" cy="206" r="38" fill="#fff" opacity="0"/>
+        <rect class="hot" data-act="lever" x="276" y="262" width="150" height="76" fill="#fff" opacity="0"/>
+        <rect class="hot" data-act="drum" x="690" y="34" width="250" height="294" fill="#fff" opacity="0"/>
+      </g>`;
+    }
+    function heartAct(a, arg) {
+      const H = S.hm;
+      if (a === 'lever') {
+        if (H.lever) { say('The apex thread is on the long arm of the Starling lever and the counterweight is set: each beat lifts the writing point.'); return; }
+        H.lever = true; beep('ok');
+        say('Thread from the apex of the ventricle tied to the long arm of the Starling lever, close to the fulcrum, and the counterweight set so the lever just balances. The writing point now rests on the drum.');
+      }
+      else if (a === 'drum') {
+        if (!H.lever) { say('Connect the lever first, or the drum records nothing.', true); return; }
+        if (H.drum) { say('The drum is turning at the slow speed. Leave it: the whole experiment goes on one record.'); return; }
+        H.drum = true; H.basalRun = 0; beep('ok');
+        say('Drum started at the slow speed. Let it write a <b>full minute of the basal beat</b> before you give anything, so every later response has something to be measured against.');
+      }
+      else if (a === 'tap') {
+        if (!H.mounted) return;
+        HEART.wash();
+        if (HEART.phase !== 'wash') say('Inlet tap opened: fresh Ringer runs through the heart.');
+      }
+      else if (a === 'inject') {
+        if (heartGate(HEART.drug)) HEART.add();
+      }
+      else if (a === 'heart') {
+        say(`The frog heart hanging from its cannula: perfusate enters through the aorta, fills the ventricle and drips from the apex. It beats at about ${fx(HEART.r0, 0)} a minute with no nerves left to it at all, because the <b>sinus venosus</b> is its own pacemaker. Force of contraction is the height of each beat; rate is how closely they are spaced.`);
+      }
+      else if (a === 'res') {
+        say(`Mariotte bottle of ${PB.ready() ? 'the frog Ringer you made' : 'Ringer — but you have not made any yet'}: the side tube keeps the pressure on the cannula constant however much is left in it. Change the perfusion fluid with the three buttons in the panel.`);
+      }
+    }
+    // ---------------------------------------------------------------- the gates
+    function heartGate(dk) {
+      const H = S.hm, d = DRUGS[dk];
+      if (!PB.ready()) { say('There is no frog Ringer in the Mariotte bottle. Make it at station 1.', true); return false; }
+      if (!H.lever) { say('Tie the apex thread to the Starling lever first: nothing would be recorded.', true); return false; }
+      if (!H.drum) { say('Start the drum first.', true); return false; }
+      if (d && d.tube && !PB.tubeMixed(d.tube)) { say(`Tube ${d.tube} has not been made up. Dilute the ${d.short.toLowerCase()} at station 1 first.`, true); return false; }
+      if ((H.basalRun || 0) < 60) { say(`Only ${fmtMS(H.basalRun || 0)} of basal record written so far. Let the drum run for a full minute on the resting beat before the first drug.`, true); return false; }
+      return true;
+    }
+    function modGate(mk) {
+      if (!S.hm.drum) { say('Set the preparation up and start the drum first.', true); return false; }
+      if (mk !== 'none' && !seriesDone('none')) { say('Finish the whole series in plain Ringer before you put a blocker in: without the control responses there is nothing to compare against.', true); return false; }
+      return true;
+    }
+    function heartOnResponse(r) { renderNotebook(); refreshChecklist(); }
+    // the three fluid buttons and the basal reading, appended to the engine's panel
+    function heartPanelExtra() {
+      const box = $('ctx'); if (!box) return;
+      const H = S.hm;
+      box.insertAdjacentHTML('afterbegin', `<div class="p-2 rounded-lg border ${H.drum ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} text-[11px] text-slate-700">
+        ${H.lever ? '✓ lever connected' : '○ lever not connected'} &nbsp; ${H.drum ? '✓ drum running' : '○ drum stopped'}<br>
+        ${H.drum ? `basal record so far: <b class="font-mono">${fmtMS(H.basalRun || 0)}</b>${(H.basalRun || 0) < 60 ? ' (1 min needed)' : ' ✓'}` : 'Click the lever, then the drum, on the bench.'}</div>`);
+      box.insertAdjacentHTML('beforeend', `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">Perfusion fluid</div>
+        <div class="flex flex-wrap gap-1">${SER.map(m => `<button class="chip ${HEART.mod === m ? 'on' : ''}" onclick="HEART.requestMod('${m}')">${MODS[m].short}</button>`).join(' ')}</div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700">${MODS[HEART.mod].label}${MODS[HEART.mod].equil ? ' • 5 min equilibration after the change' : ''}</div>`);
+    }
+  </script>
+  <script>
+    // ================================================================ the plan card
+    const num = v => { const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+    const recs = () => HEART.responses;
+    const recOf = (k, m) => recs().filter(r => r.dk === k && r.mod === m).slice(-1)[0];
+    const seriesDone = m => KEYS.every(k => !!recOf(k, m));
+    const serCount = m => KEYS.filter(k => recOf(k, m)).length;
+    function renderPlan() {
+      const box = $('planBox'); if (!box || !S) return;
+      box.innerHTML = `<p style="margin:0 0 6px">Perfusing with <b>${MODS[HEART.mod].label}</b></p>
+        <table style="font-size:11px;border-collapse:collapse;width:100%"><tr><td></td>${KEYS.map(k => `<td style="color:${DRUGS[k].colour};font-weight:700;padding:0 3px">${DRUGS[k].chip}</td>`).join('')}</tr>
+        ${SER.map(m => `<tr><td style="padding-right:6px;color:${m === HEART.mod ? '#b45309' : '#94a3b8'}">${m === HEART.mod ? '▶ ' : ''}${MODS[m].short}</td>${KEYS.map(k => {
+          const r = recOf(k, m);
+          return `<td class="mono" style="padding:0 3px;color:${r ? '#047857' : '#cbd5e1'}">${r ? fx(r.force, 0) : '—'}</td>`;
+        }).join('')}</tr>`).join('')}</table>
+        <p style="color:#64748b;margin:6px 0 0">Every drug in plain Ringer first, then the same six again in atropine and again in propranolol. 30 s contact, wash, and two minutes back at basal before the next.</p>`;
+    }
+
+    // ================================================================ notebook
+    const rel = (v, p, fl = 0) => Math.max(Math.abs(v) * p, fl);
+    function cellTruth(k) {
+      if (k[0] === 'r') {
+        const r = recs().find(x => x.n === +k[1]); if (!r) return [NaN, 0];
+        if (k[2] === 'f') return [r.force, 1];
+        if (k[2] === 'r') return [r.rate, 2];
+      }
+      if (k[0] === 'b') return [k[1] === 'f' ? +HEART.f0.toFixed(1) : +HEART.r0.toFixed(0), k[1] === 'f' ? 1 : 2];
+      return [NaN, 0];
+    }
+    function cellVal(k) {
+      if (k[0] === 'r') { const r = recs().find(x => x.n === +k[1]); return r ? (k[2] === 'f' ? r.sf : r.sr) || '' : ''; }
+      if (k[0] === 'b') return S.nb['b' + k[1]] || '';
+      return '';
+    }
+    const cellClass = k => { const [v, tol] = cellTruth(k); return chk(cellVal(k), v, tol); };
+    const nb = key => cellClass(key.split(':')) === 'ok-in';
+    function markNotebook() {
+      document.querySelectorAll('#nbBody input, #nbCalc input').forEach(i => {
+        const k = (i.dataset.k || '').split(':'); if (!k[0]) return;
+        const c = cellClass(k); if (i.className !== c) i.className = c;
       });
-      showFeedback('The heart is beating steadily in plain Ringer. Record the basal tracing, then give the first drug.');
-      renderAll(); startLoop((dt, dtR) => HEART.tick(dt, dtR));
     }
+    function nbSet(key, v) {
+      const k = key.split(':'); v = v.trim();
+      if (k[0] === 'r') { const r = recs().find(x => x.n === +k[1]); if (r) r[k[2] === 'f' ? 'sf' : 'sr'] = v; }
+      if (k[0] === 'b') S.nb['b' + k[1]] = v;
+      markNotebook(); refreshChecklist(); renderObservation();
+    }
+    const cell = (key, w = 60) => `<input data-k="${key}" class="${cellClass(key.split(':'))}" value="${cellVal(key.split(':')) || ''}" style="width:${w}px" onchange="nbSet('${key}',this.value)">`;
+    const dChip = r => `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-weight:700;color:#fff;background:${DRUGS[r.dk].colour}">${DRUGS[r.dk].chip}</span>`;
+    const mChip = m => `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-weight:600;background:${m === 'none' ? '#e0e7ff' : '#fef3c7'};color:${m === 'none' ? '#3730a3' : '#92400e'}">${MODS[m].short}</span>`;
+    function renderNotebook() {
+      if (!S) return;
+      $('nbBody').innerHTML = recs().length ? recs().map(r => `<tr>
+        <td class="mono"><b>${r.n}</b></td><td>${dChip(r)}</td><td>${mChip(r.mod)}</td>
+        <td class="mono">${DRUGS[r.dk].dose}</td>
+        <td>${cell(`r:${r.n}:f`)}</td><td>${cell(`r:${r.n}:r`)}</td>
+        <td style="text-align:left">${r.flag ? '<span class="flag">given before the beat was back to basal</span>' : '<span style="color:#047857">ok</span>'}</td></tr>`).join('')
+        : `<tr><td colspan="7" style="color:#64748b;padding:8px">No responses yet. Mount the heart, connect the lever, start the drum and record a minute of the basal beat first.</td></tr>`;
+      $('nbCalc').innerHTML = `Basal, read off the drum before any drug: force ${cell('b:f')} mm &nbsp; rate ${cell('b:r')} beats/min
+        &nbsp;&bull;&nbsp; <span style="color:#64748b">every response is expressed as a percentage of these two numbers on the observation sheet</span>`;
+      markNotebook();
+    }
+  </script>
+  <script>
+    // ================================================================ checklist
+    const nbDone = () => recs().length > 0 && recs().every(r => nb(`r:${r.n}:f`) && nb(`r:${r.n}:r`)) && nb('b:f') && nb('b:r');
+    const BLOCKED = { B: 'prop', M: 'atro', '-': 'none' };
+    const blockTruth = k => BLOCKED[DRUGS[k].rec];
+    const blockDone = () => KEYS.every(k => S.calc['bk_' + k] === blockTruth(k));
+    const xDone = () => S.calc.xid === mysteryKey;
+    window.STEPS = [].concat(
+      PB.steps(),
+      DB.steps('openwall'),
+      [
+        { g: 'Dissection', st: 2, t: 'Open the pericardium', done: () => S.gp.found, how: 'Fine scissors: snip the thin sac over the beating heart and lift it clear.', tg: () => ['peri'] },
+        { g: 'Dissection', st: 2, t: 'Ligature round the aortic trunk', done: () => S.gp.lig, how: 'Cotton thread passed under the aortic trunk and left loose, ready to be tied down on the cannula.', tg: () => ['aorta'] },
+        { g: 'Dissection', st: 2, t: "Nick the aorta and insert the Syme's cannula", done: () => S.gp.cann, how: 'Fine scissors for a small V-shaped nick below the ligature, then slide the cannula down the trunk until its tip is in the ventricle.', tg: () => ['aorta'] },
+        { g: 'Dissection', st: 2, t: 'Tie the ligature down on the cannula', done: () => S.gp.tied, how: 'Thread: tie it firmly on the cannula so that all the perfusate goes through the heart and none leaks past.', tg: () => ['aorta'] },
+        { g: 'Dissection', st: 2, t: 'Free the heart on its cannula', done: () => S.gp.excised, how: 'Scissors below the ligature: cut the heart free and carry it to the stand on the cannula, never touching the ventricle.', tg: () => ['aorta'] },
+        { g: 'Perfusion', st: 3, t: 'Hang the heart on the stand', done: () => S.hm.mounted, how: 'Clamp the cannula to the retort stand and join its side arm to the Mariotte bottle of Ringer.', tg: () => [] },
+        { g: 'Perfusion', st: 3, t: 'Connect the Starling lever', done: () => S.hm.lever, how: 'Tie the apex thread to the long arm close to the fulcrum and set the counterweight so the lever just balances.', tg: () => ['lever'] },
+        { g: 'Perfusion', st: 3, t: 'Start the drum and record a minute of basal', done: () => S.hm.drum && (S.hm.basalRun || 0) >= 60, how: 'Start the kymograph at the slow speed and let it write the resting beat for a full minute before anything is given.', tg: () => ['drum'] },
+        { g: 'The series', st: 3, t: () => `All six drugs in plain Ringer (${serCount('none')}/6)`, done: () => seriesDone('none'), how: '0.2 mL of each into the cannula: 30 s contact, wash, then two minutes back at basal before the next.', tg: () => ['inject'] },
+        { g: 'The series', st: 3, t: () => `All six again in atropine (${serCount('atro')}/6)`, done: () => seriesDone('atro'), how: 'Change the Mariotte bottle to Ringer containing atropine 1 µg/mL, allow five minutes of equilibration, then repeat the same six drugs at the same doses.', tg: () => [] },
+        { g: 'The series', st: 3, t: () => `All six again in propranolol (${serCount('prop')}/6)`, done: () => seriesDone('prop'), how: 'Change to Ringer containing propranolol 1 µg/mL, equilibrate for five minutes and repeat the six drugs once more.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'Basal and every response written down', done: nbDone, how: 'Read the height of the beat in mm and count the beats in a minute, for the basal record and for the peak of every response.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'Say which blocker abolished each drug', done: blockDone, how: 'A response that disappears in atropine was working through muscarinic receptors; one that disappears in propranolol was working through β₁ receptors; one that neither touches is not working through a receptor at all.', tg: () => [] },
+        { g: 'Analysis', st: 0, t: 'Identify drug X', done: xDone, how: 'Match drug X’s own pattern — what it did to force, what it did to rate, and which blocker stopped it — against the five known drugs.', tg: () => [] }
+      ]
+    );
 
-    // mean response for a drug in a given perfusion fluid
-    const resp = (k, m) => {
-      const rs = HEART.responses.filter(r => r.dk === k && r.mod === m);
-      return rs.length ? { f: mean(rs.map(r => r.fPct)), r: mean(rs.map(r => r.rPct)) } : { f: NaN, r: NaN };
+    // ================================================================ observation sheet
+    function calcSet(id, v) { S.calc[id] = v; renderObservation(); refreshChecklist(); }
+    const basF = () => { const v = num(S.nb.bf); return isFinite(v) ? v : HEART.f0; };
+    const basR = () => { const v = num(S.nb.br); return isFinite(v) ? v : HEART.r0; };
+    const pctOf = (k, m, which) => {
+      const r = recOf(k, m); if (!r) return NaN;
+      const v = num(which === 'f' ? r.sf : r.sr);
+      const got = isFinite(v) ? v : (which === 'f' ? r.force : r.rate);
+      return got / (which === 'f' ? basF() : basR()) * 100;
     };
-    function analysis() {
-      const out = {};
-      SER.forEach(m => { out[m] = {}; KEYS.forEach(k => out[m][k] = resp(k, m)); });
-      return out;
-    }
-    function runSeries() { KEYS.forEach(k => HEART.instant(k)); HEART.finishInstant(); showFeedback(`Every drug recorded in ${MODS[HEART.mod].label}.`); }
-    function runAll() {
-      SER.forEach(m => { if (!HEART.responses.some(r => r.mod === m)) { if (HEART.mod !== m) HEART.instantMod(m); KEYS.forEach(k => HEART.instant(k)); } });
-      HEART.finishInstant(); $('modSelect').value = HEART.mod; showFeedback('Every drug tested in all three perfusion fluids. Open the Observation Sheet.');
-    }
-    function newExperiment() { HEART.reset(); HEART.renderPanel(); $('modSelect').value = 'none'; $('deductionOut').innerText = ''; showFeedback('A fresh preparation is beating in plain Ringer. Record the basal tracing.'); renderAll(); }
-    function loadReferenceDataset() {
-      HEART.reset();
-      SER.forEach(m => { if (m !== 'none') HEART.instantMod(m); KEYS.forEach(k => HEART.instant(k, true)); });
-      HEART.finishInstant(); $('modSelect').value = HEART.mod; renderObservation(); showFeedback('Noise-free reference dataset loaded (drug X unchanged).');
-    }
-    function renderAll() {
-      $('modBadge').innerText = MODS[HEART.mod].short;
-      $('liveTable').innerHTML = HEART.responses.filter(r => r.mod === HEART.mod).slice().reverse()
-        .map(r => `<tr><td class="p-1">${r.n}</td><td class="p-1">${DRUGS[r.dk].short}</td><td class="p-1 font-semibold">${fx(r.force, 1)}</td><td class="p-1 font-semibold">${fx(r.rate, 0)}</td></tr>`).join('')
-        || '<tr><td colspan="4" class="p-2 text-slate-400 font-sans">No responses yet</td></tr>';
-      const done = m => KEYS.every(k => isFinite(resp(k, m).f));
-      renderSteps([{ t: 'Control responses', done: done('none') }, { t: 'Against atropine', done: done('atro') }, { t: 'Against propranolol', done: done('prop') }, { t: 'Identify drug X', done: !!window._xDone }]);
-    }
+    const arrow = p => !isFinite(p) ? '' : p > 108 ? '<span style="color:#be123c">▲</span>' : p < 92 ? '<span style="color:#0369a1">▼</span>' : '<span style="color:#64748b">—</span>';
+    const BOPTS = [['', '— choose —'], ['none', 'neither blocker: no receptor involved'], ['atro', 'abolished by atropine (muscarinic)'], ['prop', 'abolished by propranolol (β₁)']];
+    const XOPTS = [['', '— choose —'], ['ADR', 'adrenaline'], ['ACH', 'acetylcholine'], ['DIG', 'digoxin'], ['CA', 'calcium chloride'], ['K', 'potassium chloride']];
     function renderObservation() {
-      const A = analysis();
-      $('gridBox').innerHTML = tableHTML(
-        ['Drug', ...SER.map(m => `${MODS[m].short}: force %`), ...SER.map(m => `${MODS[m].short}: rate %`)],
-        KEYS.filter(k => SER.some(m => isFinite(A[m][k].f))).map(k => [DRUGS[k].short, ...SER.map(m => fx(A[m][k].f, 0)), ...SER.map(m => fx(A[m][k].r, 0))]));
-      const bars = (field, id, label) => barChart(id, {
-        bars: KEYS.filter(k => isFinite(A.none[k][field])).flatMap(k => SER.filter(m => isFinite(A[m][k][field])).map(m => ({ label: `${DRUGS[k].short.slice(0, 4)}/${MODS[m].short.slice(0, 4)}`, v: A[m][k][field], color: DRUGS[k].color, note: fx(A[m][k][field], 0) }))),
-        yLabel: label, yMin: 0, yMax: 200, empty: 'Record the control responses first'
-      });
-      bars('f', 'chartForce', 'Force, % of basal');
-      bars('r', 'chartRate', 'Rate, % of basal');
-      const named = KEYS.filter(k => k !== 'X' && isFinite(A.none[k].f));
-      if (!named.length) { $('lblInference').innerText = 'Pending'; return; }
-      const lines = named.map(k => {
-        const a = A.none[k];
-        const dir = v => v > 115 ? 'increased' : v < 85 ? 'decreased' : 'unchanged';
-        const blocked = SER.filter(m => m !== 'none' && isFinite(A[m][k].f) && Math.abs(A[m][k].f - 100) < Math.abs(a.f - 100) * 0.35).map(m => MODS[m].short);
-        return `<b>${DRUGS[k].short}</b>: force ${dir(a.f)} (${fx(a.f, 0)}%), rate ${dir(a.r)} (${fx(a.r, 0)}%)${blocked.length ? `, blocked by ${blocked.join(' and ')}` : ', unaffected by both blockers'}.`;
-      });
-      $('lblInference').innerText = 'Inotropic and chronotropic effects recorded';
-      $('lblInferenceDetail').innerHTML = lines.join('<br>') + '<br><span class="text-slate-500">A drug whose response survives both blockers is not acting through muscarinic or β receptors.</span>';
-    }
-    function submitEvaluation() {
-      const v = $('unknownDrugDeduction').value, o = $('deductionOut');
-      if (!v) { o.className = 'w-full text-xs font-semibold text-amber-700'; o.innerText = 'Choose a compound first.'; return; }
-      const ok = v === mysteryKey;
-      window._xDone = true; renderAll();
-      o.className = `w-full text-xs font-semibold ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
-      o.innerHTML = ok ? `✓ Correct. Drug X behaved like <b>${DRUGS[mysteryKey].short}</b>: ${WHY[mysteryKey]}` : '✗ Not quite. Compare the force and rate of drug X with its basal values, then see which blocker, if either, abolishes the response.';
-      beep(ok ? 'done' : 'warn');
+      if (!S) return;
+      const C = S.calc;
+      $('obsSub').textContent = `Perfused frog heart, ${HEART.cfg.perfusate} at room temperature • basal ${fx(basF(), 1)} mm and ${fx(basR(), 0)} beats/min • ${recs().length} responses recorded`;
+      const rows = recs().map(r => [r.n, DRUGS[r.dk].chip, MODS[r.mod].short, fx(r.force, 1), fx(r.rate, 0),
+        fx(pctOf(r.dk, r.mod, 'f'), 0) + ' %', fx(pctOf(r.dk, r.mod, 'r'), 0) + ' %', r.flag ? 'given early' : 'ok']);
+      $('curveBox').innerHTML = `<div class="px-3 py-2 text-xs font-bold text-white" style="background:#7e13b5">Every response as it was recorded</div>`
+        + tableHTML(['#', 'Drug', 'Perfusion fluid', 'Force mm', 'Rate /min', 'Force % basal', 'Rate % basal', 'Notes'],
+          rows.length ? rows : [['&mdash;', '&mdash;', '&mdash;', '&mdash;', '&mdash;', '&mdash;', '&mdash;', '&mdash;']]);
+      const row = k => `<tr><td style="color:${DRUGS[k].colour};font-weight:700">${DRUGS[k].chip}</td>
+        ${SER.map(m => { const f = pctOf(k, m, 'f'), r = pctOf(k, m, 'r');
+          return `<td class="mono">${isFinite(f) ? fx(f, 0) : '&mdash;'} ${arrow(f)}</td><td class="mono">${isFinite(r) ? fx(r, 0) : '&mdash;'} ${arrow(r)}</td>`; }).join('')}
+        <td><select class="obs-in ${C['bk_' + k] ? (C['bk_' + k] === blockTruth(k) ? 'ok-in' : 'bad-in') : ''}" style="width:230px" onchange="calcSet('bk_${k}',this.value)">
+          ${BOPTS.map(([v, t]) => `<option value="${v}" ${C['bk_' + k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`;
+      $('ecBox').innerHTML = `<div class="px-3 py-2 text-xs font-bold text-white" style="background:#0f766e">Force and rate as a percentage of basal, in each perfusion fluid</div>`
+        + `<table class="obs-table w-full text-[11px] text-center"><thead><tr><th rowspan="2">Drug</th>${SER.map(m => `<th colspan="2">${MODS[m].short}</th>`).join('')}<th rowspan="2">Which blocker abolished it</th></tr>
+        <tr>${SER.map(() => '<th>force %</th><th>rate %</th>').join('')}</tr></thead><tbody class="font-mono">`
+        + KEYS.map(row).join('') + `</tbody></table>`
+        + `<div class="px-3 py-1.5 text-[11px] bg-slate-50 border-t">100 % is the basal beat. ▲ is a rise, ▼ a fall. A response that falls to about 100 % in one of the blockers has been abolished by it.</div>`;
+      $('calcBox').innerHTML = `<div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-2">Identify drug X</div>
+        <p class="text-[11px] text-slate-600 mb-2">Drug X was given at the same dose as the others, in all three perfusion fluids, and its label was never shown to you. Three things identify it: what it did to <b>force</b>, what it did to <b>rate</b>, and <b>which blocker, if any, abolished it</b>.</p>
+        <div class="calc-row"><span>Drug X is</span><select class="obs-in ${C.xid ? (C.xid === mysteryKey ? 'ok-in' : 'bad-in') : ''}" style="width:230px" onchange="calcSet('xid',this.value)">
+          ${XOPTS.map(([v, t]) => `<option value="${v}" ${C.xid === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        ${C.xid === mysteryKey ? `<p class="text-[11px] text-emerald-700 mt-2"><b>Right.</b> ${WHY[mysteryKey]}</p>` : C.xid ? `<p class="text-[11px] text-rose-700 mt-2">Not that one. Look again at drug X’s row: which blocker, if either, flattened it?</p>` : ''}`;
+      const bars = [];
+      KEYS.forEach(k => SER.forEach(m => { const v = pctOf(k, m, 'f');
+        bars.push({ label: m === 'none' ? DRUGS[k].chip : MODS[m].short.slice(0, 4), v: isFinite(v) ? +v.toFixed(0) : NaN, color: m === 'none' ? DRUGS[k].colour : '#94a3b8' }); }));
+      barChart('chartDrc', { yLabel: 'force of contraction (% of basal)', bars, empty: 'Record the first series in plain Ringer' });
+      const b2 = [];
+      KEYS.forEach(k => SER.forEach(m => { const v = pctOf(k, m, 'r');
+        b2.push({ label: m === 'none' ? DRUGS[k].chip : MODS[m].short.slice(0, 4), v: isFinite(v) ? +v.toFixed(0) : NaN, color: m === 'none' ? DRUGS[k].colour : '#94a3b8' }); }));
+      barChart('chartPd2', { yLabel: 'heart rate (% of basal)', bars: b2, empty: 'Record the first series in plain Ringer' });
+      const inf = $('lblInference'), det = $('lblInferenceDetail');
+      if (!SER.every(seriesDone)) { inf.innerText = 'Pending'; det.innerText = 'Give all six drugs in plain Ringer, then the same six in atropine and again in propranolol.'; return; }
+      inf.innerText = blockDone() && xDone()
+        ? `Adrenaline works through β₁ receptors, acetylcholine through muscarinic receptors, and digoxin, calcium and potassium through none — drug X is ${XOPTS.find(o => o[0] === mysteryKey)[1]}`
+        : 'Work along each row: which blocker, if either, abolished the response?';
+      det.innerText = `Adrenaline raised both force and rate (${fx(pctOf('ADR', 'none', 'f'), 0)} % and ${fx(pctOf('ADR', 'none', 'r'), 0)} % of basal). Propranolol abolished that and atropine did nothing to it, so adrenaline is acting on β₁ receptors. Acetylcholine lowered both (${fx(pctOf('ACH', 'none', 'f'), 0)} % and ${fx(pctOf('ACH', 'none', 'r'), 0)} %), and it was atropine that abolished it, so acetylcholine is acting on muscarinic receptors — the same receptors the vagus uses, which is why a heart with no nerves left to it still answers to acetylcholine. Digoxin raised force while slowing the rate, calcium raised force alone and potassium depressed both, and neither blocker changed any of the three: none of them works through a receptor. Digoxin inhibits the sodium pump so that more calcium stays inside the cell, calcium adds directly to the contractile machinery, and potassium depolarises the fibres and depresses them. That is the whole logic of the experiment: a blocker tells you which receptor a drug uses, and a drug no blocker touches is not using one.`;
     }
     function buildResults() {
-      const A = analysis();
+      const cells = [...document.querySelectorAll('#nbBody input, #nbCalc input')].map(i => i.className);
       return {
-        rows: [['Preparation', 'Isolated perfused frog heart, Ringer at room temperature'],
-        ...KEYS.filter(k => isFinite(A.none[k].f)).map(k => [DRUGS[k].short + ' (control)', `force ${fx(A.none[k].f, 0)}%, rate ${fx(A.none[k].r, 0)}%`]),
-        ['Drug X was', DRUGS[mysteryKey].short]],
-        text: 'Adrenaline acts on cardiac β₁ receptors and is both positively inotropic and positively chronotropic, so propranolol abolishes its effect. Acetylcholine acts on M₂ receptors and is negatively inotropic and chronotropic, so atropine abolishes its effect. Digoxin inhibits the Na⁺/K⁺-ATPase, raising intracellular calcium: force rises while rate falls, and no receptor blocker alters it. Added calcium strengthens contraction directly, while excess potassium depresses both force and rate and can arrest the heart in diastole.'
+        rows: [['Preparation', `Perfused frog heart, ${PSS_L} L frog Ringer, room temperature`],
+          ['Basal', `${fx(HEART.f0, 1)} mm force, ${fx(HEART.r0, 0)} beats/min`],
+          ['Series completed', `${SER.filter(seriesDone).length} / 3`],
+          ['Responses recorded', String(recs().length)]]
+          .concat(KEYS.map(k => [`${DRUGS[k].chip} in plain Ringer`,
+            `force ${isFinite(pctOf(k, 'none', 'f')) ? fx(pctOf(k, 'none', 'f'), 0) : '--'} %, rate ${isFinite(pctOf(k, 'none', 'r')) ? fx(pctOf(k, 'none', 'r'), 0) : '--'} %`]))
+          .concat([['Receptor assignments right', `${KEYS.filter(k => S.calc['bk_' + k] === blockTruth(k)).length} / 6`],
+            ['Drug X', S.calc.xid ? ((XOPTS.find(o => o[0] === S.calc.xid) || ['', '?'])[1] + (S.calc.xid === mysteryKey ? ' ✓' : ` ✗ (it was ${(XOPTS.find(o => o[0] === mysteryKey) || ['', '?'])[1]})`)) : 'not identified'],
+            ['Responses given early', String(recs().filter(r => r.flag).length)],
+            ['Notebook cells right', `${cells.filter(c => c === 'ok-in').length} / ${cells.length}`]]),
+        text: 'The frog heart goes on beating for hours after it is cut out, because its pacemaker is in the heart itself — the sinus venosus — and not in any nerve. That is what makes it the classical preparation for this experiment: every change you see is the drug acting on cardiac tissue directly, with no reflexes and no circulation to confuse it. Perfusing through a Syme’s cannula drives the fluid the way blood goes, in at the aorta and out at the apex, so a drug reaches the muscle in a known concentration. Giving each drug three times over — in plain Ringer, in atropine and in propranolol — turns a set of effects into a set of mechanisms: adrenaline is stopped by the β blocker, acetylcholine by the muscarinic blocker, and digoxin, calcium and potassium by neither, because they never touch a receptor at all. The unknown drug is identified by the same reasoning and nothing else.'
       };
     }
-    window.MCP_PROBE = function () { const e = document.getElementById('unknownDrugDeduction'); return { given: e ? e.value : '', truth: mysteryKey, kind: 'choice' }; };
+  </script>
+  <script>
+    // ================================================================ viva, restart, init
+    window.MCP_PROBE = function () { return { given: S ? (S.calc.xid || '') : '', truth: mysteryKey, kind: 'exact' }; };
     const QUIZ = [
-      { q: 'The pacemaker of the frog heart is the:', o: ['Sino-atrial node', 'Sinus venosus', 'Atrioventricular node', 'Bundle of His'], a: 1 },
-      { q: 'Adrenaline increases the force and rate of the frog heart by acting on:', o: ['Muscarinic M₂ receptors', 'β₁ adrenergic receptors', 'Nicotinic receptors', 'H₁ receptors'], a: 1 },
-      { q: 'Acetylcholine slows the heart; this effect is abolished by:', o: ['Propranolol', 'Atropine', 'Digoxin', 'Calcium'], a: 1 },
-      { q: 'Digoxin increases the force of contraction by:', o: ['Blocking β receptors', 'Inhibiting the Na⁺/K⁺-ATPase and raising intracellular calcium', 'Stimulating muscarinic receptors', 'Opening potassium channels'], a: 1 },
-      { q: 'A drug whose cardiac effect is changed by neither atropine nor propranolol is most likely acting:', o: ['On muscarinic receptors', 'Directly on the myocardium, without those receptors', 'On nicotinic receptors', 'Only on the sinus venosus'], a: 1 },
-      { q: 'Excess potassium in the perfusion fluid:', o: ['Stops the heart in systole', 'Depresses force and rate and can arrest the heart in diastole', 'Has no effect', 'Only increases the rate'], a: 1 },
-      { q: 'The frog heart needs no oxygenation or warming because it is:', o: ['Neurogenic and warm-blooded', 'Myogenic and poikilothermic, with a low metabolic rate', 'Perfused with blood', 'Kept in glucose'], a: 1 },
-      { q: 'On the kymograph record, the height of each beat represents:', o: ['The heart rate', 'The force of contraction', 'The perfusion pressure', 'The diastolic interval'], a: 1 },
-      { q: 'Perfusion at constant pressure from a Mariotte bottle is used so that:', o: ['The drug is diluted', 'Any change in the record is due to the drug, not to a change in filling pressure', 'The heart beats faster', 'Ringer lasts longer'], a: 1 }
+      { q: 'The isolated frog heart goes on beating because:', o: ['Its pacemaker, the sinus venosus, is in the heart itself', 'The vagus is still attached', 'Adrenaline is present in the Ringer', 'The lever keeps it moving'], a: 0 },
+      { q: "A Syme's cannula is tied into the:", o: ['Aortic trunk, so the perfusate runs through the heart the way blood goes', 'Sinus venosus', 'Apex of the ventricle', 'Inferior vena cava only'], a: 0 },
+      { q: 'The frog is double-pithed rather than killed outright because:', o: ['The brain and cord must be destroyed for humane reasons while the heart keeps beating', 'It is faster', 'It stops the heart cleanly', 'Pithing anaesthetises the heart'], a: 0 },
+      { q: 'Height of each beat on the drum measures:', o: ['Force of contraction', 'Heart rate', 'Coronary flow', 'Blood pressure'], a: 0 },
+      { q: 'Adrenaline on the frog heart acts through:', o: ['β₁ receptors, so propranolol abolishes its effect', 'Muscarinic receptors', 'Sodium channels', 'No receptor at all'], a: 0 },
+      { q: 'Acetylcholine slows the heart and weakens it by acting on:', o: ['Muscarinic receptors, so atropine abolishes its effect', 'β₁ receptors', 'Nicotinic receptors of the ventricle', 'The sodium pump'], a: 0 },
+      { q: 'Digoxin raises the force of contraction by:', o: ['Inhibiting the Na⁺/K⁺ ATPase, so more calcium stays in the cell', 'Stimulating β₁ receptors', 'Blocking muscarinic receptors', 'Opening potassium channels'], a: 0 },
+      { q: 'Excess potassium in the perfusate:', o: ['Depolarises the fibres and depresses both force and rate', 'Has no effect', 'Acts like adrenaline', 'Is blocked by atropine'], a: 0 },
+      { q: 'Calcium chloride raises the force of contraction because:', o: ['Calcium acts directly on the contractile proteins, through no receptor', 'It stimulates β₁ receptors', 'It blocks the vagus', 'It raises the osmotic pressure'], a: 0 },
+      { q: 'A drug whose effect survives both atropine and propranolol is:', o: ['Not acting through either of those receptors', 'A partial agonist', 'An antagonist', 'Inactive'], a: 0 },
+      { q: 'Five minutes is allowed after the perfusion fluid is changed because:', o: ['The blocker must reach equilibrium with the heart before the drugs are repeated', 'The Ringer must warm up', 'The drum must be re-smoked', 'The lever needs rebalancing'], a: 0 },
+      { q: 'The Mariotte bottle is used so that:', o: ['The perfusion pressure at the cannula stays constant as the bottle empties', 'The Ringer stays warm', 'The fluid is aerated', 'The flow can be measured'], a: 0 },
+      { q: 'A response given before the beat has returned to basal is unreliable because:', o: ['It is measured from the wrong baseline and the tissue is still partly affected by the last drug', 'The drug is weaker', 'The drum moves faster', 'Nothing is wrong with it'], a: 0 },
+      { q: 'Why is the ventricle never held with forceps?', o: ['Bruised myocardium contracts poorly for the rest of the experiment', 'It is sterile', 'It would stop the drip', 'The forceps rust'], a: 0 }
     ];
+    QUIZ.forEach(q => { const right = q.o[q.a]; q.o = shuffle(q.o); q.a = q.o.indexOf(right); });
+    function newExperiment() {
+      S = freshState();
+      HEART.init(HEART_CFG);
+      _go(1); buildScene(); renderNotebook(); renderPlan(); refreshChecklist();
+      say('A fresh frog and fresh solutions. Start by making up the Ringer at station 1. Drug X has been changed.');
+    }
+    function frame(dt, dtR) {
+      S.t += dt;
+      if (S.station === 3 && S.hm.mounted) {
+        HEART.tick(dt, dtR);
+        // the basal record is what the drum actually writes before the first drug is given
+        if (S.hm.drum && !recs().length && HEART.phase === 'idle') S.hm.basalRun = (S.hm.basalRun || 0) + dt;
+      }
+      const c = $('labClock'); if (c) c.textContent = fmtHMS(S.t);
+      if ((frame._n = (frame._n || 0) + 1) % 12 === 0) { refreshChecklist(); if (S.station === 3) renderCtx(); }
+    }
+    function init() {
+      S = freshState();
+      HEART.init(HEART_CFG);
+      const svg = $('scene');
+      svg.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const [a, a0] = t.dataset.act.split(':'); act(a, a0 !== undefined && /^-?\d+$/.test(a0) ? +a0 : a0); });
+      svg.addEventListener('pointerdown', e => DB.down(e));
+      svg.addEventListener('pointermove', e => DB.move(e));
+      window.addEventListener('pointerup', () => DB.up());
+      _go(1); buildScene(); renderNotebook(); renderPlan(); refreshChecklist();
+      say('Drugs on the isolated frog heart. Station 1: weigh out the salts and make up two litres of frog Ringer, then dilute the adrenaline and the acetylcholine into their tubes.');
+      startLoop((dt, dtR) => frame(dt, dtR));
+      const _sw = switchTab; window.switchTab = function (id) { _sw(id); if (id === 'experiment') { buildScene(); renderNotebook(); renderPlan(); } if (id === 'observation') renderObservation(); };
+    }
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>
