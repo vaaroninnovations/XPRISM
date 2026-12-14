@@ -181,6 +181,9 @@
         return 0;
       },
       xRate() { return this.cfg.xPerSec ?? 2.4; },
+      // the drum turns only when the module says so (its RUN / power switch); speed only spreads the record on the drum
+      drumOn() { return this.cfg.drumOn ? !!this.cfg.drumOn() : true; },
+      drumSx() { return [1.6, 3.2, 6.4][this.cfg.drumSpeed ? this.cfg.drumSpeed() : 0]; },
       // Draw `n` whole beats straight into the trace at the given multipliers.
       pushBeats(n, fMul = 1, rMul = 1, mark) {
         const steps = 12;
@@ -213,12 +216,12 @@
         // The heart beats whatever the phase. At 20x and 60x one frame covers several beats,
         // so the cycle is stepped in small slices: the drum then carries a proper train of
         // beats rather than a few tall spikes.
-        const beatsBefore = Math.floor(this.bp);
+        const beatsBefore = Math.floor(this.bp), on = this.drumOn();
         const perBeat = 60 / Math.max(1, this.r0 * this.rMul);
         const slices = Math.min(40, Math.max(1, Math.ceil(dt / (perBeat / 12))));
         for (let i = 0; i < slices; i++) {
           this.bp += (this.r0 * this.rMul) / 60 * (dt / slices);
-          this.advance(dt / slices);
+          if (on) this.advance(dt / slices);         // a stopped drum takes no record: the pen just rides up and down in place
         }
         if (Math.floor(this.bp) > beatsBefore) { this.beatFlash = 1; }
         if (this.phase === 'contact') {
@@ -372,7 +375,9 @@
         // squared chart paper on the drum: the verticals travel with the record, the rulings do not
         // white chart paper wrapped on the drum, motor on at the slow speed
         $('paperBg').setAttribute('fill', 'url(#kymoPaper)'); $('paperBg').setAttribute('opacity', 1);
-        labKymoPanel(0, true);
+        // the shared drum writes white (a scratch on soot); on white paper the pen writes in red ink
+        $('drumTrace').setAttribute('stroke', '#dc2626'); $('drumTrace').setAttribute('stroke-width', '1.3');
+        labKymoPanel(this.cfg.drumSpeed ? this.cfg.drumSpeed() : 0, this.drumOn(), ['SLOW', 'MEDIUM', 'FAST']);
         const st = $('drumStripes');
         for (let i = 0; i < 16; i++) el('rect', { x: 680 + i * 20, y: 60, width: 0.8, height: 205, fill: '#64748b', opacity: .34 }, st);
         for (let i = 0; i <= 10; i++) el('rect', { x: 660, y: 60 + i * 20, width: 330, height: 0.8, fill: '#64748b', opacity: .24 }, st);
@@ -458,7 +463,7 @@
         $('syrFluid').setAttribute('height', 48 * this.syrAnim);
 
         // the drum window: the pen is at x = 815 and older record lies to its left
-        const pts = []; const sx = 1.6;
+        const pts = []; const sx = this.drumSx(), on = this.drumOn();
         for (let i = this.trace.length - 1; i >= 0; i--) {
           const [x, hh] = this.trace[i], [hx, hy] = this.penAt(hh), X = hx - (this.x - x) * sx;
           pts.push(`${X.toFixed(1)},${hy.toFixed(1)}`);
@@ -468,7 +473,8 @@
         $('drumMarks').innerHTML =
           this.marks.filter(mk => this.x - mk.xd < 90).map(mk => { const X = 815 - (this.x - mk.xd) * sx; return `<line x1="${X}" x2="${X}" y1="238" y2="248" stroke="#b91c1c" stroke-width="1.2"/><text x="${X}" y="259" font-size="9" fill="#991b1b" text-anchor="middle" font-family="JetBrains Mono">${mk.label}</text>`; }).join('') +
           this.mods.filter(mk => this.x - mk.x < 90).map(mk => { const X = 815 - (this.x - mk.x) * sx; return `<line x1="${X}" x2="${X}" y1="62" y2="262" stroke="#6d28d9" stroke-dasharray="4 3"/>`; }).join('');
-        labDrumTick(true, false, this.x * sx);
+        labDrumTick(on, false, this.x * sx);
+        labKymoPanel(this.cfg.drumSpeed ? this.cfg.drumSpeed() : 0, on, ['SLOW', 'MEDIUM', 'FAST']);
       },
 
       drawStrip() {

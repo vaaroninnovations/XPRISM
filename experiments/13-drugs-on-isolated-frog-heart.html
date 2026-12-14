@@ -423,7 +423,7 @@
         t: 0, station: 1, sel: null, warned: {}, _sceneV: 0,
         nb: {}, calc: {},
         // the Starling stand: what the student has done to get the heart recording
-        hm: { mounted: false, lever: false, drum: false, basalRun: 0 }
+        hm: { mounted: false, lever: false, drum: false, speed: 0, basalRun: 0 }
       }, PB.fresh(), DB.fresh());
     }
 
@@ -460,20 +460,25 @@
       findHow: 'Fine scissors: snip the pericardium open and lift it clear of the heart.',
       findTg: () => S.gp.found ? ['aorta'] : ['peri'],
       viscera: () => '',
+      // Everything below is in board coordinates on the bd-frog-open photograph: the heart sits at
+      // about (490..512, 186..212) with the aortic trunk rising from its top to the arches at y≈172.
       visceraOver: g => {
-        if (!g.found) return tag(488, 248, 'heart beating inside the pericardium', '#7c2d12');
-        if (g.excised) return tag(488, 248, "heart taken, on the Syme's cannula", '#7c2d12');
-        if (g.tied) return tag(488, 248, 'ligature tied on the cannula: cut the heart free below it', '#7c2d12');
-        if (g.cann) return tag(488, 248, 'cannula in the aorta: tie the ligature down on it', '#7c2d12');
-        if (g.nick) return tag(488, 248, 'aortic trunk nicked: slide the cannula in', '#7c2d12');
-        if (g.lig) return tag(488, 248, 'ligature round the aortic trunk, left loose', '#7c2d12');
-        return tag(566, 186, 'aortic trunk', '#9d174d') + tag(566, 222, 'ventricle', '#7c2d12') + tag(414, 202, 'sinus venosus', '#be123c');
+        let s = heartKit(g) + heartGuide(g);
+        if (!g.found) return s + tag(500, 248, 'heart beating inside the pericardium', '#7c2d12');
+        if (g.excised) return s + tag(500, 248, "heart taken, on the Syme's cannula", '#7c2d12');
+        if (g.tied) return s + tag(500, 248, 'ligature tied on the cannula: cut the heart free below it', '#7c2d12');
+        if (g.cann) return s + tag(500, 248, 'cannula in the aorta: tie the ligature down on it', '#7c2d12');
+        if (g.nick) return s + tag(500, 248, 'aortic trunk nicked: slide the cannula in', '#7c2d12');
+        if (g.lig) return s + tag(500, 248, 'ligature round the aortic trunk, left loose', '#7c2d12');
+        const lead = (x, y, ty, t, c) => `<line x1="${x}" y1="${y}" x2="526" y2="${ty}" stroke="${c}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.6" fill="${c}"/>` + tag(572, ty + 4, t, c);
+        return s + lead(500, 178, 166, 'aortic trunk', '#9d174d') + lead(511, 190, 190, 'sinus venosus', '#be123c') + lead(503, 205, 214, 'ventricle', '#7c2d12');
       },
       visceraHot: g => {
-        if (!g.found) return `<ellipse class="hot" data-act="peri" cx="488" cy="207" rx="22" ry="22" fill="#fff" opacity="0"/>`;
-        return `<rect class="hot" data-act="aorta" x="475" y="185" width="26" height="15" fill="#fff" opacity="0"/>`
-          + `<ellipse class="hot" data-act="vent" cx="488" cy="216" rx="13" ry="12" fill="#fff" opacity="0"/>`
-          + `<ellipse class="hot" data-act="sinus" cx="501" cy="199" rx="8" ry="7" fill="#fff" opacity="0"/>`;
+        if (!g.found) return `<ellipse class="hot" data-act="peri" cx="500" cy="196" rx="20" ry="20" fill="#fff" opacity="0"/>`;
+        // the aortic trunk goes last so it is on top: every step from the ligature to cutting the heart free is done on it
+        return `<ellipse class="hot" data-act="vent" cx="501" cy="203" rx="11" ry="10" fill="#fff" opacity="0"/>`
+          + `<ellipse class="hot" data-act="sinus" cx="512" cy="190" rx="4" ry="4" fill="#fff" opacity="0"/>`
+          + (g.excised ? '' : `<rect class="hot" data-act="aorta" x="485" y="164" width="24" height="27" rx="6" fill="#fff" opacity="0"/>`);
       },
       organAct: function (a, arg, g) {
         if (a === 'peri') {
@@ -483,9 +488,12 @@
           say('Pericardium snipped open and lifted clear. The heart lies free and beating: a single <b>ventricle</b> below, two <b>atria</b> above, the <b>sinus venosus</b> behind them where the beat starts, and the <b>aortic trunk</b> leaving the ventricle at the top.');
         }
         else if (a === 'vent') {
+          // a near miss on the heart with the thread, the cannula or (to free it) the scissors still means the trunk
+          if (g.found && !g.excised && (g.tool === 'thread' || g.tool === 'cannula' || (g.tool === 'scissors' && g.tied))) { DB.cfg.organAct('aorta', arg, g); return; }
           if (g.tool === 'forceps') { say('⚠ Never grip the ventricle with forceps: the muscle is bruised and the beat weakens for the rest of the experiment.', true); g.squeezed++; return; }
           say('The single ventricle: thick walled, and it is its force of contraction that the lever writes on the drum.');
         }
+        else if (a === 'sinus' && g.tool === 'cannula') say("Not the sinus venosus: it is the pacemaker, and a cannula there would stop the heart. The Syme's cannula goes into the <b>aortic trunk</b>, the vessel rising from the top of the ventricle (ringed on the heart).", true);
         else if (a === 'sinus') say('The sinus venosus: the pacemaker of the frog heart. The beat starts here and spreads to the atria and then the ventricle. Damage it and the heart stops, so the cannula goes in at the other end, through the aorta.');
         else if (a === 'aorta') {
           if (!g.found) { say('Open the pericardium first.', true); return; }
@@ -520,6 +528,40 @@
       }
     };
 
+    // What the next cut or tie on the heart needs, and where. The hotspots are invisible and the heart
+    // is only ~25 board units across, so the student is shown the spot and the instrument for it, the
+    // way the midline incision is shown: amber with the right instrument in hand, grey otherwise.
+    function heartNext(g) {
+      if (!g.found) return { tool: 'scissors', say: 'snip the pericardium open', at: [500, 196, 20, 20] };
+      if (g.excised) return null;
+      const at = [497, 178, 10, 13];
+      if (!g.lig) return { tool: 'thread', say: 'pass the ligature round the aortic trunk', at };
+      if (!g.nick) return { tool: 'scissors', say: 'nick the aortic trunk below the ligature', at };
+      if (!g.cann) return { tool: 'cannula', say: "slide the Syme's cannula into the trunk", at };
+      if (!g.tied) return { tool: 'thread', say: 'tie the ligature down on the cannula', at };
+      return { tool: 'scissors', say: 'cut the heart free below the ligature', at: [500, 200, 15, 14] };
+    }
+    function heartGuide(g) {
+      const n = heartNext(g); if (!n) return '';
+      const [x, y, rx, ry] = n.at, ok = g.tool === n.tool, c = ok ? '#f59e0b' : '#94a3b8';
+      const what = ok ? `click here: ${n.say}` : `take the ${DB.cfg.tools[n.tool]} to ${n.say}`;
+      return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3" opacity="${ok ? 0.95 : 0.7}"/>`
+        + tag(500, 146, what, ok ? '#b45309' : '#475569');
+    }
+    // the ligature and the cannula, drawn on the photograph as they go in
+    function heartKit(g) {
+      if (!g.found || g.excised) return '';
+      let s = '';
+      if (g.cann) s += `<rect x="494" y="120" width="6" height="64" rx="2" fill="#e0f2fe" fill-opacity=".55" stroke="#94a3b8" stroke-width=".8"/>`
+        + `<rect x="495.6" y="150" width="2.8" height="34" fill="#fde68a" opacity=".55"/>`
+        + `<path d="M500 132 L512 126" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
+      if (g.lig) s += g.tied
+        ? `<path d="M491 181 Q497 184 503 181" fill="none" stroke="#f8fafc" stroke-width="1.6"/><path d="M503 181 l5 -3 M503 181 l5 2" stroke="#f8fafc" stroke-width="1"/>`
+        : `<path d="M489 180 Q497 186 505 180" fill="none" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="2 1"/><path d="M505 180 q5 -4 9 -2 M489 180 q-5 -4 -9 -2" fill="none" stroke="#f8fafc" stroke-width="1"/>`;
+      if (g.nick && !g.cann) s += `<path d="M495 184 l2 2 l2 -2" fill="none" stroke="#7f1d1d" stroke-width="1"/>`;
+      return s;
+    }
+
     // ---------------------------------------------------------------- the Starling stand
     const HEART_CFG = {
       panelId: 'ctx',
@@ -531,7 +573,10 @@
       onResponse: r => heartOnResponse(r),
       onUpdate: () => { renderNotebook(); renderPlan(); refreshChecklist(); },
       onPanel: () => heartPanelExtra(),
-      onModSync: () => { }
+      onModSync: () => { },
+      // the kymograph's own controls: RUN / STOP / power switch and the speed knob (0 slow, 1 medium, 2 fast)
+      drumOn: () => S && S.hm.drum,
+      drumSpeed: () => (S && S.hm.speed) || 0
     };
   </script>
   <script>
@@ -580,7 +625,7 @@
         <rect class="hot" data-act="inject" x="330" y="126" width="56" height="44" fill="#fff" opacity="0"/>
         <circle class="hot" data-act="heart" cx="376" cy="206" r="38" fill="#fff" opacity="0"/>
         <rect class="hot" data-act="lever" x="276" y="262" width="150" height="76" fill="#fff" opacity="0"/>
-        <rect class="hot" data-act="drum" x="690" y="34" width="250" height="294" fill="#fff" opacity="0"/>
+        <rect class="hot" data-act="drum" x="712" y="34" width="206" height="232" fill="#fff" opacity="0"/>
       </g>`;
     }
     function heartAct(a, arg) {
@@ -590,11 +635,22 @@
         H.lever = true; beep('ok');
         say('Thread from the apex of the ventricle tied to the long arm of the Starling lever, close to the fulcrum, and the counterweight set so the lever just balances. The writing point now rests on the drum.');
       }
-      else if (a === 'drum') {
+      else if (a === 'drum' || a === 'paper' || (a === 'switch' && !H.drum)) {
         if (!H.lever) { say('Connect the lever first, or the drum records nothing.', true); return; }
-        if (H.drum) { say('The drum is turning at the slow speed. Leave it: the whole experiment goes on one record.'); return; }
-        H.drum = true; H.basalRun = 0; beep('ok');
-        say('Drum started at the slow speed. Let it write a <b>full minute of the basal beat</b> before you give anything, so every later response has something to be measured against.');
+        if (H.drum) { say(`The drum is turning at the ${['slow', 'medium', 'fast'][H.speed]} speed. Leave it running: the whole experiment goes on one record. (The RUN / STOP keys and the power switch are on the kymograph base.)`); return; }
+        H.drum = true; beep('ok');
+        say(`Drum started at the ${['slow', 'medium', 'fast'][H.speed]} speed.` + ((H.basalRun || 0) < 60 ? ' Let it write a <b>full minute of the basal beat</b> before you give anything, so every later response has something to be measured against.' : ''));
+      }
+      else if (a === 'switch') {
+        if (HEART.busy()) { say('A response is being written. Let the drum run until it is over and the heart is washed.', true); return; }
+        H.drum = false; beep('low');
+        say('Drum stopped. The pen still rides on the beat but writes nothing until you press RUN again.');
+      }
+      else if (a === 'speed') {
+        H.speed = (H.speed + 1) % 3; beep('tick');
+        say(['Drum speed SLOW: the right speed for this experiment, a train of beats with each response on a short length of paper.',
+          'Drum speed MEDIUM: the beats are spread out so each one is easy to see, but every response takes more paper.',
+          'Drum speed FAST: each beat is drawn out wide, which suits a close look at one beat but wastes paper on a whole response. Turn it back to SLOW for the series.'][H.speed], H.speed === 2);
       }
       else if (a === 'tap') {
         if (!H.mounted) return;
