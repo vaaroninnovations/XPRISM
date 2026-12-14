@@ -14,6 +14,7 @@
   <script src="../assets/js/tone.min.js"></script>
   <script src="../assets/js/lab-bench.js"></script>
   <script src="../assets/js/lab-micro.js"></script>
+  <script src="../assets/js/dissect-bench.js"></script>
   <style>
     * { box-sizing: border-box; }
     :root { color-scheme: light; }
@@ -680,7 +681,7 @@
         flask: { water: 0, salts: {}, order: [], cloudy: false, stirred: true, labelled: false, used: 0, batch: 1 },
         boat: null, tared: false, pip: null,
         tubes: { T1: { vol: 0, hist: 0, parts: [], mixed: true }, T2: { vol: 0, hist: 0, parts: [], mixed: true } },
-        gp: { n: 1, view: 'animal', tool: null, eye: false, chest: false, pins: [0, 0, 0, 0], lifted: false, cut: 0, cutPath: [], flaps: [0, 0], found: false, seg: null, excised: false, held: false, inDish: false, mes: false, flushed: 0, flushT: -99, piece: false, pieceFlags: [], ties: [0, 0], squeezed: 0 },
+        gp: DB.fresh().gp,
         res: { vol: 0, atr: 0 },
         bath: { L: 0, inlet: false, drain: false, hist: 0, atr: 0, overflowWarned: false, lowT: 0 },
         heat: { on: false, set: 37, T: ROOM_T },
@@ -808,7 +809,7 @@
       }
       $('labClock').textContent = fmtHMS(S.t);
       if (S.station === 3) dyn3(dtR);
-      if (S.station === 2 && S.gp.view === 'dish' && S.t - S.gp.flushT < 8) drawGP();
+      if (S.station === 2 && S.gp.view === 'dish' && S.t - S.gp.flushT < 8) DB.dyn();
       if ((frame._n = (frame._n || 0) + 1) % 12 === 0) { refreshChecklist(); if (S.station === 3) liveCtx(); }
       if (frame._n % 30 === 0 && S.kymo.run) drawStrip();
     }
@@ -886,7 +887,7 @@
     }
     function buildScene() {
       const svg = $('scene');
-      svg.innerHTML = DEFS + (S.station === 1 ? sceneSolutions() : S.station === 2 ? sceneDissection() : sceneBath());
+      svg.innerHTML = DEFS + (S.station === 1 ? sceneSolutions() : S.station === 2 ? DB.scene() : sceneBath());
       if (S.station === 3) initBubbles();
       drawDynamic(0);
     }
@@ -1147,337 +1148,66 @@
     function emptyTube(k) { S.tubes[k] = { vol: 0, hist: 0, parts: [], mixed: true }; say(`Tube ${k.slice(1)} emptied and rinsed.`); renderCtx(); drawDynamic(0); refreshChecklist(); }
     function tubeOK(k) { const t = S.tubes[k]; return t.vol >= 5 && t.mixed && Math.abs(tubeConc(k) / TUBE_DEF[k].conc - 1) < 0.03; }
     // ================================================================ STATION 2: ISOLATION OF THE ILEUM
-    // cubic-bezier helpers for drawing guts along curves
-    const bz = (P, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); };
-    const bzT = (P, t) => { const u = 1 - t; return [0, 1].map(i => 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i])); };
-    const segD = segs => `M${segs[0][0][0]} ${segs[0][0][1]} ` + segs.map(P => `C${P[1][0]} ${P[1][1]} ${P[2][0]} ${P[2][1]} ${P[3][0]} ${P[3][1]}`).join(' ');
-    function along(segs, n, t0 = 0, t1 = 1) {
-      const out = [];
-      for (let i = 0; i < n; i++) {
-        const g = t0 + (t1 - t0) * (n === 1 ? 0.5 : i / (n - 1)), k = Math.min(segs.length - 1, Math.floor(g * segs.length)), t = g * segs.length - k;
-        const p = bz(segs[k], t), d = bzT(segs[k], t), L = Math.hypot(d[0], d[1]) || 1;
-        out.push({ x: p[0], y: p[1], tx: d[0] / L, ty: d[1] / L });
+    // the shared photographic dissection bench (dissect-bench.js), as in Exp 16 and 26
+    DB.cfg = {
+      station: 2,
+      animal: { name: 'Guinea pig', sub: 'Cavia porcellus ♂, 410 g', note: 'fasted overnight, water allowed • humanely killed (CCSEA)' },
+      board: 'guinea pig',
+      coat: 'albino', tail: false,
+      pss: 'Tyrode', pssReady: () => pssReady(),
+      organ: 'ileum', pieceLen: '2.5 cm', flush: true,
+      tools: { forceps: 'forceps', scissors: 'fine scissors', pins: 'dissecting pins', thread: 'cotton thread', syringe: 'syringe with blunt cannula' },
+      tissueBody: '#f3d3c6', tissueEdge: '#b4786b', tissueW: 10, dishW: 20,
+      openSay: 'Abdominal wall opened and laid back. The <b>caecum</b> is the huge pale sac filling the left side; follow the small intestine to where it joins the caecum: the last stretch before that junction is the <b>terminal ileum</b>.',
+      dishSay: 'Ileum in Tyrode. Trim the mesentery, flush the lumen clear, cut a 2.5 cm piece and tie a thread to each end.',
+      dishHint: 'Close-up of the dish. Scissors to trim the mesentery, syringe to flush the lumen from the oral end, then scissors for the 2.5 cm piece; cotton thread at each end.',
+      mesSay: 'Mesentery trimmed away close to the gut wall.',
+      mesForceps: 'Holding the gut by its mesentery: the wall itself is not squeezed.',
+      mesHow: 'Scissors: cut the mesentery away close to the gut without nicking the wall.',
+      findHow: 'Move the coils aside with the forceps to see the caecum and the ileocaecal junction, then cut ~10 cm of terminal ileum, discarding the 1 cm next to the junction.',
+      findTg: () => S.gp.found ? ['ile'] : ['gut'],
+      endLabels: ['oral end', 'aboral end'],
+      dishD: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [562, 200], [658, 236], [728, 283]]],
+      dishDCut: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [521, 198], [575, 209], [622, 226]]],
+      dishPhoto: { name: 'organ-gp-ileum', trimmed: 'organ-gp-ileum-trim', organOnly: true, x: 200, y: 162, w: 556, h: 187 },
+      pieceAt: [420, 430, 540],
+      viscera: () => '',
+      visceraOver: g => {
+        if (!g.found) return tag(500, 290, 'coils of small intestine: move them aside', '#7c2d12');
+        if (g.excised) return tag(500, 330, g.seg === 'terminal' ? 'length of terminal ileum taken' : 'loop of upper small intestine taken', '#7c2d12');
+        return tag(452, 262, 'stomach', '#7c2d12') + tag(560, 320, 'terminal ileum', '#9d174d') + tag(452, 372, 'caecum', '#5b5a1a');
+      },
+      visceraHot: g => {
+        let s = `<rect class="hot" data-act="gut" x="458" y="250" width="84" height="100" fill="#fff" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="stomach" cx="470" cy="256" rx="26" ry="16" fill="#fff" opacity="0"/>`;
+        if (g.found && !g.excised) s += `<path class="hot" data-act="ile" d="M530 336 C544 322 552 310 562 302" fill="none" stroke="#fff" stroke-width="20" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="caecum" cx="456" cy="370" rx="22" ry="18" fill="#fff" opacity="0"/>`;
+        return s;
+      },
+      organAct: function (a, arg, g) {
+        if (a === 'gut') {
+          if (g.tool === 'scissors') {
+            if (!g.found) { say('⚠ Do not cut blindly into the coils: move them with the blunt forceps until you can follow the gut to the caecum.', true); return; }
+            if (g.excised) { say('A length of gut is already out. Take it to the dish.', true); return; }
+            g.excised = true; g.seg = 'proximal'; beep('warn');
+            say('⚠ You removed a loop of <b>upper small intestine</b> (jejunum/proximal ileum), not the terminal ileum. It is less sensitive to histamine and more spontaneously active. Continue with it, or take a new animal.', true);
+            return;
+          }
+          if (g.tool !== 'forceps') { say('Pick up the blunt forceps to move the gut.', true); return; }
+          if (!g.found) { g.found = true; beep('ok'); say('Coils moved aside. The guinea pig’s <b>caecum</b> is enormous and unmistakable; the small intestine runs into it at the <b>ileocaecal junction</b>, and the stretch just before it is the <b>terminal ileum</b>. Take the ileum from here.'); }
+          else say('Coils of jejunum and upper ileum, held aside. The terminal ileum is at the far end, where the gut meets the caecum.');
+        }
+        else if (a === 'stomach') say('Stomach (nearly empty after the overnight fast). Not needed.');
+        else if (a === 'caecum') say('The caecum: large, thin-walled and sacculated, bigger than the stomach. It marks the end of the small intestine, so the terminal ileum enters it at the ileocaecal junction.');
+        else if (a === 'ile') {
+          if (g.tool === 'forceps') { say('Terminal ileum: thin-walled and translucent. It is rich in histamine H₁ receptors, has little spontaneous activity and gives quick, reproducible contractions: the classical tissue for a histamine bioassay.'); return; }
+          if (g.tool !== 'scissors') { say('Use the scissors to cut the length of ileum free.', true); return; }
+          if (g.excised) { say('A length of gut is already out. Take it to the dish.', true); return; }
+          g.excised = true; g.seg = 'terminal'; beep('ok');
+          say('Cut the ileum about 1 cm from the ileocaecal junction and again ~10 cm proximally, freeing it from its mesentery. Lift it into the dish of Tyrode, keeping the oral end marked.');
+        }
       }
-      return out;
-    }
-    const GP_BODY = 'M500 56 C530 56 556 72 566 98 C574 120 572 140 564 156 C598 168 626 204 636 252 C648 314 644 398 620 446 C598 486 552 502 500 502 C448 502 402 486 380 446 C356 398 352 314 364 252 C374 204 402 168 436 156 C428 140 426 120 434 98 C444 72 470 56 500 56 Z';
-    const GP_VEN = 'M500 100 C522 100 538 116 543 142 C576 164 602 206 610 256 C620 316 616 392 596 432 C578 466 544 478 500 478 C456 478 422 466 404 432 C384 392 380 316 390 256 C398 206 424 164 457 142 C462 116 478 100 500 100 Z';
-    const GP_CAV = 'M500 238 C556 238 600 264 608 318 C616 380 596 444 548 462 C520 470 480 470 452 462 C404 444 384 380 392 318 C400 264 444 238 500 238 Z';
-    const SI1 = [[[412, 318], [430, 302], [456, 312], [450, 332]], [[450, 332], [444, 352], [414, 344], [410, 364]], [[410, 364], [406, 386], [440, 392], [452, 376]], [[452, 376], [464, 360], [482, 372], [478, 394]], [[478, 394], [476, 414], [444, 418], [434, 438]], [[434, 438], [428, 452], [448, 462], [466, 452]]];
-    const SI2 = [[[468, 302], [492, 290], [514, 308], [504, 326]], [[504, 326], [494, 344], [470, 338], [462, 356]], [[462, 356], [456, 368], [470, 380], [490, 372]]];
-    const SI3 = [[[420, 300], [404, 316], [400, 340], [404, 352]]];
-    const TI = [[[466, 452], [496, 448], [540, 424], [578, 396]]];
-    const TI_F = [[[466, 452], [500, 448], [552, 424], [598, 394]]];
-    const CAE = [[[586, 316], [618, 352], [614, 420], [574, 446]], [[574, 446], [544, 464], [502, 460], [486, 432]]];
-    const COLON = [[[586, 316], [576, 296], [556, 298], [540, 304]], [[540, 304], [522, 312], [508, 304], [496, 294]]];
-    const SEGD = [[[230, 300], [270, 170], [400, 160], [450, 250]], [[450, 250], [500, 340], [620, 380], [700, 270]]];
-    const SEGD_CUT = [[[230, 300], [270, 170], [400, 160], [450, 250]], [[450, 250], [478, 300], [530, 334], [574, 346]]];
-    const PIECE = [400, 430, 530];                         // x0, y, x1 of the 2.5 cm piece in the dish (52 px = 1 cm)
-    const TOOLS = { forceps: 'forceps', scissors: 'fine scissors', pins: 'dissecting pins', thread: 'cotton thread', syringe: '10 mL syringe of Tyrode (blunt cannula)' };
-
-    function sceneDissection() {
-      const G = S.gp;
-      let s = room(520);
-      s += `<rect x="150" y="30" width="700" height="500" rx="18" fill="url(#steelH)" filter="url(#sh)"/>
-        <rect x="166" y="44" width="668" height="472" rx="12" fill="url(#wax)"/>
-        <rect x="166" y="44" width="668" height="472" rx="12" filter="url(#grain)" opacity=".9"/>
-        ${[[230, 90], [770, 120], [260, 470], [760, 450], [700, 80], [300, 300]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#000" opacity=".5"/>`).join('')}`;
-      s += `<g id="gpG"></g>`;
-      // instrument tray
-      s += `<g>
-        <rect x="868" y="40" width="122" height="372" rx="10" fill="#e5e7eb" stroke="#9ca3af" filter="url(#sh)"/>
-        ${lbl(929, 60, 'Instruments', { s: 10, w: 700, c: '#334155' })}
-        <g class="hot" data-act="tool:forceps"><rect x="878" y="70" width="102" height="64" rx="6" fill="#fff" opacity=".01"/>
-          <path d="M888 100 L966 96 L970 100 L966 104 Z" fill="url(#steelH)" stroke="#6b7280"/><path d="M888 100 L966 108 L970 104" fill="url(#steelH)" stroke="#6b7280"/>${lbl(929, 126, 'Forceps (blunt)', { s: 9 })}</g>
-        <g class="hot" data-act="tool:scissors"><rect x="878" y="138" width="102" height="64" rx="6" fill="#fff" opacity=".01"/>
-          <circle cx="896" cy="158" r="8" fill="none" stroke="#475569" stroke-width="3"/><circle cx="896" cy="178" r="8" fill="none" stroke="#475569" stroke-width="3"/>
-          <path d="M903 162 L970 172 L903 174 Z" fill="url(#steelH)" stroke="#6b7280"/>${lbl(929, 196, 'Fine scissors', { s: 9 })}</g>
-        <g class="hot" data-act="tool:pins"><rect x="878" y="206" width="102" height="64" rx="6" fill="#fff" opacity=".01"/>
-          ${[0, 1, 2, 3, 4].map(i => `<line x1="${898 + i * 16}" y1="220" x2="${898 + i * 16}" y2="248" stroke="#9ca3af" stroke-width="1.6"/><circle cx="${898 + i * 16}" cy="220" r="4" fill="${['#dc2626', '#2563eb', '#16a34a', '#eab308', '#dc2626'][i]}"/>`).join('')}${lbl(929, 264, 'Dissecting pins', { s: 9 })}</g>
-        <g class="hot" data-act="tool:thread"><rect x="878" y="274" width="102" height="64" rx="6" fill="#fff" opacity=".01"/>
-          <rect x="910" y="282" width="38" height="28" rx="4" fill="#f5f5f4" stroke="#a8a29e"/>${[0, 1, 2, 3, 4, 5].map(i => `<line x1="912" x2="946" y1="${285 + i * 4}" y2="${285 + i * 4}" stroke="#d6d3d1"/>`).join('')}${lbl(929, 330, 'Cotton thread', { s: 9 })}</g>
-        <g class="hot" data-act="tool:syringe"><rect x="878" y="342" width="102" height="64" rx="6" fill="#fff" opacity=".01"/>
-          <rect x="890" y="358" width="60" height="13" rx="2" fill="url(#glass)" stroke="#64748b"/><rect x="892" y="360" width="44" height="9" fill="#bfdbfe" opacity=".85"/><rect x="950" y="361" width="14" height="7" fill="#e5e7eb" stroke="#9ca3af"/><rect x="964" y="356" width="5" height="17" rx="1" fill="#9ca3af"/><line x1="876" y1="364" x2="890" y2="364" stroke="#cbd5e1" stroke-width="2.4"/>
-          ${lbl(929, 388, 'Syringe + Tyrode', { s: 9 })}${lbl(929, 399, '(blunt cannula)', { s: 7.5, c: '#64748b', w: 500 })}</g>
-        <g id="toolHalo"></g>
-      </g>`;
-      if (G.view === 'animal') {
-        s += `<g class="hot" data-act="dish" filter="url(#sh)">
-          <ellipse cx="929" cy="470" rx="58" ry="30" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/>
-          <ellipse id="dishLiq" cx="929" cy="472" rx="50" ry="24" fill="#cfeaf5" opacity="0"/>
-          <ellipse cx="929" cy="466" rx="56" ry="27" fill="none" stroke="#fff" stroke-opacity=".5"/><g id="dishTissue"></g>
-        </g>${lbl(929, 518, 'Petri dish (Tyrode)', { c: '#cbd5e1' })}`;
-        s += lbl(184, 66, `Guinea pig no. <tspan id="gpNo">${G.n}</tspan>`, { a: 'start', c: '#e7e5e4', s: 11 }) + lbl(184, 81, 'Cavia porcellus ♂ 410 g • fasted overnight', { a: 'start', c: '#a8a29e', s: 9, w: 500 }) + lbl(184, 94, 'humanely killed by animal-house staff (CCSEA)', { a: 'start', c: '#a8a29e', s: 9, w: 500 });
-      } else {
-        s += `<g class="hot" data-act="view:animal">${tag(929, 470, '◀ back to the animal', '#334155')}</g>`;
-        s += lbl(184, 66, 'Petri dish: ileum in Tyrode (close-up)', { a: 'start', c: '#e7e5e4', s: 11 });
-      }
-      s += `<rect id="dragPad" x="0" y="0" width="0" height="0" fill="none"/>`;
-      return s;
-    }
-    function gpLimb(d, w) { return `<path d="${d}" fill="none" stroke="#3b2414" stroke-width="${w + 4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a5622a" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e9cfa6" stroke-width="${w * 0.4}" stroke-linecap="round" opacity=".55" transform="translate(1 2)"/>`; }
-    function gpPaw(x, y, dir, n, len) {
-      let s = `<ellipse cx="${x}" cy="${y}" rx="11" ry="9" fill="url(#pinkSkin)" stroke="#a16a62" stroke-width=".8"/>`;
-      for (let i = 0; i < n; i++) { const a = (dir * (n === 3 ? [-35, 0, 35][i] : [-45, -15, 15, 45][i]) + (dir > 0 ? 0 : 0)) * Math.PI / 180; const bx = Math.sin(a) * len, by = Math.cos(a) * len * (y > 300 ? 1 : -1); s += `<line x1="${x}" y1="${y}" x2="${x + bx}" y2="${y + by}" stroke="#e7b3aa" stroke-width="5" stroke-linecap="round"/><circle cx="${x + bx * 1.12}" cy="${y + by * 1.12}" r="2" fill="#3f2a22"/>`; }
-      return s;
-    }
-    function flapT(d, id) { return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#9c3a3f" stroke="#5b1a1e"/><g clip-path="url(#${id})"><rect x="340" y="220" width="320" height="270" filter="url(#musF)"/></g><path d="${d}" fill="none" stroke="#5b1a1e"/>`; }
-    function gpPin(x, y, c) { return `<g filter="url(#sh2)"><line x1="${x}" y1="${y}" x2="${x + 4}" y2="${y - 22}" stroke="#d1d5db" stroke-width="1.6"/><circle cx="${x + 4}" cy="${y - 23}" r="4.5" fill="${c}"/><circle cx="${x + 3}" cy="${y - 24.5}" r="1.4" fill="#fff" opacity=".7"/></g>`; }
-
-    function drawGP() {
-      const g = $('gpG'); if (!g) return;
-      const G = S.gp;
-      g.innerHTML = G.view === 'dish' ? dishView() : animalView();
-      const dish = $('dishLiq'); if (dish) dish.setAttribute('opacity', pssReady() ? .7 : 0);
-      const dt = $('dishTissue'); if (dt) dt.innerHTML = G.inDish ? `<path d="M902 472 Q916 462 930 470 Q944 478 956 466" fill="none" stroke="#e8b5a6" stroke-width="7" stroke-linecap="round"/>` : '';
-      const th = $('toolHalo'); if (th) { const yy = { forceps: 70, scissors: 138, pins: 206, thread: 274, syringe: 342 }[G.tool]; th.innerHTML = yy ? `<rect x="876" y="${yy}" width="106" height="66" rx="7" fill="none" stroke="#f59e0b" stroke-width="2.5"/>` : ''; }
-    }
-    function animalView() {
-      const G = S.gp, open = G.flaps[0] && G.flaps[1];
-      let s = `<ellipse cx="500" cy="300" rx="170" ry="236" fill="#000" opacity=".3" filter="url(#blur3)"/>`;
-      // limbs
-      s += gpLimb('M446 200 C416 206 386 214 362 222', 26) + gpLimb('M554 200 C584 206 614 214 638 222', 26);
-      s += gpLimb('M424 436 C408 456 394 474 380 490', 32) + gpLimb('M576 436 C592 456 606 474 620 490', 32);
-      s += gpPaw(356, 224, -1, 4, 14) + gpPaw(644, 224, 1, 4, 14) + gpPaw(374, 496, -1, 3, 19) + gpPaw(626, 496, 1, 3, 19);
-      // body: tricolour dorsal coat visible at the margins, cream ventral fur
-      s += `<clipPath id="gpBodyClip"><path d="${GP_BODY}"/></clipPath>`;
-      s += `<path d="${GP_BODY}" fill="url(#ginger)" stroke="#3b2414" stroke-width="2"/>`;
-      s += `<g clip-path="url(#gpBodyClip)"><ellipse cx="380" cy="300" rx="34" ry="70" fill="url(#darkFur)"/><ellipse cx="626" cy="380" rx="30" ry="60" fill="url(#darkFur)"/><ellipse cx="440" cy="80" rx="40" ry="30" fill="url(#darkFur)"/>
-        <rect x="350" y="50" width="300" height="460" filter="url(#furD)" opacity=".9"/></g>`;
-      s += `<clipPath id="gpVenClip"><path d="${GP_VEN}"/></clipPath>`;
-      s += `<path d="${GP_VEN}" fill="url(#venter)"/><g clip-path="url(#gpVenClip)"><rect x="380" y="96" width="240" height="390" filter="url(#furL)" opacity=".95"/><rect x="380" y="96" width="240" height="390" filter="url(#furD)" opacity=".18"/><ellipse cx="470" cy="300" rx="40" ry="110" fill="#fff" opacity=".18" filter="url(#blur3)"/></g>`;
-      // head: ears, eyes, nose, lip cleft, whiskers
-      s += `<path d="M438 126 C414 110 398 124 404 142 C410 156 428 152 438 140 Z" fill="#c99a8a" stroke="#7a4a3e"/><path d="M562 126 C586 110 602 124 596 142 C590 156 572 152 562 140 Z" fill="#c99a8a" stroke="#7a4a3e"/>`;
-      s += `<g class="hot" data-act="eye"><ellipse cx="447" cy="104" rx="9" ry="7.5" fill="url(#eyeG)" stroke="#120c09"/><ellipse cx="444" cy="101" rx="2.6" ry="2" fill="#fff" opacity=".7"/></g><ellipse cx="553" cy="104" rx="9" ry="7.5" fill="url(#eyeG)" stroke="#120c09"/><ellipse cx="550" cy="101" rx="2.6" ry="2" fill="#fff" opacity=".7"/>`;
-      s += `<path d="M489 66 Q500 58 511 66 Q509 75 500 77 Q491 75 489 66 Z" fill="url(#pinkSkin)" stroke="#9d5f57"/><path d="M494 67 l3 3 M506 67 l-3 3" stroke="#5b2a24" stroke-width="1.6" stroke-linecap="round"/><path d="M500 77 L500 85 M488 88 Q500 95 512 88" fill="none" stroke="#8a5a4e" stroke-width="1.2"/>`;
-      s += [[-1, 68], [-1, 80], [-1, 92], [1, 68], [1, 80], [1, 92]].map(([d, y]) => `<path d="M${500 + d * 12} 82 Q${500 + d * 40} ${y - 2} ${500 + d * 68} ${y + 4}" fill="none" stroke="#e5e7eb" stroke-width=".7" opacity=".85"/>`).join('');
-      // incisions / flaps / opened abdomen
-      if (!open) {
-        if (G.cutPath.length) s += G.cutPath.map(([a, b]) => `<line x1="500" x2="500" y1="${a}" y2="${b}" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>`).join('');
-        if (G.lifted && !G.cut) s += `<path d="M488 468 Q500 452 512 468" fill="#f1e5cc" stroke="#a8925a"/><path d="M492 450 L500 466 L508 450" fill="none" stroke="#9ca3af" stroke-width="2.5"/>`;
-        if (G.flaps[0]) s += `<path d="M500 240 L466 244 Q440 350 466 460 L500 462 Z" fill="#6b1d22"/>` + flapT('M466 244 Q404 350 466 460 L446 460 Q382 350 446 244 Z', 'fl0');
-        if (G.flaps[1]) s += `<path d="M500 240 L534 244 Q560 350 534 460 L500 462 Z" fill="#6b1d22"/>` + flapT('M534 244 Q596 350 534 460 L554 460 Q618 350 554 244 Z', 'fl1');
-      } else s += abdomen();
-      // pins in the paws
-      const pinAt = [[356, 224], [644, 224], [374, 496], [626, 496]];
-      G.pins.forEach((p, i) => { if (p) s += gpPin(...pinAt[i], ['#dc2626', '#2563eb', '#16a34a', '#eab308'][i]); });
-      // hit zones
-      s += `<rect class="hot" data-act="chest" x="446" y="166" width="108" height="64" fill="#fff" opacity="0"/>`;
-      if (G.tool === 'pins') pinAt.forEach((p, i) => { if (!G.pins[i]) s += `<circle class="hot" data-act="pin:${i}" cx="${p[0]}" cy="${p[1]}" r="20" fill="#fff" opacity="0"/>`; });
-      if (!G.cut) s += `<rect class="hot" data-act="lift" x="480" y="446" width="40" height="30" fill="#fff" opacity="0"/>`;
-      if (G.cut && !open) s += `<rect class="hot" data-act="flap:0" x="420" y="246" width="76" height="210" fill="#fff" opacity="0"/><rect class="hot" data-act="flap:1" x="504" y="246" width="76" height="210" fill="#fff" opacity="0"/>`;
-      if (open) s += viscHot();
-      return s;
-    }
-    function abdomen() {
-      const G = S.gp; let s = '';
-      // reflected abdominal wall (inner, muscular surface up), pinned out
-      s += flapT('M456 240 C412 262 384 320 386 380 C388 430 412 458 452 468 L426 474 C378 456 352 402 356 330 C360 268 394 236 440 230 Z', 'fa0');
-      s += flapT('M544 240 C588 262 616 320 614 380 C612 430 588 458 548 468 L574 474 C622 456 648 402 644 330 C640 268 606 236 560 230 Z', 'fa1');
-      [[372, 300], [628, 300], [380, 430], [620, 430]].forEach(([x, y]) => s += gpPin(x, y, '#e5e7eb'));
-      s += `<clipPath id="cavClip"><path d="${GP_CAV}"/></clipPath><path d="${GP_CAV}" fill="url(#cavityG)" stroke="#2a0607" stroke-width="2"/>`;
-      s += `<g clip-path="url(#cavClip)">`;
-      // small intestine (jejunum / ileum loops) with mesenteric vessels
-      const si = (segs, cutAt) => tube(segD(segs), 13, '#e8b5a6', '#9d5f52');
-      along(SI1, 14).forEach(p => s += `<line x1="${p.x}" y1="${p.y}" x2="${p.x - p.ty * 12}" y2="${p.y + p.tx * 12}" stroke="#b91c1c" stroke-width="1" opacity=".55"/>`);
-      s += si(SI3);
-      if (!(G.excised && G.seg === 'proximal')) s += si(SI2);
-      else s += `<circle cx="468" cy="302" r="6" fill="#7f1d1d"/><circle cx="490" cy="372" r="6" fill="#7f1d1d"/>`;
-      s += si(SI1);
-      s += `<rect x="388" y="236" width="224" height="236" filter="url(#gutF)" opacity=".5"/>`;
-      // terminal ileum running to the ileocaecal junction
-      const ti = G.found ? TI_F : TI;
-      if (!(G.excised && G.seg === 'terminal')) s += tube(segD(ti), 12, '#efc3b4', '#9d5f52') + along(ti, 6).map(p => `<line x1="${p.x}" y1="${p.y}" x2="${p.x + p.ty * 11}" y2="${p.y - p.tx * 11}" stroke="#b91c1c" stroke-width="1" opacity=".6"/>`).join('');
-      else s += `<circle cx="470" cy="451" r="6" fill="#7f1d1d"/><path d="M${G.found ? 590 : 572} 397 l10 -3" stroke="#efc3b4" stroke-width="12" stroke-linecap="round"/><circle cx="${G.found ? 586 : 568}" cy="398" r="6" fill="#7f1d1d"/>`;
-      // bladder
-      s += `<ellipse cx="502" cy="458" rx="15" ry="10" fill="#f1e3a6" stroke="#b8a45a" opacity=".95"/>`;
-      // liver lobes and stomach
-      s += `<path d="M560 290 C590 286 606 306 600 330 C592 350 566 352 552 338 C540 324 544 298 560 290 Z" fill="url(#stomG)" stroke="#8a6258"/>`;
-      ['M392 300 C396 262 430 240 470 238 C490 246 494 262 486 280 C470 300 430 306 392 300 Z', 'M470 240 C500 232 540 236 560 250 C566 268 548 284 520 286 C496 286 476 274 470 260 Z', 'M540 246 C574 248 600 268 608 300 C590 308 560 302 544 288 Z'].forEach(d => s += `<path d="${d}" fill="url(#liverG)" stroke="#2e0806"/>`);
-      s += `<ellipse cx="440" cy="262" rx="22" ry="6" fill="#fff" opacity=".18"/><ellipse cx="520" cy="252" rx="18" ry="5" fill="#fff" opacity=".16"/>`;
-      // proximal colon with faecal pellets
-      s += tube(segD(COLON), 15, '#c9a28c', '#6f4a3c') + along(COLON, 6, 0.1, 0.9).map(p => `<ellipse cx="${p.x}" cy="${p.y}" rx="5" ry="3.6" fill="#3f2a1c" opacity=".7" transform="rotate(${Math.atan2(p.ty, p.tx) * 57.3} ${p.x} ${p.y})"/>`).join('');
-      // caecum: large, thin-walled, sacculated, olive-grey with contents
-      if (!G.found) s += caecum(0);
-      s += `</g>`;
-      if (G.found) s += `<path d="M598 394 Q612 392 620 396" fill="none" stroke="#efc3b4" stroke-width="11" stroke-linecap="round"/>` + caecum(30) + `<ellipse cx="606" cy="395" rx="5" ry="8" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-dasharray="2 2"/>`;
-      if (G.found) s += tag(560, 492, 'ileocaecal junction', '#7c2d12') + `<line x1="584" y1="482" x2="604" y2="404" stroke="#fde68a" stroke-width="1.2"/>`;
-      if (G.showCaecum && !G.found) s += tag(640, 300, 'caecum', '#3f3f20');
-      // excised segment lying on the wax, or held
-      if (G.excised && !G.held && !G.inDish) {
-        const d = 'M660 440 C690 404 742 470 790 432 C806 420 824 424 832 438';
-        s += `<path d="${d}" fill="none" stroke="#f2e2ae" stroke-width="22" opacity=".45" transform="translate(0 12)"/>` + tube(d, 13, G.seg === 'terminal' ? '#efc3b4' : '#e8b5a6', '#9d5f52') + `<path class="hot" data-act="segment" d="${d}" fill="none" stroke="#fff" stroke-width="34" opacity="0"/>`;
-      }
-      if (G.held) s += tag(840, 446, 'segment held by its mesentery', '#7c2d12');
-      return s;
-    }
-    function caecum(dx) {
-      let s = `<g transform="translate(${dx} ${dx ? -6 : 0})" ${dx ? 'filter="url(#sh)"' : ''}>${tube(segD(CAE), 42, '#8e8960', '#4a4529')}<path d="${segD(CAE)}" fill="none" stroke="#c8c29a" stroke-width="2.4" opacity=".55" transform="translate(-6 -4)"/>`;
-      along(CAE, 16, 0.03, 0.97).forEach(p => s += `<path d="M${p.x - p.ty * 19} ${p.y + p.tx * 19} Q${p.x + p.tx * 4} ${p.y + p.ty * 4} ${p.x + p.ty * 19} ${p.y - p.tx * 19}" fill="none" stroke="#4b4630" stroke-width="1.6" opacity=".75"/>`);
-      return s + `</g>`;
-    }
-    function viscHot() {
-      const G = S.gp; let s = '';
-      const hp = (act, segs, w) => `<path class="hot" data-act="${act}" d="${segD(segs)}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity="0"/>`;
-      s += `<path class="hot" data-act="liver" d="M392 300 C396 262 430 236 500 234 C560 236 600 262 608 300 C580 300 540 290 500 288 C460 290 420 304 392 300 Z" fill="#fff" opacity="0"/>`;
-      s += `<path class="hot" data-act="stomach" d="M560 290 C590 286 606 306 600 330 C592 350 566 352 552 338 C540 324 544 298 560 290 Z" fill="#fff" opacity="0"/>`;
-      s += hp('smallint', SI1, 18) + (G.excised && G.seg === 'proximal' ? '' : hp('smallint', SI2, 18)) + hp('smallint', SI3, 18);
-      if (!(G.excised && G.seg === 'terminal')) s += hp('tileum', G.found ? TI_F : TI, 20);
-      s += hp('colon', COLON, 20);
-      s += `<g transform="translate(${G.found ? 30 : 0} ${G.found ? -6 : 0})">${hp('caecum', CAE, 46)}</g>`;
-      return s;
-    }
-    function dishView() {
-      const G = S.gp; let s = '';
-      s += `<ellipse cx="470" cy="290" rx="306" ry="220" fill="#000" opacity=".35" filter="url(#blur3)"/>`;
-      s += `<ellipse cx="466" cy="282" rx="300" ry="214" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="4"/>`;
-      s += `<ellipse cx="466" cy="286" rx="288" ry="204" fill="${pssReady() ? '#bae6fd' : '#1f2937'}" opacity="${pssReady() ? .32 : .2}"/><ellipse cx="466" cy="276" rx="294" ry="208" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
-      s += `<path d="M230 140 Q330 86 470 84" fill="none" stroke="#fff" stroke-width="6" opacity=".3" stroke-linecap="round"/>`;
-      // aeration tube bubbling into the dish
-      s += `<path d="M700 60 L700 150 Q700 160 690 164" fill="none" stroke="#e2e8f0" stroke-width="4" opacity=".8"/>${[0, 1, 2, 3].map(i => `<circle cx="${688 - i * 3}" cy="${168 + i * 8}" r="${2 + i * .4}" fill="#fff" opacity=".7"/>`).join('')}`;
-      // scale bar
-      s += `<line x1="250" y1="452" x2="302" y2="452" stroke="#f8fafc" stroke-width="2.5"/><line x1="250" y1="446" x2="250" y2="458" stroke="#f8fafc" stroke-width="1.5"/><line x1="302" y1="446" x2="302" y2="458" stroke="#f8fafc" stroke-width="1.5"/>${lbl(276, 472, '1 cm', { s: 9, c: '#f8fafc' })}`;
-      const segs = G.piece ? SEGD_CUT : SEGD, d = segD(segs);
-      // mesentery fan along the concave border
-      if (!G.mes) {
-        s += `<path d="${d}" fill="none" stroke="#f2e2ae" stroke-width="64" opacity=".42" stroke-linecap="round" transform="translate(0 30)"/>`;
-        along(segs, 18).forEach(p => s += `<path d="M${p.x} ${p.y + 12} q${-p.ty * 8 + 4} 18 ${-p.ty * 6} 40" fill="none" stroke="#b91c1c" stroke-width="1.3" opacity=".65"/>`);
-      } else along(segs, 9).forEach(p => s += `<path d="M${p.x} ${p.y + 13} l3 6" stroke="#e8d79c" stroke-width="3" opacity=".7"/>`);
-      s += tube(d, 30, '#efc3b4', '#9d5f52');
-      s += `<path d="${d}" fill="none" stroke="#d99a88" stroke-width="1" stroke-dasharray="1 5" opacity=".8"/>`;
-      // luminal contents seen through the wall
-      const cont = G.flushed >= 2 ? 0 : G.flushed === 1 ? .28 : .62;
-      if (cont) along(segs, 13, .05, .95).forEach((p, i) => s += `<ellipse cx="${p.x + (i % 2 ? 3 : -3)}" cy="${p.y}" rx="${7 + (i % 3) * 2}" ry="5" fill="#5b4a22" opacity="${cont}"/>`);
-      // cut ends (open lumen)
-      const e0 = along(segs, 1, 0, 0)[0], e1 = along(segs, 1, 1, 1)[0];
-      [e0, e1].forEach(p => s += `<ellipse cx="${p.x}" cy="${p.y}" rx="14" ry="6" fill="#7f2a22" stroke="#9d5f52" transform="rotate(${Math.atan2(p.ty, p.tx) * 57.3 + 90} ${p.x} ${p.y})"/>`);
-      // flush: contents leaving the aboral end
-      const ft = S.t - G.flushT;
-      if (ft >= 0 && ft < 8) { const a = 1 - ft / 8; for (let i = 0; i < 16; i++) { const r = 10 + ft * 9 + (i % 4) * 6, an = i * 0.8; s += `<circle cx="${e1.x + 8 + Math.cos(an) * r}" cy="${e1.y + Math.sin(an) * r * 0.6}" r="${2 + (i % 3)}" fill="#6b5a2e" opacity="${(G.flushed >= 2 ? .3 : .75) * a}"/>`; } }
-      // the 2.5 cm piece
-      if (G.piece) {
-        const [x0, y, x1] = PIECE, pd = `M${x0} ${y} L${x1} ${y}`;
-        s += tube(pd, 28, '#efc3b4', '#9d5f52') + `<path d="${pd}" fill="none" stroke="#d99a88" stroke-width="1" stroke-dasharray="1 5"/>`;
-        if (G.pieceFlags.includes('unflushed')) [0, 1, 2].forEach(i => s += `<ellipse cx="${x0 + 30 + i * 35}" cy="${y}" rx="8" ry="5" fill="#5b4a22" opacity=".5"/>`);
-        if (!G.mes) s += `<path d="M${x0 + 10} ${y + 15} Q${(x0 + x1) / 2} ${y + 44} ${x1 - 10} ${y + 15}" fill="#f2e2ae" opacity=".45"/>`;
-        [x0, x1].forEach(x => s += `<ellipse cx="${x}" cy="${y}" rx="5" ry="13" fill="#7f2a22" stroke="#9d5f52"/>`);
-        if (G.ties[0]) s += `<path d="M${x0 + 8} ${y - 15} L${x0 + 8} ${y + 15}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x0 + 8} ${y - 15} C${x0 - 20} ${y - 40} ${x0 - 40} ${y - 30} ${x0 - 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
-        if (G.ties[1]) s += `<path d="M${x1 - 8} ${y - 15} L${x1 - 8} ${y + 15}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x1 - 8} ${y - 15} C${x1 + 20} ${y - 40} ${x1 + 40} ${y - 30} ${x1 + 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
-        s += `<circle class="hot" data-act="pend:0" cx="${x0}" cy="${y}" r="20" fill="#fff" opacity="0"/><circle class="hot" data-act="pend:1" cx="${x1}" cy="${y}" r="20" fill="#fff" opacity="0"/><rect class="hot" data-act="piece" x="${x0 + 22}" y="${y - 16}" width="${x1 - x0 - 44}" height="32" fill="#fff" opacity="0"/>`;
-        s += tag((x0 + x1) / 2, y + 52, '2.5 cm piece for the bath', '#7c2d12');
-      }
-      // hit zones on the long segment
-      if (!G.mes) s += `<path class="hot" data-act="mesent" d="${d}" fill="none" stroke="#fff" stroke-width="40" opacity="0" transform="translate(0 38)"/>`;
-      s += `<path class="hot" data-act="segb" d="${d}" fill="none" stroke="#fff" stroke-width="34" opacity="0"/>`;
-      s += `<circle class="hot" data-act="sego" cx="${e0.x}" cy="${e0.y}" r="24" fill="#fff" opacity="0"/>`;
-      if (!G.piece) s += tag(e0.x + 4, e0.y + 44, 'oral end', '#334155') + tag(e1.x, e1.y + 44, 'aboral end', '#334155');
-      return s;
-    }
-
-    function act2(a, arg) {
-      const G = S.gp;
-      if (a === 'tool') { G.tool = arg; say(`${TOOLS[arg][0].toUpperCase() + TOOLS[arg].slice(1)} in hand.`); drawGP(); renderCtx(); refreshHints(); return; }
-      if (a === 'view') { G.view = arg; buildScene(); renderCtx(); refreshHints(); return; }
-      const need = t => { if (G.tool !== t) { say(`Pick up the ${TOOLS[t]} from the instrument tray first.`, true); return false; } return true; };
-      const open = G.flaps[0] && G.flaps[1];
-      if (a === 'eye') { if (!need('forceps')) return; G.eye = true; say('Touched the cornea with the forceps tip: <b>no blink</b>. Corneal reflex absent.'); }
-      else if (a === 'chest') {
-        if (open) { say('Thorax: leave it closed.'); return; }
-        G.chest = true; say('Watched and palpated the chest: <b>no respiratory movement, no heartbeat</b>. Death is confirmed.');
-      }
-      else if (a === 'pin') {
-        if (!(G.eye && G.chest)) { say('Confirm death first: corneal reflex (forceps on the eye) and absence of breathing / heartbeat (chest).', true); return; }
-        if (!need('pins')) return; G.pins[arg] = 1;
-        say(G.pins.every(Boolean) ? 'All four paws pinned: the animal lies flat on its back.' : 'Paw pinned to the board.');
-      }
-      else if (a === 'lift') {
-        if (!G.pins.every(Boolean)) { say('Pin all four paws first.', true); return; }
-        if (!need('forceps')) return; G.lifted = true;
-        say('Skin and abdominal wall lifted with the forceps just above the pubis, clear of the gut. Now take the scissors and cut along the midline up to the xiphisternum (drag).');
-      }
-      else if (a === 'flap') { if (!need('forceps')) return; G.flaps[arg] = 1; say(G.flaps[0] && G.flaps[1] ? 'Both flaps of the abdominal wall reflected and pinned. The large, thin-walled caecum and the coils of small intestine are exposed.' : 'Flap reflected.'); }
-      else if (a === 'caecum') {
-        if (G.tool === 'scissors') { say('⚠ Do not cut the caecum: its contents would spill over the gut. Use the forceps to move it aside.', true); return; }
-        if (!need('forceps')) return;
-        if (!G.found) { G.found = true; G.showCaecum = true; beep('ok'); say('The caecum was gently lifted aside with the blunt forceps. The <b>terminal ileum</b> can be traced to where it enters the caecum: the <b>ileocaecal junction</b>. Take the ileum from here.'); }
-        else say('Caecum held aside. The terminal ileum runs into it at the ileocaecal junction.');
-      }
-      else if (a === 'colon') { say(G.tool === 'scissors' ? '⚠ That is the colon (note the faecal pellets), not the ileum.' : 'Proximal colon, containing faecal pellets.', G.tool === 'scissors'); return; }
-      else if (a === 'liver' || a === 'stomach') { say(a === 'liver' ? 'Liver lobes. Not needed.' : 'Stomach (empty after the overnight fast). Not needed.', G.tool === 'scissors'); return; }
-      else if (a === 'smallint' || a === 'tileum') {
-        if (G.tool === 'forceps') { G.showCaecum = true; say(a === 'tileum' ? 'Terminal ileum: follow it to the caecum.' : 'Coils of jejunum and upper ileum. Follow them distally to the caecum (lift the caecum aside to see the junction).'); drawGP(); return; }
-        if (!need('scissors')) return;
-        if (G.excised) { say('A segment has already been removed. Take it to the dish.', true); return; }
-        if (a === 'tileum' && !G.found) { say('Locate the ileocaecal junction first: lift the caecum aside with the forceps, then cut the terminal ileum near it.', true); return; }
-        G.excised = true; G.seg = a === 'tileum' ? 'terminal' : 'proximal';
-        beep(a === 'tileum' ? 'ok' : 'warn');
-        say(a === 'tileum' ? 'Cut the ileum about 1 cm from the ileocaecal junction and again ~10 cm proximally, freeing it from its mesentery. Pick the segment up by the mesentery with the forceps.' : '⚠ You removed a loop of <b>upper small intestine</b> (jejunum/proximal ileum), not the terminal ileum. It is less sensitive to histamine and more spontaneously active. Continue with it, or take a new animal.', a !== 'tileum');
-      }
-      else if (a === 'segment') { if (!need('forceps')) return; G.held = true; say('Segment lifted by its mesentery (never pinch the gut wall). Put it straight into the dish of Tyrode.'); }
-      else if (a === 'dish') {
-        if (G.inDish) { G.view = 'dish'; buildScene(); renderCtx(); refreshHints(); return; }
-        if (!G.held) { say(pssReady() ? 'Petri dish of Tyrode at room temperature, aerated.' : 'The dish is empty: prepare the Tyrode solution at station 1.'); return; }
-        if (!pssReady()) { say('The dish has no Tyrode: the gut would dry and die. Prepare the Tyrode solution at station 1 first.', true); return; }
-        G.inDish = true; G.held = false; G.view = 'dish'; beep('done'); say('Segment placed in Tyrode. Now trim off the mesentery, flush the lumen and cut a 2–3 cm piece.');
-        buildScene(); renderCtx(); refreshChecklist(); return;
-      }
-      else if (a === 'mesent') {
-        if (G.tool === 'forceps') { say('Holding the segment by its mesentery (correct: the gut wall is not squeezed).'); return; }
-        if (!need('scissors')) return; G.mes = true; beep('ok'); say('Mesentery and fat trimmed away close to the gut wall without nicking it.');
-      }
-      else if (a === 'sego' || a === 'segb') {
-        if (a === 'sego' && G.tool === 'syringe') {
-          if (G.piece) { say('Flush the long segment before you cut pieces from it.', true); return; }
-          G.flushed = Math.min(2, G.flushed + 1); G.flushT = S.t; beep('low');
-          say(G.flushed === 1 ? 'Tyrode pushed gently through the lumen from the oral end: brown contents washed out of the aboral end. Flush once more until it runs clear.' : 'Flushed again: the Tyrode now runs clear. The lumen is clean.');
-        } else if (G.tool === 'scissors') {
-          if (G.piece) { say('A piece has already been cut.'); return; }
-          G.piece = true; G.pieceFlags = [];
-          if (G.flushed < 2) G.pieceFlags.push('unflushed');
-          if (!G.mes) G.pieceFlags.push('mesentery left');
-          beep('ok'); say(`Cut a 2.5 cm piece.${G.flushed < 2 ? ' ⚠ The lumen was not flushed clear: contents left inside will disturb the record.' : ''}${!G.mes ? ' ⚠ Mesentery still attached: the piece will twist in the bath.' : ''} Tie a thread to each end.`, G.flushed < 2 || !G.mes);
-        } else if (G.tool === 'forceps') { G.squeezed++; say('⚠ You pinched the gut wall with the forceps. Crushed smooth muscle contracts poorly: handle the ileum only by its mesentery or threads.', true); }
-        else if (G.tool === 'syringe') say('Insert the blunt cannula into the <b>oral</b> end and flush gently towards the aboral end.', true);
-        else say('Pick an instrument first.');
-      }
-      else if (a === 'pend') {
-        if (G.tool === 'thread') { G.ties[arg] = 1; say(G.ties[0] && G.ties[1] ? 'Threads tied at both ends (through the wall, lumen left open). The piece is ready for the organ bath (station 3).' : `Thread tied at the ${arg ? 'top' : 'bottom'} end${arg ? ' (long tail for the lever)' : ' (for the hook of the tissue holder)'}.`); }
-        else if (G.tool === 'forceps') { G.squeezed++; say('⚠ Pinched the cut end with the forceps. Hold the piece by its threads instead.', true); }
-        else say('Use the cotton thread to tie each end.');
-      }
-      else if (a === 'piece') { if (G.tool === 'forceps') { G.squeezed++; say('⚠ You squeezed the piece with the forceps: the muscle is damaged. Hold it by its threads.', true); } else say('Tie both ends with thread, then mount it in the bath.'); }
-      drawGP(); renderCtx(); refreshChecklist();
-    }
-    let _drag = null;
-    function dissectDown(e) {
-      if (S.station !== 2 || S.gp.view !== 'animal') return;
-      const G = S.gp; if (G.cut || G.tool !== 'scissors') return;
-      const p = svgPoint($('scene'), e);
-      if (Math.abs(p.x - 500) > 26 || p.y < 230 || p.y > 476) return;
-      if (!G.lifted) { say('Lift the skin and abdominal wall with the forceps first, or you will cut straight into the gut.', true); return; }
-      _drag = { y: p.y }; e.preventDefault();
-    }
-    function dissectMove(e) {
-      if (!_drag) return;
-      const p = svgPoint($('scene'), e), G = S.gp;
-      if (Math.abs(p.x - 500) > 30) { say('Keep the cut in the midline (linea alba).', true); _drag = null; return; }
-      const a = Math.max(240, Math.min(_drag.y, p.y)), b = Math.min(468, Math.max(_drag.y, p.y));
-      G.cutPath.push([a, b]); _drag.y = p.y;
-      const segs = G.cutPath.slice().sort((u, v) => u[0] - v[0]); let cov = 0, cur = null;
-      segs.forEach(([u, v]) => { if (!cur) cur = [u, v]; else if (u <= cur[1]) cur[1] = Math.max(cur[1], v); else { cov += cur[1] - cur[0]; cur = [u, v]; } });
-      if (cur) cov += cur[1] - cur[0];
-      if (cov > 200) { G.cut = 1; _drag = null; beep('ok'); say('Midline incision through skin and linea alba from pubis to xiphisternum. Reflect each flap with the forceps.'); refreshChecklist(); }
-      drawGP();
-    }
-    function dissectUp() { _drag = null; }
-    function newAnimal() { const n = S.gp.n + 1; S.gp = Object.assign(freshState().gp, { n }); say(`Guinea pig no. ${n} from the animal house (Reduction: one animal normally gives tissue for several assays).`); buildScene(); renderCtx(); refreshChecklist(); }
-    function ctx2() {
-      const G = S.gp;
-      return `<b>In hand:</b> ${G.tool ? TOOLS[G.tool] : 'nothing (pick an instrument)'}
-        <p style="color:#64748b;margin-top:6px">${G.view === 'dish' ? 'Close-up of the dish. Trim the mesentery, flush from the oral end, cut a 2–3 cm piece, tie both ends.' : G.tool === 'scissors' && G.lifted && !G.cut ? 'Press and <b>drag</b> along the midline from the pubis up to the xiphisternum.' : 'Click the animal where the instrument should act.'}</p>
-        <p style="margin-top:6px">Animals used: <b>${G.n}</b>${G.seg ? ` • segment: <b>${G.seg === 'terminal' ? 'terminal ileum' : 'upper small intestine'}</b>` : ''}${G.squeezed ? ` • <span style="color:#b91c1c">tissue pinched ×${G.squeezed}</span>` : ''}</p>
-        <div class="row">${G.inDish ? `<button class="xb-btn sec" onclick="act2('view','${G.view === 'dish' ? 'animal' : 'dish'}')">${G.view === 'dish' ? 'Back to the animal' : 'Dish close-up'}</button>` : ''}${G.excised || G.squeezed > 1 ? `<button class="xb-btn warn" onclick="if(confirm('Discard this tissue and take a new animal?')) newAnimal()">Take a new animal</button>` : ''}</div>`;
-    }
+    };
     // ================================================================ STATION 3: JACKETED ORGAN BATH & KYMOGRAPH
     const BX = 330, BW = 80, BTOP = 250, BBOT = 440;           // inner bath
     const JX0 = 300, JX1 = 440, JY0 = 226, JY1 = 470;          // outer water jacket
@@ -1746,7 +1476,7 @@
     // ---------------------------------------------------------------- dynamic drawing
     function drawDynamic(dtR) {
       if (!$('scene').firstChild) return;
-      if (S.station === 1) dyn1(); else if (S.station === 2) drawGP(); else dyn3(dtR || 0);
+      if (S.station === 1) dyn1(); else if (S.station === 2) DB.dyn(); else dyn3(dtR || 0);
     }
     function dyn1() {
       const F = S.flask, y = flaskLevelY(Math.min(F.water, 2100));
@@ -1917,7 +1647,7 @@
             <div class="row"><button class="xb-btn" ${F.labelled || F.water <= 0 ? 'disabled' : ''} onclick="labelPSS(false)">Label as Tyrode</button><button class="xb-btn sec" ${F.labelled ? '' : 'disabled'} onclick="pipSource('pss')">Pipette Tyrode</button><button class="xb-btn sec" ${F.water > 0 ? '' : 'disabled'} onclick="if(confirm('Discard the contents of the flask?')) discardPSS()">Discard</button></div>
             <p style="color:#64748b;margin-top:6px">Click a bottle, the water carboy, the histamine stock vial or a test tube to work with it.</p>`;
         }
-      } else if (S.station === 2) { t = 'Dissection'; h = ctx2(); }
+      } else if (S.station === 2) { t = 'Dissection'; h = DB.ctx(); }
       else {
         t = 'Organ bath & kymograph';
         if (sel && sel.kind === 'draw') {
@@ -1974,17 +1704,7 @@
       { g: 'Solutions', st: 1, t: 'Prepare 2 L Tyrode', done: () => pssReady(), how: 'Pour ≈1800 mL distilled water into the volumetric flask. Weigh each salt for 2 L (twice the per-litre amount) and transfer it; CaCl₂ goes in last. Make up to the 2000 mL mark, mix with the glass rod and label the flask.', tg: () => !S.flask.water ? ['water'] : SALT_ORDER.filter(k => !(S.flask.salts[k] > 0)).slice(0, 1).map(k => 'salt:' + k).concat(SALT_ORDER.every(k => S.flask.salts[k] > 0) ? ['water', 'rod', 'flask'] : []) },
       { g: 'Solutions', st: 1, t: 'Histamine 10 µg/mL (tube 1, ≥ 5 mL)', done: () => tubeOK('T1') || S.recs.length > 0, how: 'Dilute the 1 mg/mL histamine stock 1 in 100 with Tyrode into tube 1 (C₁V₁ = C₂V₂; use the 1 mL pipette for small volumes). Stopper and invert to mix.', tg: () => ['stock', 'tube:T1', 'flask'] },
       { g: 'Solutions', st: 1, t: 'Standard 1 µg/mL (tube 2, ≥ 5 mL)', done: () => tubeOK('T2') || S.recs.length > 0, how: 'Dilute tube 1 a further 1 in 10 with Tyrode into tube 2, then mix. This is your standard.', tg: () => ['tube:T1', 'tube:T2', 'flask'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Confirm death', done: () => S.gp.eye && S.gp.chest, how: 'The animal was killed humanely by the animal-house staff. With the forceps touch the cornea (no blink), then check the chest (no breathing, no heartbeat).', tg: () => ['tool:forceps', 'eye', 'chest'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Pin the animal on its back', done: () => S.gp.pins.every(Boolean), how: 'Pick up the pins and pin each paw to the board.', tg: () => ['tool:pins', 'pin:0', 'pin:1', 'pin:2', 'pin:3'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Open the abdomen in the midline', done: () => S.gp.cut, how: 'Lift the skin and abdominal wall above the pubis with the forceps, then drag the scissors along the midline up to the xiphisternum.', tg: () => S.gp.lifted ? ['tool:scissors'] : ['tool:forceps', 'lift'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Reflect the abdominal wall', done: () => S.gp.flaps[0] && S.gp.flaps[1], how: 'With the forceps fold each flap outwards to expose the gut.', tg: () => ['tool:forceps', 'flap:0', 'flap:1'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Find the caecum & ileocaecal junction', done: () => S.gp.found || S.gp.excised, how: 'The caecum is the large, thin-walled, sacculated grey-green sac. Lift it gently aside with the blunt forceps to see where the terminal ileum enters it.', tg: () => ['tool:forceps', 'caecum'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Excise the terminal ileum', done: () => S.gp.excised, how: 'With the scissors cut the terminal ileum about 1 cm from the junction and remove ~10 cm of it.', tg: () => ['tool:scissors', 'tileum'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Into the dish of Tyrode', done: () => S.gp.inDish, how: 'Pick the segment up by its mesentery with the forceps and place it in the Petri dish of Tyrode.', tg: () => ['tool:forceps', 'segment', 'dish'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Trim off the mesentery', done: () => S.gp.mes || S.gp.piece, how: 'In the dish close-up, cut away the mesentery and fat close to the gut wall with the scissors.', tg: () => S.gp.view === 'dish' ? ['tool:scissors', 'mesent'] : ['dish'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Flush the lumen until clear', done: () => S.gp.flushed >= 2 || S.gp.piece, how: 'Take the syringe of Tyrode, insert the blunt cannula into the oral end and flush gently until the fluid runs clear (twice).', tg: () => S.gp.view === 'dish' ? ['tool:syringe', 'sego'] : ['dish'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Cut a 2–3 cm piece', done: () => S.gp.piece, how: 'With the scissors cut a 2.5 cm piece from the cleaned segment.', tg: () => S.gp.view === 'dish' ? ['tool:scissors', 'segb'] : ['dish'] },
-      { g: 'Isolation of ileum', st: 2, t: 'Tie a thread at each end', done: () => S.gp.ties[0] && S.gp.ties[1], how: 'With the cotton thread tie each end of the piece (through the wall, so the lumen stays open). Leave a long tail on the top thread for the lever.', tg: () => S.gp.view === 'dish' ? ['tool:thread', 'pend:0', 'pend:1'] : ['dish'] },
+      ...DB.steps().map(x => Object.assign(x, { g: 'Isolation of ileum' })),
       { g: 'Assembly', st: 3, t: 'Fill the reservoir with Tyrode', done: () => S.res.vol > 0 || S.mount.lowered, how: 'Click the reservoir and fill it from the Tyrode flask. (Optionally add atropine to it first: see the panel.)', tg: () => ['res'] },
       { g: 'Assembly', st: 3, t: 'Optional: atropine in the Tyrode', opt: true, done: () => S.res.atr > 0 || S.bath.atr > 0, how: 'Add atropine sulphate 1 mg/mL to the reservoir to give ≈ 0.5 µg/mL (0.5 mL per litre). It blocks cholinergic spasms of the myenteric plexus.', tg: () => ['atrVial', 'res'] },
       { g: 'Assembly', st: 3, t: 'Warm the jacket to 32–37 °C', done: () => S.heat.on && S.heat.set >= 32 && S.heat.set <= 37 && Math.abs(S.heat.T - S.heat.set) < 0.6, how: 'Switch on the thermostatic circulator and set it between 32 and 37 °C. Wait until the bath reading reaches the set point.', tg: () => S.heat.on ? ['heat:u', 'heat:d'] : ['heat:p'] },
@@ -2028,7 +1748,7 @@
     function onSceneClick(e) {
       const t = e.target.closest('[data-act]'); if (!t) return;
       const [a, arg0] = t.dataset.act.split(':'); const arg = arg0 !== undefined && /^-?\d+$/.test(arg0) ? +arg0 : arg0;
-      if (S.station === 1) act1(a, arg); else if (S.station === 2) act2(a, arg); else act3(a, arg);
+      if (S.station === 1) act1(a, arg); else if (S.station === 2) { DB.act(a, arg); DB.dyn(); renderCtx(); refreshChecklist(); } else act3(a, arg);
     }
     // ---------------------------------------------------------------- analysis helpers shared by the bioassay sheets
     const num = v => v === '' || v === null || v === undefined ? NaN : +v;
@@ -2072,9 +1792,9 @@
       S = freshState();
       const svg = $('scene');
       svg.addEventListener('click', onSceneClick);
-      svg.addEventListener('pointerdown', dissectDown);
-      svg.addEventListener('pointermove', dissectMove);
-      window.addEventListener('pointerup', dissectUp);
+      svg.addEventListener('pointerdown', e => DB.down(e));
+      svg.addEventListener('pointermove', e => DB.move(e));
+      window.addEventListener('pointerup', () => DB.up());
       goStation(1); renderNotebook(); refreshChecklist();
       say('Start at the solutions bench: prepare 2 L of Tyrode solution. Click the distilled-water carboy to begin.');
       startLoop((dt, dtR) => frame(dt, dtR));
