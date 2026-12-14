@@ -87,7 +87,8 @@
     'guinea pig': {
       stages: ['bd-gp-open', 'bd-gp-open', 'bd-gp-open', 'bd-gp-open'],
       paws: [[430, 240], [547, 240], [422, 405], [553, 405]],
-      head: [500, 110], chest: [500, 210], cut: [250, 380], cav: [458, 200, 84, 170]
+      head: [500, 110], chest: [500, 210], cut: [250, 380], cav: [458, 200, 84, 170],
+      inset: [0.053, 0.05]                                      // white margin above and below the tray in this photograph
     },
     frog: {
       stages: ['bd-frog-closed', 'bd-frog-closed', 'bd-frog-open', 'bd-frog-open'],
@@ -203,7 +204,8 @@
     if (B) {
       const pl = B.plate, st = boardStage();
       // every stage is the same frame, so the plates change under the student without the board moving
-      return `<g>${B.stages.map((n, i) => `<image x="${pl.x}" y="${pl.y}" width="${pl.w}" height="${pl.h}" preserveAspectRatio="none" decoding="sync" href="${IMG_BASE}${n}.webp?v=1" opacity="${i === st ? 1 : 0}"/>`).join('')}</g>
+      const cl = B.inset ? `<clipPath id="bdTray"><rect x="${pl.x}" y="${pl.y + pl.h * B.inset[0]}" width="${pl.w}" height="${pl.h * (1 - B.inset[0] - B.inset[1])}" rx="14"/></clipPath>` : '';
+      return `${cl}<g${cl ? ' clip-path="url(#bdTray)"' : ''}>${B.stages.map((n, i) => `<image x="${pl.x}" y="${pl.y}" width="${pl.w}" height="${pl.h}" preserveAspectRatio="none" decoding="sync" href="${IMG_BASE}${n}.webp?v=1" opacity="${i === st ? 1 : 0}"/>`).join('')}</g>
         <g class="hot" data-act="eye"><circle cx="${B.head[0]}" cy="${B.head[1]}" r="22" fill="#fff" opacity="0"/></g>
         ${g.eye ? `<circle cx="${B.head[0]}" cy="${B.head[1]}" r="18" fill="none" stroke="#f59e0b" stroke-width="1.6" opacity=".8"/>` : ''}`;
     }

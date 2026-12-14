@@ -602,8 +602,8 @@
       s += bottle(160, 320, { act: 'saline', title: 'ACID SALINE', sub: 'pH 2.5, diluent', cap: '#0ea5e9', kind: 'hdpe', liq: '#dbeafe', level: 0.75, w: 52, h: 92, ts: 6, ss: 5 });
       s += `<g class="hot" data-act="pipette" filter="url(#sh2)"><rect x="258" y="300" width="10" height="126" rx="4" fill="url(#glass)" stroke="#94a3b8"/><ellipse cx="263" cy="340" rx="14" ry="22" fill="url(#glass)" stroke="#94a3b8"/>
         <rect x="257" y="288" width="12" height="14" rx="3" fill="#475569"/><g id="pipLiq"></g></g>${lbl(263, 444, '1 mL pipette', { c: '#cbd5e1', s: 9 })}`;
-      s += `<g class="hot" data-act="flask" filter="url(#sh)"><path d="M336 316 L352 316 L352 350 L384 420 Q388 428 378 428 L310 428 Q300 428 304 420 L336 350 Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/>
-        <g id="flaskLiq"></g><line x1="318" y1="398" x2="370" y2="398" stroke="#0f766e" stroke-width="1.4"/>${lbl(382, 400, '10', { s: 7, c: '#0f766e', a: 'start' })}
+      s += `<g class="hot" data-act="flask" filter="url(#sh)"><clipPath id="vfClip"><path d="M338 316 L350 316 L350 374 Q376 380 376 404 Q376 428 344 428 Q312 428 312 404 Q312 380 338 374 Z"/></clipPath><g id="flaskLiq" clip-path="url(#vfClip)"></g>
+        <path d="M338 316 L350 316 L350 374 Q376 380 376 404 Q376 428 344 428 Q312 428 312 404 Q312 380 338 374 Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2"/><line x1="335" y1="340" x2="353" y2="340" stroke="#0f766e" stroke-width="1.6"/>${lbl(357, 342, '10 mL mark', { s: 6.5, c: '#5eead4', a: 'start' })}
         <rect x="332" y="306" width="24" height="12" rx="3" fill="#475569"/><g id="flaskTag"></g></g>${lbl(344, 444, 'Volumetric flask, 10 mL', { c: '#cbd5e1', s: 9 })}`;
       s += bottle(440, 320, { act: 'test', title: 'TEST PREP', sub: 'potency unknown', cap: '#f59e0b', kind: 'amber', liq: '#fef3c7', level: 0.7, w: 52, h: 92, ts: 6, ss: 5 });
       s += bottle(540, 320, { act: 'gluc', title: 'GLUCOSE', sub: '25% w/v, rescue', cap: '#16a34a', kind: 'hdpe', liq: '#bbf7d0', level: 0.85, w: 56, h: 92, ts: 6, ss: 5 });
@@ -622,8 +622,8 @@
       const d = S.dil;
       $('pipLiq').innerHTML = d.pipetted > 0 && !d.made ? `<ellipse cx="263" cy="${344 - d.pipetted * 8}" rx="11" ry="${6 + d.pipetted * 10}" fill="#bae6fd" opacity=".9"/>` : '';
       const lv = d.made ? 1 : d.pipetted > 0 ? 0.12 : 0;
-      $('flaskLiq').innerHTML = lv ? `<path d="M${336 - 0} ${428 - 78 * lv} L352 ${428 - 78 * lv} L384 420 Q388 428 378 428 L310 428 Q300 428 304 420 Z" fill="${d.mixed ? '#7dd3fc' : '#bae6fd'}" opacity=".85"/>` : '';
-      $('flaskTag').innerHTML = d.labelled ? `<g>${tag(344, 372, `${WORK_IU} IU/mL`, '#0369a1')}</g>` : '';
+      $('flaskLiq').innerHTML = lv ? `<rect x="300" y="${lv >= 1 ? 340 : 428 - 10}" width="90" height="${lv >= 1 ? 90 : 12}" fill="${d.mixed ? '#7dd3fc' : '#bae6fd'}" opacity=".85"/>` : '';   // made up to the mark on the neck
+      $('flaskTag').innerHTML = d.labelled ? `<g>${tag(344, 406, `${WORK_IU} IU/mL`, '#0369a1')}</g>` : '';
       $('rescueG').innerHTML = S.glucose.drawn
         ? syringeArt(620, 470, { len: 110, cap: RESCUE_ML, fill: RESCUE_ML, liq: '#bbf7d0', label: `glucose 25% ${RESCUE_ML} mL` }) + tag(700, 500, 'RESCUE READY', '#16a34a')
         : `<g class="hot" data-act="gluc">${syringeArt(620, 470, { len: 110, cap: RESCUE_ML, fill: 0, liq: '#bbf7d0' })}${tag(700, 500, 'draw the rescue glucose', '#b91c1c')}</g>`;
@@ -663,6 +663,21 @@
   <script>
     // the acrylic restraining box, photographed; the plate is 1050 x 600 in its own units
     const RB_PW = 1050, RB_PH = 600;
+    // the same acrylic box drawn empty (the photograph has a rabbit in it), in the photograph's own units
+    const RB_EMPTY = `<g>
+      <path d="M200 150 L280 98 L905 98 L860 150 Z" fill="#e2e8f0" fill-opacity=".14" stroke="#cbd5e1" stroke-width="5"/>
+      <path d="M860 150 L905 98 L905 470 L860 525 Z" fill="#e2e8f0" fill-opacity=".1" stroke="#cbd5e1" stroke-width="5"/>
+      <rect x="200" y="150" width="660" height="375" fill="#e2e8f0" fill-opacity=".1" stroke="#e2e8f0" stroke-width="6"/>
+      <rect x="214" y="164" width="14" height="350" fill="#fff" opacity=".35"/>
+      <path d="M215 525 L880 525 L905 470" fill="none" stroke="#94a3b8" stroke-width="4"/>
+      <rect x="190" y="525" width="690" height="26" rx="4" fill="#cbd5e1" fill-opacity=".35" stroke="#e2e8f0" stroke-width="3"/>
+      ${[230, 840].map(x => `<rect x="${x}" y="551" width="34" height="34" rx="4" fill="#94a3b8"/>`).join('')}
+      ${[330, 545, 820].map(x => `<rect x="${x}" y="140" width="22" height="395" rx="4" fill="#94a3b8" stroke="#64748b" stroke-width="2"/><circle cx="${x + 11}" cy="200" r="7" fill="#475569"/><circle cx="${x + 11}" cy="470" r="7" fill="#475569"/>`).join('')}
+      <rect x="250" y="190" width="40" height="300" rx="6" fill="#cbd5e1" fill-opacity=".5" stroke="#94a3b8" stroke-width="3"/>
+      <circle cx="270" cy="330" r="62" fill="none" stroke="#64748b" stroke-width="16"/><circle cx="270" cy="330" r="46" fill="#0f172a" fill-opacity=".25" stroke="#cbd5e1" stroke-width="4"/>
+      <rect x="392" y="60" width="16" height="70" rx="4" fill="#94a3b8"/><rect x="384" y="52" width="32" height="14" rx="3" fill="#64748b"/>
+      ${Array.from({ length: 8 }, (_, i) => `<circle cx="${700 + (i % 4) * 36}" cy="${180 + Math.floor(i / 4) * 34}" r="7" fill="#cbd5e1" opacity=".8"/>`).join('')}
+    </g>`;
     function restrainerArt(x, y, w, o = {}) {
       const h = Math.round(w * RB_PH / RB_PW), k = w / RB_PW;
       const vein = `<path d="M293 152 C310 128 321 110 332 92" fill="none" stroke="#fb7185" stroke-width="${o.warm ? 7 : 4}" opacity="${o.warm ? 0.98 : 0.6}"/>`;
@@ -670,7 +685,7 @@
       return `<g transform="translate(${x} ${y})">
         <ellipse cx="${w * 0.53}" cy="${h - 2}" rx="${w * 0.4}" ry="10" fill="url(#contactShadow)"/>
         <svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${RB_PW} ${RB_PH}">
-          <image href="../assets/img/apparatus/rabbit-restrainer-cut.webp" width="${RB_PW}" height="${RB_PH}" preserveAspectRatio="none"/>
+          ${o.empty ? RB_EMPTY : `<image href="../assets/img/apparatus/rabbit-restrainer-cut.webp" width="${RB_PW}" height="${RB_PH}" preserveAspectRatio="none"/>`}
           ${o.empty ? '' : vein + prick}
           ${o.empty ? '' : `<g class="hot" data-act="${o.act || 'prick'}"><circle cx="310" cy="124" r="48" fill="#fff" opacity="0"/></g>`}
           ${o.warm ? '<ellipse cx="310" cy="124" rx="66" ry="54" fill="#fb923c" opacity=".16"/>' : ''}

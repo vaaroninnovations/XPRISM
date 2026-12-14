@@ -103,12 +103,16 @@
     </defs>`;
     function bathHist() { const b = S.bath; return b.ag / (b.L + BATH_FILM); }
     function bathAtr() { const b = S.bath; return b.atr / (b.L + BATH_FILM); }
+    // the antagonist at the receptors lags the bath: it needs minutes of contact to equilibrate (t½ ≈ 2.8 min on,
+    // slower off), so a dose given straight after the blocker goes in is not yet fully antagonised
+    const shiftOf = x => IB.cfg.shift ? IB.cfg.shift(x) : (x > 5 ? 1 + (x - 5) * 0.08 : 1);   // dose ratio at blocker level x
+    function tisAtr() { const v = S.tis.atrEq; return v === undefined ? bathAtr() : v; }
     function fracResp() {
       const c = bathHist(); if (c <= 0) return 0;
       // a module may give its own antagonist: cfg.shift(blocker concentration) is the dose ratio.
       // The default is the module 14 bench, where atropine blocks H1 only weakly and at high concentration.
       const e0 = IB.cfg.ec50For ? IB.cfg.ec50For(S.bath.agSrc) : IB.cfg.ec50;
-      const ec = e0 * (IB.cfg.shift ? IB.cfg.shift(bathAtr()) : (bathAtr() > 5 ? 1 + (bathAtr() - 5) * 0.08 : 1));
+      const ec = e0 * shiftOf(tisAtr());
       return Math.pow(c, IB.cfg.hill) / (Math.pow(c, IB.cfg.hill) + Math.pow(ec, IB.cfg.hill));
     }
     function tempF(T) { if (T <= 22) return 0.12; if (T < 32) return 0.12 + 0.88 * Math.pow((T - 22) / 10, 1.4); if (T <= 38) return 1; return Math.max(0.25, 1 - (T - 38) * 0.2); }
@@ -130,6 +134,7 @@
       const target = H.on ? H.set : ROOM_T;
       H.T += (target - H.T) * (1 - Math.exp(-dt / (H.on ? 210 : 900)));
       if (!m.lowered) { T.h = 0; return; }
+      { const ba = bathAtr(), eq = T.atrEq || 0; T.atrEq = eq + (ba - eq) * (1 - Math.exp(-dt / (ba >= eq ? 240 : 480))); }
       const f = fracResp();
       // fade during exposure; recovery debt after wash-out (tachyphylaxis if the cycle is too short)
       T.Sd += (0.2 * f - T.Sd) * (1 - Math.exp(-dt / 90));
@@ -150,13 +155,13 @@
       T.h += (Ht - T.h) * (1 - Math.exp(-dt / tau));
       // spontaneous activity: pendular movements + cholinergic spasms (myenteric plexus) unless atropinised
       // cfg.spasmF scales them: a tissue with no myenteric plexus of its own gets none
-      if (T.spT > 40 && bathAtr() < 0.05 && Math.random() < dt / 70) { T.spT = 0; T.spA = rnd(4, 11) * (H.T > 34 ? 1.2 : 0.8) * C('spasmF', 1); }
+      if (T.spT > 40 && tisAtr() < 0.05 && Math.random() < dt / 70) { T.spT = 0; T.spA = rnd(4, 11) * (H.T > 34 ? 1.2 : 0.8) * C('spasmF', 1); }
       T.spT += dt;
     }
     function spontAmp() {
       const m = S.mount, q = pssQuality(), H = S.heat.T, eqT = m.at === null ? 0 : S.t - m.at;
       // cfg.spontBlock lets a module say which of its antagonists actually quiets the rhythm
-      const blkF = IB.cfg.spontBlock ? IB.cfg.spontBlock(bathAtr()) : (bathAtr() >= 0.05 ? 0.35 : 1.1);
+      const blkF = IB.cfg.spontBlock ? IB.cfg.spontBlock(tisAtr()) : (tisAtr() >= 0.05 ? 0.35 : 1.1);
       let A = C('spontF', 1) * blkF * q.spont * (S.gp.seg === 'proximal' ? 1.8 : 1) * (S.gp.pieceFlags.includes('unflushed') ? (S.gp.flushed ? 1.3 : 1.7) : 1) * (S.gp.pieceFlags.includes('mesentery left') ? 1.3 : 1);
       A *= H < 30 ? 0.4 : H < 34 ? 0.8 : H <= 37.5 ? 1.2 : 1.5;
       if (eqT < 1800) A *= 1 + (1 - eqT / 1800) * 0.8;
@@ -335,10 +340,11 @@
       s += `${labStandBase(430, 522, 52, 8)}<rect x="451" y="200" width="8" height="324" fill="url(#steel)"/>
             ${labBoss(445, 232, 20, 26)}
             <g class="hot" data-act="lvl:-1"><path d="M470 228 l8 -9 l8 9 z" fill="#f59e0b"/></g><g class="hot" data-act="lvl:1"><path d="M470 262 l8 9 l8 -9 z" fill="#f59e0b"/></g>
-            ${lbl(478, 284, 'level', { s: 7.5, c: '#e2e8f0' })}
-            <g class="hot" data-act="lever"><g id="leverG"></g></g>`;
+            ${lbl(478, 284, 'level', { s: 7.5, c: '#e2e8f0' })}`;
       // kymograph
       s += labKymograph() + lbl(815, 546, 'Kymograph', { s: 9, c: '#cbd5e1' });
+      // lever after the drum: its long arm crosses the drum and the writing point sits on the paper
+      s += `<g class="hot" data-act="lever"><g id="leverG"></g></g>`;
       // rack: histamine tubes and the unknown
       s += `<g filter="url(#sh)"><rect x="560" y="402" width="124" height="9" fill="#e5e7eb" stroke="#9ca3af"/><rect x="560" y="440" width="124" height="9" fill="#e5e7eb" stroke="#9ca3af"/><rect x="562" y="411" width="4" height="29" fill="#9ca3af"/><rect x="562" y="449" width="4" height="81" fill="url(#steel)"/><rect x="678" y="411" width="4" height="29" fill="#9ca3af"/><rect x="678" y="449" width="4" height="81" fill="url(#steel)"/></g>`;
       s += IB.cfg.tubes.map((t, i) => smallTube(t.k, 578 + i * 26, 330)).join('');
@@ -352,7 +358,8 @@
         ${lbl(530, 498, 'Tuberculin syringe 1 mL', { s: 7.5, c: '#e2e8f0' })}
       </g>`;
       // stopwatch
-      s += `<g filter="url(#sh)"><rect x="608" y="456" width="74" height="70" rx="10" fill="#1f2937" stroke="#000"/><rect x="615" y="464" width="60" height="24" rx="3" fill="url(#lcd)"/>
+      // scaled to stand between the rack legs (x 566..678), clear of the syringe plunger (x <= 603)
+      s += `<g filter="url(#sh)" transform="translate(606 460) scale(.86) translate(-608 -456)"><rect x="608" y="456" width="74" height="70" rx="10" fill="#1f2937" stroke="#000"/><rect x="615" y="464" width="60" height="24" rx="3" fill="url(#lcd)"/>
         <text id="swatch" x="670" y="482" font-size="15" text-anchor="end" fill="#1f2d14" font-family="DSEG7, JetBrains Mono, monospace">00:00</text>
         <g class="hot" data-act="watch:ss"><rect x="615" y="494" width="28" height="16" rx="3" fill="#16a34a"/>${lbl(629, 505, 'ST/SP', { s: 6.5, c: '#fff' })}</g>
         <g class="hot" data-act="watch:rs"><rect x="647" y="494" width="28" height="16" rx="3" fill="#6b7280"/>${lbl(661, 505, 'RESET', { s: 6.5, c: '#fff' })}</g>
@@ -390,7 +397,7 @@
       }
       else if (a === 'speed') { const i = SPEEDS_K.findIndex(s => s.k === k.speed); k.speed = SPEEDS_K[(i + 1) % 3].k; beep('tick'); say(`Drum speed set to ${SPEEDS_K.find(s => s.k === k.speed).label.replace(/\s+/g, ' ')}${k.speed === 'fast' ? ': far too fast; each response would use a whole drum.' : ' (suitable: run the drum only while a dose is acting).'}`, k.speed === 'fast'); }
       else if (a === 'switch') {
-        if (!k.speed) { say('Select a drum speed first (gear lever).', true); return; }
+        if (!k.speed) { say('Select a drum speed first (speed knob on the kymograph).', true); return; }
         k.run = !k.run; beep(k.run ? 'ok' : 'low'); say(k.run ? 'Drum running.' : 'Drum stopped.');
         if (k.run && !k.paper) say('The drum is running but there is no smoked paper on it: nothing will be recorded.', true);
       }
@@ -473,6 +480,7 @@
         else if (iv > 330) r.flags.push(`gap ${fmtMS(iv)}`);
       }
       if (!S.equil.done) r.flags.push('not equilibrated');
+      { const ba = bathAtr(), te = tisAtr(), dr = shiftOf(te) / shiftOf(ba); if (dr < 0.85 || dr > 1.15) r.flags.push(ba > te ? 'antagonist not equilibrated' : 'antagonist still washing out'); }
       if (!S.kymo.run) r.flags.push('drum stopped');
       if (S.heat.T < 31 || S.heat.T > 38.5) r.flags.push(`${fx(S.heat.T, 1)} °C`);
       T.noise = 1 + gauss() * 0.025;
@@ -540,7 +548,7 @@
       lv += `<circle cx="${PIV[0]}" cy="${PIV[1]}" r="7" fill="url(#brass)" stroke="#78350f"/><circle cx="${PIV[0]}" cy="${PIV[1]}" r="2" fill="#111827"/>`;
       lv += `<circle cx="${penX}" cy="${penY}" r="4.5" fill="#fbbf24" opacity=".28"/><path d="M${penX - 1} ${penY - 2} l${m.contact ? 9 : 7} 2 l${m.contact ? -9 : -7} 2 z" fill="#fbbf24"/>`;
       if (m.load) { const lx = PIV[0] + 30 * Math.cos(phi), ly = PIV[1] + 30 * Math.sin(phi); lv += `<rect x="${lx - 6}" y="${ly + 2}" width="12" height="${{ 0.25: 5, 0.5: 7, 1: 10, 2: 14 }[m.load]}" rx="2" fill="url(#brass)"/><text x="${lx}" y="${ly + 26}" font-size="7" text-anchor="middle" fill="#fde68a">${m.load} g</text>`; }
-      $('leverG').innerHTML = lv + `<rect x="${PIV[0] - SHORT - 8}" y="${PIV[1] - 16}" width="${SHORT + LONG}" height="32" fill="#fff" opacity="0"/>`;
+      $('leverG').innerHTML = lv + `<rect x="${PIV[0] - SHORT - 8}" y="${PIV[1] - 16}" width="${700 - (PIV[0] - SHORT - 8)}" height="32" fill="#fff" opacity="0"/>`;
       let tg = '';
       const L0 = 92, shorten = m.lever ? Math.max(0, hp) * 0.22 : 0;
       if (m.hook) {
@@ -563,9 +571,7 @@
       $('paperBg').setAttribute('fill', k.paper ? 'url(#smokedDrum)' : '#f5f5f4'); $('paperBg').setAttribute('opacity', k.paper || k.glazed ? 1 : 0);
       $('paperSmoke').setAttribute('opacity', k.paper ? 1 : 0);
       const sp = SPEEDS_K.findIndex(s => s.k === k.speed);
-      $('gearLever').setAttribute('x2', sp < 0 ? 730 : 730 + [-12, 0, 12][sp]); $('gearLever').setAttribute('y2', sp < 0 ? 494 : 492);
-      $('gearTxt').textContent = k.speed ? ['SLOW', 'MED', 'FAST'][sp] : 'NEUTRAL';
-      $('swKnob').setAttribute('x', k.run ? 904 : 880); $('swKnob').setAttribute('fill', k.run ? '#16a34a' : '#b91c1c');
+      labKymoPanel(sp, !!k.run, SPEEDS_K.map(s => s.mm.toFixed(2) + ' mm/s'));
       labDrumTick(!!(k.run && k.speed), !!(k.run && !k.speed), k.x * DMM * 2.2);
       labFlowTick('flowIn', b.inlet && r.vol > 0, dtR);
       labFlowTick('flowOut', b.drain && b.L > 0, dtR, 80);
@@ -573,11 +579,10 @@
       LabMicro.tick(dtR, { surface: { after: 'bub', x0: BX, x1: BX + BW, y, wet: b.L > 0.2, air: m.lowered ? S.air : 0 }, reservoir: { id: 'resLiq', on: b.inlet && r.vol > 0 }, waste: { id: 'wasteLiq', on: b.drain && b.L > 0 }, needle: { id: 'airNeedle', rate: S.air }, jacket: { id: 'jacW', on: !!(S.heat && S.heat.on) }, lamp: { id: 'thLed', on: LabMicro.warming(S.heat) } });
       labFlowTick('flowJ1', H.on, dtR, 34);
       labFlowTick('flowJ2', H.on, dtR, 34);
-      $('swTxt').textContent = k.run ? 'ON' : 'OFF'; $('swTxt').setAttribute('x', k.run ? 888 : 914); $('swTxt').setAttribute('fill', k.run ? '#86efac' : '#fca5a5');
       const baseY = PIV[1] + base;
       if (k.paper) {
-        const pts = []; const X0 = PENX - 2;
-        for (let i = S.trace.length - 1; i >= 0; i--) { const [x, h] = S.trace[i]; const X = X0 - (k.x - x) * DMM * 2.2; pts.push(`${X.toFixed(1)},${(baseY - h * DMM).toFixed(1)}`); if (X < 700) break; }
+        const pts = []; const X0 = PENX - 2, arcIn = h => LONG * (1 - Math.cos(Math.asin(clamp(base - h * DMM, -LONG * 0.9, LONG * 0.9) / LONG)));
+        for (let i = S.trace.length - 1; i >= 0; i--) { const [x, h] = S.trace[i]; const X = X0 - arcIn(h) - (k.x - x) * DMM * 2.2; pts.push(`${X.toFixed(1)},${(baseY - h * DMM).toFixed(1)}`); if (X < 700) break; }
         $('drumTrace').setAttribute('points', pts.join(' '));
         $('drumMarks').innerHTML = S.marks.filter(mk => (k.x - mk.x) * DMM * 2.2 < 180).map(mk => { const X = X0 - (k.x - mk.x) * DMM * 2.2; return `<line x1="${X}" x2="${X}" y1="${baseY + 8}" y2="${baseY + 18}" stroke="#e5e5e5"/><text x="${X}" y="${baseY + 30}" font-size="10" fill="#e5e5e5" text-anchor="middle" font-family="JetBrains Mono">${mk.n}</text>`; }).join('');
       } else { $('drumTrace').setAttribute('points', ''); $('drumMarks').innerHTML = ''; }
@@ -697,7 +702,7 @@
             <div class="row">Level <button class="xb-btn sec" onclick="ibAct('lvl',-1)">▲</button><button class="xb-btn sec" onclick="ibAct('lvl',1)">▼</button> <span class="mono">${m.level === 0 ? 'horizontal ✓' : (m.level > 0 ? 'tilted down ' : 'tilted up ') + Math.abs(m.level)}</span></div>
             <div class="row">Writing point <select class="xb-in" style="width:auto" onchange="S.mount.contact=+this.value;say('Writing point: '+CONTACTS[this.value]+'.');IB.redraw();refreshChecklist()">${CONTACTS.map((c2, i) => `<option value="${i}" ${m.contact === i ? 'selected' : ''}>${c2}</option>`).join('')}</select></div>`;
         } else if (S.bsyr.held && S.bsyr.vol > 0) h = `<b>Syringe: ${S.bsyr.vol.toFixed(2)} mL</b> of ${IB.srcName(S.bsyr.src)}<p style="color:#64748b">Click the bath to inject.</p><div class="row"><button class="xb-btn sec" onclick="ibDiscard()">Discard contents</button></div>`;
-        else h = `<p style="color:#64748b">Click any part of the apparatus to use it: circulator, taps, reservoir, air pump +/−, drum (paper), gear lever, switch, lever, holder, syringe, tubes, stopwatch.</p><div class="row"><button class="xb-btn sec" onclick="S.sel={kind:'heat'};renderCtx()">Circulator</button><button class="xb-btn sec" onclick="S.sel={kind:'lever'};renderCtx()">Lever settings</button><button class="xb-btn sec" onclick="S.sel={kind:'res'};renderCtx()">Reservoir</button></div>`;
+        else h = `<p style="color:#64748b">Click any part of the apparatus to use it: circulator, taps, reservoir, air pump +/−, drum (paper), speed knob, power switch, lever, holder, syringe, tubes, stopwatch.</p><div class="row"><button class="xb-btn sec" onclick="S.sel={kind:'heat'};renderCtx()">Circulator</button><button class="xb-btn sec" onclick="S.sel={kind:'lever'};renderCtx()">Lever settings</button><button class="xb-btn sec" onclick="S.sel={kind:'res'};renderCtx()">Reservoir</button></div>`;
         h += `<div id="live" style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0"></div>`;
       return h;
     };
@@ -708,7 +713,7 @@
       { g: 'Assembly', st: IB.cfg.station, t: () => `Warm the jacket to ${TLO()}–${THI()} °C`, done: () => S.heat.on && S.heat.set >= TLO() && S.heat.set <= THI() && Math.abs(S.heat.T - S.heat.set) < 0.6, how: () => `Switch on the thermostatic circulator and set it between ${TLO()} and ${THI()} °C. Wait until the bath reading reaches the set point.`, tg: () => S.heat.on ? ['heat:u', 'heat:d'] : ['heat:p'] },
       { g: 'Assembly', st: IB.cfg.station, t: 'Fill the bath to 20 mL', done: () => S.bath.L >= 18.5 || S.mount.lowered, how: 'Open the inlet tap (drain closed) and close it when the meniscus reaches the 20 mL mark.', tg: () => ['inlet'] },
       { g: 'Assembly', st: IB.cfg.station, t: 'Aerate gently (rate 1–2)', done: () => S.air >= 1 && S.air <= 2, how: 'Use + on the air pump until a steady stream of fine bubbles rises from the holder.', tg: () => ['air:1', 'air:-1'] },
-      { g: 'Assembly', st: IB.cfg.station, t: 'Smoked paper, slow drum speed', done: () => S.kymo.paper && (S.kymo.speed === 'slow' || S.kymo.speed === 'med'), how: 'Click the drum twice (wrap glazed paper, then smoke it). Set the gear lever to SLOW (or MED).', tg: () => [S.kymo.paper ? 'speed' : 'paper'] },
+      { g: 'Assembly', st: IB.cfg.station, t: 'Smoked paper, slow drum speed', done: () => S.kymo.paper && (S.kymo.speed === 'slow' || S.kymo.speed === 'med'), how: 'Click the drum twice (wrap glazed paper, then smoke it). Turn the kymograph speed knob to SLOW (or MED).', tg: () => [S.kymo.paper ? 'speed' : 'paper'] },
       { g: 'Assembly', st: IB.cfg.station, t: () => `${TIS().charAt(0).toUpperCase() + TIS().slice(1)} tied to holder & immersed`, done: () => S.mount.lowered, how: 'Pick the piece from the dish, tie its lower thread to the hook of the holder, then lower the holder into the bath.', tg: () => [S.mount.held || S.mount.hook ? 'holder' : 'dish3'] },
       { g: 'Assembly', st: IB.cfg.station, t: 'Upper thread tied to the lever', done: () => S.mount.lever, how: 'Click the lever to tie the upper thread to its short arm, keeping the thread vertical.', tg: () => ['lever'] },
       { g: 'Assembly', st: IB.cfg.station, t: () => `${LOAD()} g load, lever level, light contact`, done: () => S.mount.load === LOAD() && S.mount.level === 0 && S.mount.contact === 1, how: () => `Open the lever settings: load ${LOAD()} g, adjust the screw (▲▼) until the lever is horizontal, and set the writing point to a light touch.`, tg: () => ['lever', 'lvl:-1', 'lvl:1'] },

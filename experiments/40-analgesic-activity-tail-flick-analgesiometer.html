@@ -1484,6 +1484,8 @@
       s += notice(20, 16, 300, 'DOSING — ' + CFG.Sps.toUpperCase(), [[`Volume (mL) = body wt (kg) × ${CFG.volKg.sc} mL/kg ${CFG.sp === 'rat' ? '(inj.)' : ''}`], CFG.sp === 'rat' ? ['Oral (gavage) volume = 10 mL/kg'] : ['Same volume per kg for every route'], ['s.c.: tent the loose skin, 26 G needle'], ['i.p.: lower right quadrant, head down'], ['p.o.: gavage needle along the palate'], ['Note the clock time of each dose!', '#b91c1c', 700]], -0.4);
       s += groupCages(10, 300, 200, 124, 6);
       s += handlingArea(CFG.sp === 'rat' ? 545 : 560, 300);
+      // the syringe and the gavage needle hang on a wall-mounted instrument board, not in mid-air
+      s += `<g filter="url(#sh2)"><rect x="648" y="100" width="344" height="138" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.2"/><rect x="654" y="106" width="332" height="126" rx="5" fill="#0f172a" opacity=".55"/>${[664, 976].map(x => `<circle cx="${x}" cy="112" r="2.4" fill="#94a3b8"/><circle cx="${x}" cy="186" r="2.4" fill="#94a3b8"/>`).join('')}<rect x="684" y="151" width="296" height="4" rx="2" fill="url(#steelH)"/><rect x="684" y="226" width="296" height="4" rx="2" fill="url(#steelH)"/></g>`;
       s += syringeSVG(690, 140);
       s += `<g class="hot" data-act="gavage" filter="url(#sh2)"><path d="M700 210 L780 210 Q792 210 794 218" stroke="#d1d5db" stroke-width="3" fill="none"/><circle cx="795" cy="221" r="4.5" fill="#e5e7eb" stroke="#6b7280"/><rect x="690" y="205" width="12" height="10" fill="#9ca3af"/></g>${lbl(745, 236, S.dose.tool === 'gavage' ? 'needle in use: click to swap back' : 'oral gavage needle (click to fit)', { s: 9, c: '#e2e8f0' })}`;
       s += `<g filter="url(#sh2)"><rect x="690" y="404" width="296" height="16" rx="4" fill="url(#steelH)"/></g>`;

@@ -1074,7 +1074,7 @@
           <rect x="${x - 8}" y="240" width="16" height="12" rx="2" fill="#e2e8f0" stroke="#94a3b8"/><line x1="${x - 6}" x2="${x + 6}" y1="290" y2="290" stroke="#fde68a" stroke-width="1.5"/>
           ${lbl(x, 406, fv + ' mL', { s: 9, w: 800, c: '#0f172a' })}<g id="flTag${d.k}"></g></g>${lbl(x, 450, 'Flask: ' + d.abbr, { c: '#cbd5e1', s: 9 })}`;
       });
-      s += `<g transform="translate(700 20)" filter="url(#sh)"><rect width="290" height="${70 + defs.length * 36}" fill="#fffdf6"/>${lbl(145, 22, 'DOSE CALCULATION', { s: 11, w: 800, c: '#0a1f44' })}
+      s += `<g transform="translate(596 20)" filter="url(#sh)"><rect width="290" height="${112 + defs.length * 18}" fill="#fffdf6"/>${lbl(145, 22, 'DOSE CALCULATION', { s: 11, w: 800, c: '#0a1f44' })}
         ${lbl(12, 42, `Injection volume: ${CFG.vkg} mL/kg i.p. for every solution`, { s: 8.8, a: 'start', c: '#13294f', w: 700 })}
         ${defs.map((d, i) => lbl(12, 60 + i * 18, `${d.name} ${d.mgkg} mg/kg` + (d.premade ? ' (coded; supplied)' : ` → ${d.flaskMl} mL flask`), { s: 8.8, a: 'start', c: '#13294f' })).join('')}
         ${lbl(12, 62 + defs.length * 18, 'Conc. (mg/mL) = dose (mg/kg) ÷ volume (mL/kg)', { s: 8.8, a: 'start', c: '#b91c1c', w: 700 })}

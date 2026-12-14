@@ -347,10 +347,6 @@
           <ellipse cx="330" cy="352" rx="24" ry="4.5" fill="url(#castIron)" stroke="#475569" stroke-width="0.8"/>
           <rect x="325.5" y="300" width="9" height="52" fill="url(#steelVert)"/>
           <rect x="319" y="291" width="22" height="13" rx="3" fill="url(#castIron)" stroke="#475569" stroke-width="0.8" filter="url(#shSmall)"/>
-          <line id="lever" stroke="url(#steelHoriz)" stroke-width="3" stroke-linecap="round" filter="url(#shSmall)"/>
-          <circle id="pivot" cx="330" cy="300" r="6.5" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
-          <circle cx="330" cy="300" r="2.5" fill="#3b2003"/>
-          <circle id="counterW" r="7" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
           <text x="150" y="330" font-size="7.5" font-weight="800" fill="#94a3b8">STARLING HEART LEVER</text>
 
           <!-- ============ SYRINGE (INJECTION INTO THE CANNULA) ============ -->
@@ -362,47 +358,34 @@
             <line x1="204" y1="190" x2="204" y2="230" stroke="#cbd5e1" stroke-width="1.6"/>
           </g>
 
-          <!-- ============ KYMOGRAPH ============ -->
-          <g id="kymographBase" filter="url(#sh)">
-            <rect x="680" y="328" width="270" height="36" rx="5" fill="url(#castIron)" stroke="#475569" stroke-width="1.2"/>
-            <rect x="765" y="336" width="100" height="22" rx="3" fill="url(#brass)" stroke="#78350f" stroke-width="0.8"/>
-            <text x="815" y="345" text-anchor="middle" font-size="6.2" font-weight="800" fill="#3b2003" letter-spacing="0.5">SHERRINGTON KYMOGRAPH</text>
-            <text x="815" y="353" text-anchor="middle" font-size="5" font-weight="700" fill="#583101">C.F. PALMER (LONDON) LTD.</text>
-            <rect x="696" y="335" width="46" height="23" rx="3" fill="#090d14" stroke="#334155" stroke-width="0.8"/>
-            <line x1="719" y1="352" x2="710" y2="340" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-            <text x="719" y="354" font-size="5" font-weight="700" fill="#94a3b8" text-anchor="middle">GEAR</text>
-            <rect x="888" y="335" width="46" height="23" rx="3" fill="#090d14" stroke="#334155" stroke-width="0.8"/>
-            <circle cx="911" cy="346" r="4.5" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.8"/>
-            <text x="911" y="354" font-size="5" font-weight="700" fill="#cbd5e1" text-anchor="middle">MOTOR</text>
-          </g>
-          <rect x="810" y="18" width="10" height="315" fill="url(#steelVert)"/>
-          <rect x="794" y="14" width="42" height="12" rx="3" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-          <g id="kymographDrumAssembly">
-            <ellipse cx="815" cy="34" rx="125" ry="9" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-            <rect x="690" y="34" width="250" height="294" fill="url(#kymoPaper)" filter="url(#sh)"/>
-            <ellipse cx="815" cy="328" rx="125" ry="9" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-            <g clip-path="url(#drumClip)">
-              <g id="drumStripes"></g>
-              <polyline id="drumTrace" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <g id="drumMarks"></g>
-            </g>
-            <rect x="690" y="34" width="250" height="294" fill="none" stroke="#1e293b" stroke-opacity="0.35" stroke-width="1.5"/>
-            <g transform="translate(850, 42)">
-              <rect x="0" y="0" width="84" height="20" rx="4" fill="#090d14" stroke="#334155" stroke-width="1" filter="url(#shSmall)"/>
-              <circle id="drumLed" cx="10" cy="10" r="3.5" fill="#22c55e" filter="url(#glowGreen)"/>
-              <text id="drumLabel" x="20" y="13.5" font-size="7.5" font-weight="700" fill="#4ade80" font-family="JetBrains Mono">RUNNING</text>
-            </g>
+          <!-- ============ KYMOGRAPH (shared digital kymograph, lab-bench.js) ============ -->
+          ${labKymograph({ x0: 715, x1: 915, top: 60, bot: 262, by: 270, stem: 30 })}
+          <g>
+            <!-- lever drawn after the drum: its long arm crosses the drum and the writing point sits on the paper -->
+            <line id="lever" stroke="url(#steelHoriz)" stroke-width="3" stroke-linecap="round" filter="url(#shSmall)"/>
+            <circle id="pivot" cx="330" cy="300" r="6.5" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
+            <circle cx="330" cy="300" r="2.5" fill="#3b2003"/>
+            <circle id="counterW" r="7" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
             <circle id="penTip" r="3.2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1" filter="url(#shSmall)"/>
           </g>
         `;
         // squared chart paper on the drum: the verticals travel with the record, the rulings do not
+        // white chart paper wrapped on the drum, motor on at the slow speed
+        $('paperBg').setAttribute('fill', 'url(#kymoPaper)'); $('paperBg').setAttribute('opacity', 1);
+        labKymoPanel(0, true);
         const st = $('drumStripes');
-        for (let i = 0; i < 16; i++) el('rect', { x: 680 + i * 20, y: 34, width: 0.8, height: 294, fill: '#64748b', opacity: .34 }, st);
-        for (let i = 0; i <= 15; i++) el('rect', { x: 660, y: 34 + i * 20, width: 330, height: 0.8, fill: '#64748b', opacity: .24 }, st);
+        for (let i = 0; i < 16; i++) el('rect', { x: 680 + i * 20, y: 60, width: 0.8, height: 205, fill: '#64748b', opacity: .34 }, st);
+        for (let i = 0; i <= 10; i++) el('rect', { x: 660, y: 60 + i * 20, width: 330, height: 0.8, fill: '#64748b', opacity: .24 }, st);
         this.drawScene(0);
       },
 
-      penAt(h) { return [815, 250 - h * 2.6]; },
+      // Rigid lever pivoted at (330, 300); at rest the writing point touches the drum at (815, 220).
+      // The beat raises the point by h * 2.6 px and it swings on its arc, so x shifts slightly.
+      penAt(h) {
+        const P = [330, 300], L = Math.hypot(815 - P[0], 220 - P[1]);
+        const y = Math.max(64, 220 - h * 2.6);
+        return [P[0] + Math.sqrt(L * L - (y - P[1]) ** 2), y];
+      },
 
       // The heart is a photograph of the real cannulated preparation, clipped to its own
       // outline so none of the background shows. It is drawn once; the beat is a transform
@@ -477,15 +460,15 @@
         // the drum window: the pen is at x = 815 and older record lies to its left
         const pts = []; const sx = 1.6;
         for (let i = this.trace.length - 1; i >= 0; i--) {
-          const [x, hh] = this.trace[i], X = 815 - (this.x - x) * sx;
-          pts.push(`${X.toFixed(1)},${(250 - hh * 2.6).toFixed(1)}`);
+          const [x, hh] = this.trace[i], [hx, hy] = this.penAt(hh), X = hx - (this.x - x) * sx;
+          pts.push(`${X.toFixed(1)},${hy.toFixed(1)}`);
           if (X < 680) break;
         }
         $('drumTrace').setAttribute('points', pts.join(' '));
         $('drumMarks').innerHTML =
-          this.marks.filter(mk => this.x - mk.xd < 90).map(mk => { const X = 815 - (this.x - mk.xd) * sx; return `<line x1="${X}" x2="${X}" y1="268" y2="278" stroke="#b91c1c" stroke-width="1.2"/><text x="${X}" y="290" font-size="9" fill="#991b1b" text-anchor="middle" font-family="JetBrains Mono">${mk.label}</text>`; }).join('') +
-          this.mods.filter(mk => this.x - mk.x < 90).map(mk => { const X = 815 - (this.x - mk.x) * sx; return `<line x1="${X}" x2="${X}" y1="60" y2="300" stroke="#6d28d9" stroke-dasharray="4 3"/>`; }).join('');
-        $('drumStripes').setAttribute('transform', `translate(${-((this.x * sx) % 20)} 0)`);
+          this.marks.filter(mk => this.x - mk.xd < 90).map(mk => { const X = 815 - (this.x - mk.xd) * sx; return `<line x1="${X}" x2="${X}" y1="238" y2="248" stroke="#b91c1c" stroke-width="1.2"/><text x="${X}" y="259" font-size="9" fill="#991b1b" text-anchor="middle" font-family="JetBrains Mono">${mk.label}</text>`; }).join('') +
+          this.mods.filter(mk => this.x - mk.x < 90).map(mk => { const X = 815 - (this.x - mk.x) * sx; return `<line x1="${X}" x2="${X}" y1="62" y2="262" stroke="#6d28d9" stroke-dasharray="4 3"/>`; }).join('');
+        labDrumTick(true, false, this.x * sx);
       },
 
       drawStrip() {
