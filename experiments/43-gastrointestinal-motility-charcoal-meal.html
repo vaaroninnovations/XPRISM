@@ -1146,7 +1146,7 @@
       $('handG').innerHTML = hm ? `<g transform="translate(92 448) scale(1.6)">${mouseSide({ id: hm.id, tagc: tagCol(hm) })}</g>` : '';
       const sy = S.syr, col = s => s === 'meal' ? '#111827' : s ? '#dbeafe' : '';
       $('syrG').innerHTML = `${syringeArt(680, 478, { act: 'feed', cap: 1, fill: sy.feed.vol, needle: 'feed', col: col(sy.feed.src), len: 110 })}${lbl(760, 500, `1 mL syringe + 20 G feeding needle${sy.feed.vol ? ' • ' + fx(sy.feed.vol, 2) + ' mL' : ''}`, { s: 7.5, c: '#0f172a' })}
-        ${syringeArt(680, 520, { act: 'tub', cap: 1, fill: sy.tub.vol, needle: '26G', col: col(sy.tub.src), len: 110 })}${lbl(760, 537, `1 mL tuberculin + 26 G needle${sy.tub.vol ? ' • ' + fx(sy.tub.vol, 2) + ' mL' : ''}`, { s: 7.5, c: '#0f172a' })}
+        ${syringeArt(680, 513, { act: 'tub', cap: 1, fill: sy.tub.vol, needle: '26G', col: col(sy.tub.src), len: 110 })}${lbl(760, 530, `1 mL tuberculin + 26 G needle${sy.tub.vol ? ' • ' + fx(sy.tub.vol, 2) + ' mL' : ''}`, { s: 7.5, c: '#0f172a' })}
         ${S.syrSel ? `<rect x="634" y="${S.syrSel === 'feed' ? 464 : 506}" width="${S.syrSel === 'feed' ? 260 : 236}" height="26" rx="5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>` : ''}`;
       let b = bottle(366, 340, { act: 'b:sal', title: '0.9% NaCl', sub: 'vehicle', cap: '#16a34a', kind: 'glass', liq: 'url(#liquid)', level: .7, w: 50, h: 84, ts: 6.2 });
       ['atr', 'met'].forEach((k, i) => { const F = S.sol[k]; if (F.labelled) b += bottle(424 + i * 58, 340, { act: 'b:' + k, title: k === 'atr' ? 'ATROPINE' : 'METOCLOPR.', sub: fx(F.conc, 2) + ' mg/mL', cap: k === 'atr' ? '#b91c1c' : '#0f766e', kind: 'glass', liq: 'url(#liquid)', level: F.left / 10, w: 50, h: 84, ts: 5.2 }); });
@@ -1276,7 +1276,7 @@
         <g clip-path="url(#lensClip)"><rect x="${LENS.x - LENS.r}" y="${LENS.y - LENS.r}" width="${2 * LENS.r}" height="${2 * LENS.r}" fill="#a9c6d6"/>
           <g transform="translate(${LENS.x} ${LENS.y}) scale(${z}) translate(${-cx} ${-LENS.cy})">${rulerMarkup(true)}${pm ? gutMarkup(pm) : ''}<line x1="${cx}" x2="${cx}" y1="440" y2="${RULY + 34}" stroke="#ef4444" stroke-width=".25"/></g>
           <ellipse cx="${LENS.x - 40}" cy="${LENS.y - 50}" rx="40" ry="18" fill="#fff" opacity=".18"/></g>
-        <circle cx="${LENS.x}" cy="${LENS.y}" r="${LENS.r + 3}" fill="none" stroke="url(#steel)" stroke-width="7"/>${lbl(LENS.x, LENS.y + LENS.r + 20, 'Hand lens ×5 over the hairline', { c: '#cbd5e1', s: 9 })}`;
+        <circle cx="${LENS.x}" cy="${LENS.y}" r="${LENS.r + 3}" fill="none" stroke="url(#steel)" stroke-width="7"/>${lbl(LENS.x - LENS.r - 10, LENS.y + LENS.r - 6, 'Hand lens ×5 over the hairline', { a: 'end',  c: '#cbd5e1', s: 9 })}`;
     }
     function act4(a, arg) {
       const tm = S.tray === null ? null : S.mice[S.tray];

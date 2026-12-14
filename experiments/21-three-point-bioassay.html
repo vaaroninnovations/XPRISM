@@ -1501,10 +1501,11 @@
       s += `${labStandBase(430, 522, 52, 8)}<rect x="451" y="200" width="8" height="324" fill="url(#steel)"/>
             ${labBoss(445, 232, 20, 26)}
             <g class="hot" data-act="lvl:-1"><path d="M470 228 l8 -9 l8 9 z" fill="#f59e0b"/></g><g class="hot" data-act="lvl:1"><path d="M470 262 l8 9 l8 -9 z" fill="#f59e0b"/></g>
-            ${lbl(478, 284, 'level', { s: 8, c: '#f1f5f9' })}
-            <g class="hot" data-act="lever"><g id="leverG"></g></g>`;
+            ${lbl(478, 284, 'level', { s: 8, c: '#f1f5f9' })}`;
       // kymograph
       s += labKymograph() + lbl(815, 546, 'Kymograph', { s: 9, c: '#cbd5e1' });
+      // lever after the drum: its long arm crosses the drum and the writing point sits on the paper
+      s += `<g class="hot" data-act="lever"><g id="leverG"></g></g>`;
       // rack: tube 1, tube 2 (standard) and the unknown
       s += `<g filter="url(#sh)"><rect x="556" y="402" width="128" height="9" fill="#e5e7eb" stroke="#9ca3af"/><rect x="556" y="440" width="128" height="9" fill="#e5e7eb" stroke="#9ca3af"/><rect x="558" y="411" width="4" height="29" fill="#9ca3af"/><rect x="558" y="449" width="4" height="81" fill="url(#steel)"/><rect x="678" y="411" width="4" height="29" fill="#9ca3af"/><rect x="678" y="449" width="4" height="81" fill="url(#steel)"/></g>`;
       s += smallTube('T1', 578, 330) + smallTube('T2', 608, 330);
@@ -1564,7 +1565,7 @@
       }
       else if (a === 'speed') { const i = SPEEDS_K.findIndex(s => s.k === k.speed); k.speed = SPEEDS_K[(i + 1) % 3].k; beep('tick'); say(`Drum speed set to ${SPEEDS_K.find(s => s.k === k.speed).label.replace(/\s+/g, ' ')}${k.speed === 'slow' ? ' (correct: the drum runs only during each contact).' : ': too fast, the paper will run out before the assay is finished.'}`, k.speed !== 'slow'); }
       else if (a === 'switch') {
-        if (!k.speed) { say('Select a drum speed first (gear lever).', true); return; }
+        if (!k.speed) { say('Select a drum speed first (speed knob on the kymograph).', true); return; }
         k.run = !k.run; beep(k.run ? 'ok' : 'low'); say(k.run ? 'Drum running.' : 'Drum stopped.');
         if (k.run && !k.paper) say('The drum is running but there is no smoked paper on it: nothing will be recorded.', true);
       }
@@ -1723,7 +1724,7 @@
       lv += `<circle cx="${PIV[0]}" cy="${PIV[1]}" r="7" fill="url(#brass)" stroke="#78350f"/><circle cx="${PIV[0]}" cy="${PIV[1]}" r="2" fill="#111827"/>`;
       lv += `<circle cx="${penX}" cy="${penY}" r="4.5" fill="#fbbf24" opacity=".28"/><path d="M${penX - 1} ${penY - 2} l${m.contact ? 9 : 7} 2 l${m.contact ? -9 : -7} 2 z" fill="#fbbf24"/>`;
       if (m.load) { const lx = PIV[0] + 30 * Math.cos(phi), ly = PIV[1] + 30 * Math.sin(phi); lv += `<rect x="${lx - 6}" y="${ly + 2}" width="12" height="${m.load === 2 ? 14 : m.load === 1 ? 10 : 7}" rx="2" fill="url(#brass)"/><text x="${lx}" y="${ly + 26}" font-size="8" text-anchor="middle" fill="#fde68a" font-weight="700">${m.load} g</text>`; }
-      $('leverG').innerHTML = lv + `<rect x="${PIV[0] - SHORT - 8}" y="${PIV[1] - 16}" width="${SHORT + LONG}" height="32" fill="#fff" opacity="0"/>`;
+      $('leverG').innerHTML = lv + `<rect x="${PIV[0] - SHORT - 8}" y="${PIV[1] - 16}" width="${700 - (PIV[0] - SHORT - 8)}" height="32" fill="#fff" opacity="0"/>`;
       // ileum segment & threads
       let tg = '';
       const L0 = 64, shorten = m.lever ? hp * 0.22 : 0;
@@ -1750,19 +1751,16 @@
       $('paperBg').setAttribute('fill', k.paper ? 'url(#smokedDrum)' : '#f5f5f4'); $('paperBg').setAttribute('opacity', k.paper || k.glazed ? 1 : 0);
       $('paperSmoke').setAttribute('opacity', k.paper ? 1 : 0);
       const sp = SPEEDS_K.findIndex(s => s.k === k.speed);
-      $('gearLever').setAttribute('x2', sp < 0 ? 730 : 730 + [-12, 0, 12][sp]); $('gearLever').setAttribute('y2', sp < 0 ? 494 : 492);
-      $('gearTxt').textContent = k.speed ? ['SLOW', 'MED', 'FAST'][sp] : 'NEUTRAL';
-      $('swKnob').setAttribute('x', k.run ? 904 : 880); $('swKnob').setAttribute('fill', k.run ? '#16a34a' : '#b91c1c');
+      labKymoPanel(sp, !!k.run, SPEEDS_K.map(s => s.mm.toFixed(2) + ' mm/s'));
       labDrumTick(!!(k.run && k.speed), !!(k.run && !k.speed), k.x * DMM * 2.2);
       labFlowTick('flowIn', b.inlet && r.vol > 0, dtR);
       labFlowTick('flowOut', b.drain && b.L > 0, dtR, 80);
       labFlowTick('flowAir', S.air > 0, dtR, 24 + S.air * 14);
       LabMicro.tick(dtR, { surface: { after: 'bub', x0: BX, x1: BX + BW, y, wet: b.L > 0.2, air: m.lowered ? S.air : 0 }, reservoir: { id: 'resLiq', on: b.inlet && r.vol > 0 }, waste: { id: 'wasteLiq', on: b.drain && b.L > 0 }, needle: { id: 'airNeedle', rate: S.air }, jacket: { id: 'jacketGlow', on: !!(S.heat && S.heat.on) }, lamp: { id: 'thLed', on: LabMicro.warming(S.heat) } });
-      $('swTxt').textContent = k.run ? 'ON' : 'OFF'; $('swTxt').setAttribute('x', k.run ? 888 : 914); $('swTxt').setAttribute('fill', k.run ? '#86efac' : '#fca5a5');
       const baseY = PIV[1] + base, DX = DMM * 4;
       if (k.paper) {
-        const pts = [], X0 = PENX - 2;
-        for (let i = S.trace.length - 1; i >= 0; i--) { const [x, h] = S.trace[i]; const X = X0 - (k.x - x) * DX; pts.push(`${X.toFixed(1)},${(baseY - h * DMM).toFixed(1)}`); if (X < 700) break; }
+        const pts = [], X0 = PENX - 2, arcIn = h => LONG * (1 - Math.cos(Math.asin(clamp(base - h * DMM, -LONG * 0.9, LONG * 0.9) / LONG)));
+        for (let i = S.trace.length - 1; i >= 0; i--) { const [x, h] = S.trace[i]; const X = X0 - arcIn(h) - (k.x - x) * DX; pts.push(`${X.toFixed(1)},${(baseY - h * DMM).toFixed(1)}`); if (X < 700) break; }
         $('drumTrace').setAttribute('points', pts.join(' '));
         $('drumMarks').innerHTML = S.marks.filter(mk => (k.x - mk.x) * DX < 180).map(mk => { const X = X0 - (k.x - mk.x) * DX; return `<line x1="${X}" x2="${X}" y1="${baseY + 8}" y2="${baseY + 18}" stroke="#e5e5e5"/><text x="${X}" y="${baseY + 30}" font-size="9" fill="#e5e5e5" text-anchor="middle" font-family="JetBrains Mono">${mk.code || mk.n}</text>`; }).join('');
       } else { $('drumTrace').setAttribute('points', ''); $('drumMarks').innerHTML = ''; }
@@ -1955,7 +1953,7 @@
             <div class="row">Level <button class="xb-btn sec" onclick="act3('lvl',-1)">▲</button><button class="xb-btn sec" onclick="act3('lvl',1)">▼</button> <span class="mono">${m.level === 0 ? 'horizontal ✓' : (m.level > 0 ? 'tilted down ' : 'tilted up ') + Math.abs(m.level)}</span></div>
             <div class="row">Writing point <select class="xb-in" style="width:auto" onchange="S.mount.contact=+this.value;say('Writing point: '+CONTACTS[this.value]+'.');drawDynamic(0);refreshChecklist()">${CONTACTS.map((c, i) => `<option value="${i}" ${m.contact === i ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`;
         } else if (S.syr.held && S.syr.vol > 0) h = `<b>Syringe: ${S.syr.vol.toFixed(2)} mL</b> of ${srcName(S.syr.src)}<p style="color:#64748b">Click the bath to inject.</p><div class="row"><button class="xb-btn sec" onclick="discardSyringe()">Discard contents</button></div>`;
-        else h = `<p style="color:#64748b">Click any part of the apparatus to use it: thermostat, taps, reservoir, air pump +/−, drum (paper), gear lever, switch, lever, holder, syringe, tubes, test vial, stopwatch.</p><div class="row"><button class="xb-btn sec" onclick="S.sel={kind:'lever'};renderCtx()">Lever settings</button><button class="xb-btn sec" onclick="S.sel={kind:'heat'};renderCtx()">Thermostat</button><button class="xb-btn sec" onclick="S.sel={kind:'res'};renderCtx()">Reservoir</button></div>`;
+        else h = `<p style="color:#64748b">Click any part of the apparatus to use it: thermostat, taps, reservoir, air pump +/−, drum (paper), speed knob, power switch, lever, holder, syringe, tubes, test vial, stopwatch.</p><div class="row"><button class="xb-btn sec" onclick="S.sel={kind:'lever'};renderCtx()">Lever settings</button><button class="xb-btn sec" onclick="S.sel={kind:'heat'};renderCtx()">Thermostat</button><button class="xb-btn sec" onclick="S.sel={kind:'res'};renderCtx()">Reservoir</button></div>`;
         h += `<div id="live" style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0"></div>`;
       }
       $('ctxTitle').textContent = t; c.innerHTML = h;
@@ -1998,7 +1996,7 @@
       { g: 'Assembly', st: 3, t: 'Fill the reservoir with Tyrode', done: () => S.res.vol > 0 || S.mount.lowered, how: 'Click the reservoir and fill it from the Tyrode flask.', tg: () => ['res'] },
       { g: 'Assembly', st: 3, t: 'Fill the bath to 20 mL', done: () => S.bath.L >= 18.5 || S.mount.lowered, how: 'Open the inlet tap (drain closed) and close it when the meniscus reaches the 20 mL mark.', tg: () => ['inlet'] },
       { g: 'Assembly', st: 3, t: 'Aerate gently (rate 1–2)', done: () => S.air >= 1 && S.air <= 2, how: 'Use + on the air pump until a steady stream of fine bubbles rises from the holder.', tg: () => ['air:1', 'air:-1'] },
-      { g: 'Assembly', st: 3, t: 'Smoked paper, slowest speed', done: () => S.kymo.paper && S.kymo.speed === 'slow', how: 'Click the drum twice (wrap glazed paper, then smoke it). Set the gear lever to SLOW.', tg: () => [S.kymo.paper ? 'speed' : 'paper'] },
+      { g: 'Assembly', st: 3, t: 'Smoked paper, slowest speed', done: () => S.kymo.paper && S.kymo.speed === 'slow', how: 'Click the drum twice (wrap glazed paper, then smoke it). Turn the kymograph speed knob to SLOW.', tg: () => [S.kymo.paper ? 'speed' : 'paper'] },
       { g: 'Assembly', st: 3, t: 'Ileum tied to holder & immersed', done: () => S.mount.lowered, how: 'Pick the segment from the dish, tie the lower thread to the hook of the holder, then lower the holder into the bath.', tg: () => [S.mount.held || S.mount.hook ? 'holder' : 'dish3'] },
       { g: 'Assembly', st: 3, t: 'Upper thread tied to the lever', done: () => S.mount.lever, how: 'Click the lever to tie the upper thread to its short arm, keeping the thread vertical.', tg: () => ['lever'] },
       { g: 'Assembly', st: 3, t: '0.5 g load, lever level, light contact', done: () => S.mount.load === 0.5 && S.mount.level === 0 && S.mount.contact === 1, how: 'Open the lever settings: load 0.5 g, adjust the screw (▲▼) until the lever is horizontal, and set the writing point to a light touch on the paper.', tg: () => ['lever', 'lvl:-1', 'lvl:1'] },

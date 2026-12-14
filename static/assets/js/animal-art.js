@@ -372,11 +372,25 @@
         <path d="M${P(L)}${Q}" fill="none" stroke="#7a5a5c" stroke-width=".8" stroke-linecap="round" opacity=".6"/></g>`;
   }
   // A round magnified view of one eye, centred on (x, y) in the caller's scene. c is the lid, as above.
-  function realRabbitEyeView(side, c, x, y, r, zoom = 4) {
-    const [ex, ey] = EYES[side].at, id = `rbLoupe${side < 0 ? 'L' : 'R'}`;
-    return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>
-        <g clip-path="url(#${id})"><g transform="translate(${x} ${y}) scale(${zoom}) translate(${-ex} ${-ey})">${sprite('rbBody')}${realRabbitLid(side, c, 'Z')}</g></g>
-        <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#334155" stroke-width="3"/>`;
+  function realRabbitEyeView(side, c, x, y, r) {
+    // drawn face-on, as the student sees it through the loupe: the photograph shows the eye side-on and
+    // too small to enlarge. An albino eye: pink-red iris, dark red pupil. c (0..1) closes the lids.
+    const id = `rbLoupe${side < 0 ? 'L' : 'R'}`, k = r / 112, E = (a, b) => `${f2(x + a * k)} ${f2(y + b * k)}`;
+    const open = 1 - Math.min(1, Math.max(0, c)), up = -58 + 62 * (1 - open), lo = 50 - 46 * (1 - open);
+    return `<defs><radialGradient id="${id}Fur" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#f4efeb"/><stop offset=".7" stop-color="#e7ded8"/><stop offset="1" stop-color="#cfc3bc"/></radialGradient>
+        <radialGradient id="${id}Iris" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#e2697c"/><stop offset=".6" stop-color="#b9364c"/><stop offset="1" stop-color="#6e1a2a"/></radialGradient>
+        <clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
+        <clipPath id="${id}Ap"><path d="M${E(-92, 0)} Q${E(0, up * 1.9)} ${E(92, 0)} Q${E(0, lo * 1.9)} ${E(-92, 0)}Z"/></clipPath></defs>
+      <g clip-path="url(#${id})"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}Fur)"/>
+        <ellipse cx="${x}" cy="${y}" rx="${96 * k}" ry="${70 * k}" fill="#c9b3ab" opacity=".55"/>
+        <g clip-path="url(#${id}Ap)"><ellipse cx="${x}" cy="${y}" rx="${92 * k}" ry="${64 * k}" fill="#5a1d29"/>
+          <circle cx="${x}" cy="${y}" r="${56 * k}" fill="url(#${id}Iris)"/>
+          ${Array.from({ length: 24 }, (_, n) => { const a = n * Math.PI / 12; return `<line x1="${f2(x + Math.cos(a) * 26 * k)}" y1="${f2(y + Math.sin(a) * 26 * k)}" x2="${f2(x + Math.cos(a) * 53 * k)}" y2="${f2(y + Math.sin(a) * 53 * k)}" stroke="#8f2438" stroke-width="${f2(1.2 * k)}" opacity=".45"/>`; }).join('')}
+          <circle cx="${x}" cy="${y}" r="${22 * k}" fill="#2f0510"/>
+          <ellipse cx="${x - 16 * k}" cy="${y - 18 * k}" rx="${10 * k}" ry="${6 * k}" fill="#fff" opacity=".75"/></g>
+        <path d="M${E(-92, 0)} Q${E(0, up * 1.9)} ${E(92, 0)}" fill="none" stroke="#7a5a5c" stroke-width="${f2(3 * k)}" opacity=".7"/>
+        <path d="M${E(-92, 0)} Q${E(0, lo * 1.9)} ${E(92, 0)}" fill="none" stroke="#9c7f7d" stroke-width="${f2(2 * k)}" opacity=".6"/></g>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#334155" stroke-width="3"/>`;
   }
   // A cut-out render with its studio shadow baked in pale. Multiplying makes that read as a shadow, but an SVG
   // blends only with its own content, so the caller must paint the bench behind this inside the same SVG.

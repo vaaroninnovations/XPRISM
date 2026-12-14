@@ -792,7 +792,7 @@
       $('subjBtns').innerHTML = METHODS[S.method].subjects.map(sb => `<button class="chip ${S.subj === sb.id ? 'on' : ''}" onclick="S.subj='${sb.id}';renderAll()">${sb.label}</button>`).join('');
     }
     const METHOD_HINT = {
-      A: 'Method A: instil the drugs in the left eyes (right eye = saline) and test the corneal reflex every 5 min.',
+      A: 'Method A: instil the drug in the left eye (right eye = saline) and test the corneal reflex every 5 min.',
       B: 'Method B: raise a 0.2 mL intradermal wheal at each site on the shaved back, then prick each wheal 6 times every 5 min. No skin twitch = anaesthesia.',
       C: 'Method C: inject the drug into the abdominal lymph sac of the pithed frog, then dip each foot in 0.1 N HCl and time the withdrawal (cut-off 10 s).'
     };

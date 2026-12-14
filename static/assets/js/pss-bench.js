@@ -126,7 +126,7 @@
       <g clip-path="url(#flClip)"><rect id="flLiq" x="580" y="432" width="220" height="0" fill="url(#liquid)"/><rect id="flCloud" x="580" y="432" width="220" height="0" fill="#f1f5f9" opacity="0"/></g>
       <path d="M676 130 L704 130 L704 300 Q790 318 790 380 Q790 432 690 432 Q590 432 590 380 Q590 318 676 300 Z" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="2.4"/>
       <rect x="672" y="118" width="36" height="14" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
-      <line x1="672" x2="708" y1="190" y2="190" stroke="#fde68a" stroke-width="1.6"/><text x="712" y="193" font-size="8" fill="#fde68a" font-weight="700">${VOL()} mL mark</text>
+      <line x1="672" x2="708" y1="190" y2="190" stroke="#fde68a" stroke-width="1.6"/>${STOCKS().length > 1 ? `<text x="668" y="193" font-size="8" fill="#fde68a" font-weight="700" text-anchor="end">${VOL()} mL mark</text>` : `<text x="712" y="193" font-size="8" fill="#fde68a" font-weight="700">${VOL()} mL mark</text>`}
       ${lbl(690, 404, VOL() + ' mL', { s: 11, w: 800, c: '#0f172a' })}${lbl(690, 416, 'Class A • 20 °C', { s: 7, c: '#1e293b', w: 600 })}
       <path d="M600 350 Q608 322 650 312" fill="none" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>
       <rect x="680" y="140" width="5" height="150" fill="#fff" opacity=".45"/>
@@ -142,9 +142,9 @@
     </g>${lbl(x + 19, y + 100, st.shelf || (st.name.charAt(0) + st.name.slice(1).toLowerCase() + ' stock'), { c: '#cbd5e1', s: 9 })}`;
     if (sts.length === 1) s += vial(sts[0], 0, 842, 352);
     else {
-      // a second shelf, clear of the flask, with one amber vial for each drug
-      s += `<rect x="700" y="180" width="300" height="11" fill="url(#steelH)" filter="url(#sh2)"/><rect x="708" y="191" width="6" height="24" fill="#6b7280"/><rect x="986" y="191" width="6" height="24" fill="#6b7280"/>`;
-      sts.forEach((st, i) => s += vial(st, i, 716 + i * 96, 96));
+      // a second shelf, clear of the flask neck (its mark label moves to the left of the neck), with one amber vial for each drug
+      s += `<rect x="722" y="180" width="278" height="11" fill="url(#steelH)" filter="url(#sh2)"/><rect x="730" y="191" width="6" height="24" fill="#6b7280"/><rect x="986" y="191" width="6" height="24" fill="#6b7280"/>`;
+      sts.forEach((st, i) => s += vial(st, i, 732 + i * 88, 96));
     }
     const ks = TKEYS();
     // the rack grows to the left as tubes are added, so it never runs off the bench

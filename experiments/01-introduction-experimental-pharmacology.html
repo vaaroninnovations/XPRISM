@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Exp 1: Introduction to Experimental Pharmacology • XPRISM</title>
-  <meta name="description" content="Introduction to experimental pharmacology: laboratory animals, common equipment, gentle handling and good laboratory habits.">
+  <meta name="description" content="Theory module: what experimental pharmacology is, test systems and laboratory animals, instruments, handling and dosing, experimental design, and ethics and the 3Rs, followed by a questionnaire.">
   <meta name="theme-color" content="#0a1f44">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
@@ -96,6 +96,51 @@
     .xb-ctx .mono { font-family: 'JetBrains Mono', monospace; }
     .xb-st button { padding: 6px 9px; }
     .seqcell { max-width: 150px; overflow-wrap: anywhere; font-size: 9.5px; text-align: left !important; }
+      /* ---------- theory reader ---------- */
+    .th-wrap { display: grid; grid-template-columns: 250px 1fr; height: 100%; min-height: 560px; }
+    .th-nav { background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .th-nav-h { font: 700 10px 'JetBrains Mono', monospace; letter-spacing: .08em; color: #64748b; margin: 0 6px 6px; }
+    .th-navbtn { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; padding: 8px 8px; border-radius: 8px; font-size: 12.5px; color: #334155; background: transparent; border: 1px solid transparent; cursor: pointer; line-height: 1.35; }
+    .th-navbtn:hover { background: #fff; border-color: #e2e8f0; }
+    .th-navbtn.on { background: #fff; border-color: #14b8a6; color: #0a1f44; font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+    .th-navbtn .n { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 10.5px 'JetBrains Mono', monospace; background: #e2e8f0; color: #475569; }
+    .th-navbtn.on .n { background: #14b8a6; color: #fff; }
+    .th-navbtn.read .n { background: #ccfbf1; color: #0f766e; }
+    .th-nav-last .th-navbtn { color: #7e13b5; font-weight: 600; }
+    .th-nav-last .th-navbtn .n { background: #f3e8ff; color: #7e13b5; }
+    .th-prog { margin-top: auto; padding: 10px 6px 0; font-size: 11px; color: #64748b; }
+    .th-prog .bar { height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; margin-top: 5px; }
+    .th-prog .bar i { display: block; height: 100%; background: #14b8a6; }
+    .th-body { padding: 24px 30px 28px; overflow-y: auto; max-height: calc(100vh - 190px); color: #1e293b; }
+    .th-body .kick { display: inline-block; padding: 3px 9px; border-radius: 5px; background: #f0fdfa; color: #115e59; font: 700 11px 'JetBrains Mono', monospace; margin-bottom: 8px; }
+    .th-body h2 { font-size: 21px; font-weight: 700; color: #0a1f44; margin: 0 0 6px; }
+    .th-body .lede { font-size: 14px; line-height: 1.65; color: #475569; margin: 0 0 18px; max-width: 760px; }
+    .th-body h3 { font-size: 14.5px; font-weight: 700; color: #0a1f44; margin: 20px 0 6px; }
+    .th-body p, .th-body li { font-size: 13.5px; line-height: 1.7; max-width: 780px; }
+    .th-body p { margin: 0 0 10px; }
+    .th-body ul, .th-body ol { margin: 0 0 12px 20px; }
+    .th-body ul { list-style: disc; } .th-body ol { list-style: decimal; }
+    .th-body li { margin: 2px 0; }
+    .th-body b { color: #0a1f44; }
+    .th-body table { border-collapse: collapse; width: 100%; max-width: 860px; margin: 6px 0 14px; font-size: 12.5px; }
+    .th-body th { text-align: left; background: #f1f5f9; color: #334155; font-weight: 600; padding: 7px 9px; border-bottom: 1px solid #cbd5e1; }
+    .th-body td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; line-height: 1.5; }
+    .th-body td.m { font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .th-body .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #78350f; margin: 10px 0 14px; max-width: 820px; line-height: 1.6; }
+    .th-body .eq { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 6px 0 12px; max-width: 820px; line-height: 1.7; }
+    .th-body .keys { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 12px 16px; margin: 20px 0 6px; max-width: 820px; }
+    .th-body .keys h4 { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #115e59; margin: 0 0 6px; }
+    .th-body .keys li { font-size: 13px; }
+    .th-body .see { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .th-body .see a { color: #0f766e; font-weight: 600; text-decoration: none; }
+    .th-body .see a:hover { text-decoration: underline; }
+    .th-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; max-width: 860px; }
+    .th-btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+    .th-btn:disabled { opacity: .4; cursor: default; }
+    .th-btn.pri { background: #0d9488; border-color: #0d9488; color: #fff; }
+    .th-btn.ws { background: #7e13b5; border-color: #7e13b5; color: #fff; }
+    @media (max-width: 820px) { .th-wrap { grid-template-columns: 1fr; } .th-nav { border-right: 0; border-bottom: 1px solid #e2e8f0; } .th-prog { display: none; } .th-body { max-height: none; padding: 18px; } }
+    @media print { .th-nav, .th-foot { display: none; } .th-body { max-height: none; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 overflow-x-hidden">
@@ -135,35 +180,34 @@
   <div id="subHeader" class="site-subheader bg-slate-800 text-white px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shadow shrink-0">
     <div class="text-sm font-semibold tracking-wide flex items-center space-x-2 min-w-0">
       <span class="text-teal-400 font-mono text-xs px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-500/40 shrink-0">MODULE 1</span>
-      <span>Examination 1: Introduction to Experimental Pharmacology: Animals, Equipment and Good Practice</span>
+      <span>Theory: Introduction to Experimental Pharmacology</span>
     </div>
     <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-lg border border-slate-700" role="tablist">
-      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Task Description</button>
-      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Worksheet</button>
+      <button id="tabTask" onclick="switchTab('task')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Theory</button>
+      <button id="tabExperiment" onclick="switchTab('experiment')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-teal-500 text-white shadow transition">Questionnaire / Worksheet</button>
       <button id="tabObservation" onclick="switchTab('observation')" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">Observation Sheet</button>
     </div>
   </div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 flex flex-col min-h-0">
 
-    <!-- TAB 1: TASK DESCRIPTION -->
-    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between overflow-y-auto">
-      <div class="max-w-5xl space-y-6">
-        <div class="border-b pb-4">
-          <div class="inline-block px-2.5 py-1 rounded bg-teal-50 text-teal-800 text-xs font-bold font-mono mb-2">OBJECTIVE</div>
-          <h2 class="text-xl font-bold text-slate-900">Introduction to Experimental Pharmacology</h2>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Before any practical, you need to know the common laboratory animals, what each instrument measures, and the habits that make results reliable and humane. Work through the four parts and check your answers.</p>
-        </div>
-        <div class="grid md:grid-cols-3 gap-4">
-          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2"><h3 class="text-sm font-bold text-sky-950">Animals</h3><p class="text-xs text-slate-600 leading-relaxed">Common strains include Swiss albino mice, Wistar rats, Dunkin-Hartley guinea pigs and New Zealand white rabbits. Each is chosen for its size, its physiology and how much is known about it.</p></div>
-          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-2"><h3 class="text-sm font-bold text-amber-950">Equipment</h3><p class="text-xs text-slate-600 leading-relaxed">Each instrument measures one kind of response. Choosing the right one depends on the drug effect you want to study.</p></div>
-          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2"><h3 class="text-sm font-bold text-emerald-950">Good practice</h3><p class="text-xs text-slate-600 leading-relaxed">Calm handling, random allocation, a control group and complete records reduce both animal distress and error.</p></div>
-        </div>
+    <!-- TAB 1: THEORY (read first; the worksheet comes last) -->
+    <div id="viewTask" class="hidden flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="th-wrap">
+        <nav class="th-nav" aria-label="Chapters">
+          <div class="th-nav-h">THEORY • 6 chapters</div>
+          <div id="thNav"></div>
+          <div class="th-nav-last">
+            <div class="th-nav-h" style="margin-top:14px">THEN</div>
+            <button class="th-navbtn" onclick="switchTab('experiment')"><span class="n">✎</span>Questionnaire / worksheet</button>
+          </div>
+          <div class="th-prog" id="thProg"></div>
+        </nav>
+        <article class="th-body" id="thBody"></article>
       </div>
-      <div class="pt-6 border-t flex justify-end mt-6"><button onclick="switchTab('experiment')" class="px-6 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">Go to Worksheet</button></div>
     </div>
 
-    <!-- TAB 2: WORKSHEET -->
+    <!-- TAB 2: QUESTIONNAIRE / WORKSHEET (after the theory) -->
     <div id="viewExperiment" class="xb-wrap">
       <div class="xb-main">
         <div class="xb-bar"><div class="xb-st" id="caseTabs" style="flex-wrap:wrap"></div></div>
@@ -543,10 +587,210 @@
 
   </script>
   <script>
+    // =====================================================================
+    // Module 1 is a theory module: six chapters to read, then the questionnaire / worksheet.
+    // =====================================================================
+    const mlink = (n, slug, t) => `<a href="${slug}.html">Module ${n}: ${t}</a>`;
+    const THEORY = [
+      {
+        nav: 'What is experimental pharmacology?',
+        title: 'What is experimental pharmacology?',
+        lede: 'Experimental pharmacology studies how drugs act on living systems under controlled conditions, so that a drug\'s activity, mechanism, potency and safety are known before it is given to people.',
+        html: `
+          <h3>Why we do it</h3>
+          <ul>
+            <li><b>Screening:</b> finding out whether a new compound has the activity we want, for example analgesic, anticonvulsant or anti-inflammatory activity.</li>
+            <li><b>Mechanism of action:</b> which receptor, enzyme or ion channel the drug acts on, often by blocking its effect with a known antagonist.</li>
+            <li><b>Bioassay:</b> estimating the potency of a preparation by comparing its effect with that of a standard preparation on a living tissue.</li>
+            <li><b>Dose–response:</b> how the size of the effect changes with the dose, which gives the potency (ED<sub>50</sub> or EC<sub>50</sub>) and the maximum effect (E<sub>max</sub>).</li>
+            <li><b>Safety and toxicity:</b> the doses at which harmful effects appear, and how wide the gap is between the effective dose and the toxic dose.</li>
+          </ul>
+          <h3>Where it fits in drug development</h3>
+          <p>A new medicine passes through <b>discovery</b> (finding a lead compound), then <b>preclinical studies</b> (pharmacology, pharmacokinetics and toxicology in cells, tissues and animals), and only then <b>clinical trials</b> in people (Phases I–III, with Phase IV surveillance after approval). Regulators, such as the CDSCO in India, need the preclinical data before the first trial in humans may begin.</p>
+          <h3>Words you will use in every practical</h3>
+          <table>
+            <tr><th>Term</th><th>Meaning</th></tr>
+            <tr><td><b>Agonist</b></td><td>A drug that binds a receptor and activates it, for example acetylcholine on muscarinic receptors.</td></tr>
+            <tr><td><b>Antagonist</b></td><td>A drug that binds a receptor without activating it and so blocks the agonist, for example atropine.</td></tr>
+            <tr><td><b>Affinity</b></td><td>How strongly a drug binds its receptor.</td></tr>
+            <tr><td><b>Efficacy</b></td><td>The largest effect a drug can produce (E<sub>max</sub>).</td></tr>
+            <tr><td><b>Potency</b></td><td>The dose or concentration needed for a given effect. The lower the ED<sub>50</sub> or EC<sub>50</sub>, the more potent the drug.</td></tr>
+            <tr><td><b>Therapeutic index</b></td><td>TD<sub>50</sub> ÷ ED<sub>50</sub> (or LD<sub>50</sub> ÷ ED<sub>50</sub> in animals). A larger index means a wider margin of safety.</td></tr>
+          </table>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>Experimental pharmacology answers four questions: does the drug work, how, how strongly, and how safely.</li>
+            <li>Preclinical studies must come before any study in humans.</li>
+            <li>Potency and efficacy are different things: a drug can be potent yet have a low maximum effect.</li>
+          </ul></div>`
+      },
+      {
+        nav: 'Test systems and laboratory animals',
+        title: 'Test systems and laboratory animals',
+        lede: 'A drug can be studied at several levels, from a whole animal down to a single enzyme. Each level answers some questions well and others poorly, so the choice depends on the question.',
+        html: `
+          <h3>Levels of study</h3>
+          <table>
+            <tr><th>Level</th><th>Example</th><th>Strength</th><th>Limitation</th></tr>
+            <tr><td><b>In vivo</b> (whole animal)</td><td>Carrageenan paw oedema in rats</td><td>Absorption, metabolism, reflexes and behaviour are all present</td><td>More variable, costlier, and raises ethical questions</td></tr>
+            <tr><td><b>Ex vivo / isolated organ</b></td><td>Guinea-pig ileum in an organ bath</td><td>The drug concentration is known exactly, and a full dose–response curve can be run on one tissue</td><td>No metabolism, no nervous or hormonal control</td></tr>
+            <tr><td><b>In vitro</b> (cells, enzymes)</td><td>MTT cell-viability assay, enzyme kinetics</td><td>Fast, can use human cells, and many compounds can be tested</td><td>Far removed from the whole organism</td></tr>
+            <tr><td><b>In silico</b> (computer)</td><td>Molecular docking, pharmacokinetic models</td><td>Cheap and quick, and uses no animals</td><td>Only as good as the model behind it</td></tr>
+          </table>
+          <h3>The common laboratory animals</h3>
+          <table>
+            <tr><th>Species (usual strain)</th><th>Typical weight</th><th>Used mainly for</th></tr>
+            <tr><td><b>Mouse</b> (Swiss albino)</td><td class="m">20–30 g</td><td>Behaviour (locomotor activity, anxiety, memory), analgesia, anticonvulsant screening, acute toxicity</td></tr>
+            <tr><td><b>Rat</b> (Wistar, Sprague-Dawley)</td><td class="m">150–250 g</td><td>Blood pressure, paw oedema, ulcers, diuresis, blood glucose; isolated ileum, uterus and anococcygeus</td></tr>
+            <tr><td><b>Guinea pig</b> (Dunkin-Hartley)</td><td class="m">400–600 g</td><td>Isolated ileum for histamine and acetylcholine, because its ileum is very sensitive to histamine; anaphylaxis</td></tr>
+            <tr><td><b>Rabbit</b> (New Zealand white)</td><td class="m">1.5–2.5 kg</td><td>Drugs on the eye (large eye, easy to observe), the pyrogen test, insulin assay, isolated jejunum</td></tr>
+            <tr><td><b>Frog</b></td><td class="m">—</td><td>Rectus abdominis for acetylcholine, the isolated heart, nerve-block studies</td></tr>
+          </table>
+          <p>A species is chosen because its physiology resembles the human response being studied, because a great deal is already known about it, and because it is the right size for the method. Inbred and outbred strains with a known background make results repeatable.</p>
+          <div class="note">In India, regulators and education councils have asked colleges to replace live animals in routine teaching with alternatives wherever possible. That is why these practicals are taught here as simulations.</div>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>In vivo studies show the whole picture; isolated organs and cells show the mechanism under tight control.</li>
+            <li>Remember the usual species, strain and weight for each practical.</li>
+            <li>The guinea-pig ileum is the classical tissue for histamine; the rabbit eye is the classical model for drugs on the pupil.</li>
+          </ul></div>
+          <p class="see">Read more: ${mlink(2, '02-laboratory-animals-in-pharmacology', 'Laboratory animals (3D atlas)')} • ${mlink(3, '03-salt-solutions-organ-bath-setup', 'Salt solutions and the organ bath')}</p>`
+      },
+      {
+        nav: 'Instruments and what they measure',
+        title: 'Instruments and what they measure',
+        lede: 'Each instrument turns one kind of drug effect into a number. Choosing the instrument therefore depends on the effect you expect the drug to have.',
+        html: `
+          <table>
+            <tr><th>Instrument</th><th>What it measures</th><th>Typical use</th><th>Module</th></tr>
+            <tr><td><b>Actophotometer</b></td><td>Locomotor activity, counted as interruptions of light beams</td><td>CNS stimulants and depressants</td><td class="m">31</td></tr>
+            <tr><td><b>Rota-rod</b></td><td>Motor coordination: how long the animal stays on a rotating rod</td><td>Skeletal muscle relaxants, sedatives</td><td class="m">32</td></tr>
+            <tr><td><b>Electroconvulsometer</b></td><td>Seizures after a brief electric stimulus (tonic hind-limb extension)</td><td>Anticonvulsants</td><td class="m">34</td></tr>
+            <tr><td><b>Elevated plus maze</b></td><td>Time spent in, and entries into, the open arms</td><td>Anxiolytics</td><td class="m">37</td></tr>
+            <tr><td><b>Eddy's hot plate</b></td><td>Time until paw licking or jumping on a heated plate (55 °C)</td><td>Centrally acting analgesics</td><td class="m">39</td></tr>
+            <tr><td><b>Tail-flick analgesiometer</b></td><td>Time until the tail moves away from radiant heat</td><td>Centrally acting analgesics</td><td class="m">40</td></tr>
+            <tr><td><b>Plethysmometer</b></td><td>Paw volume, by the fluid the paw displaces</td><td>Anti-inflammatory drugs</td><td class="m">42</td></tr>
+            <tr><td><b>Cook's pole climbing apparatus</b></td><td>Conditioned avoidance response in trained rats</td><td>Antipsychotics</td><td class="m">56</td></tr>
+            <tr><td><b>Organ bath with kymograph or transducer</b></td><td>Contraction or relaxation of an isolated tissue</td><td>Dose–response curves, bioassays, pA<sub>2</sub></td><td class="m">12–27</td></tr>
+          </table>
+          <h3>The organ bath in brief</h3>
+          <p>An isolated tissue hangs in a jacketed bath of warmed, aerated physiological salt solution (Tyrode, Ringer, Krebs or De Jalon, depending on the tissue). One end is fixed and the other is tied to a lever or transducer, which records each contraction on a rotating drum (kymograph) or a computer. Drugs are added to the bath in known volumes, left in contact for a set time and then washed out, so that the next dose starts from a steady baseline.</p>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>Match the instrument to the effect: activity, coordination, seizures, anxiety, pain or inflammation.</li>
+            <li>Hot plate and tail flick detect centrally acting analgesics; writhing (Module 41) also detects peripheral ones.</li>
+            <li>The organ bath gives full dose–response curves under exactly known drug concentrations.</li>
+          </ul></div>`
+      },
+      {
+        nav: 'Handling, routes and dose volumes',
+        title: 'Handling, routes and dose volumes',
+        lede: 'Calm, confident handling protects the animal and gives steadier results. Stress alone changes heart rate, blood glucose, body temperature and behaviour.',
+        html: `
+          <h3>Handling each species</h3>
+          <ul>
+            <li><b>Mouse:</b> lift by the base of the tail (never the tip) onto your hand or sleeve, then scruff the loose skin of the neck to restrain it. Lifting in a tunnel or cupped hands is even less stressful.</li>
+            <li><b>Rat:</b> hold gently around the shoulders and chest, with the other hand supporting the hindquarters.</li>
+            <li><b>Guinea pig:</b> one hand around the shoulders and the other under the hindquarters; it is heavy-bodied and must not be squeezed.</li>
+            <li><b>Rabbit:</b> grasp the scruff and always support the hindquarters. <b>Never lift by the ears.</b> A sudden kick from an unsupported rabbit can break its spine. Use a towel wrap or restraining box for procedures.</li>
+            <li><b>Frog:</b> handle with moist gloves; its skin is delicate and takes up water and chemicals.</li>
+          </ul>
+          <h3>Routes of administration</h3>
+          <table>
+            <tr><th>Route</th><th>Where</th><th>Notes</th></tr>
+            <tr><td><b>Oral (p.o.)</b></td><td>Into the stomach by gavage</td><td>Use a ball-tipped feeding needle passed along the palate; never force it</td></tr>
+            <tr><td><b>Intraperitoneal (i.p.)</b></td><td>Lower abdomen, to one side of the midline</td><td>Head tilted down so the gut falls away; quick absorption</td></tr>
+            <tr><td><b>Subcutaneous (s.c.)</b></td><td>Loose skin of the neck or flank</td><td>Slower absorption</td></tr>
+            <tr><td><b>Intravenous (i.v.)</b></td><td>Lateral tail vein (mouse, rat); marginal ear vein (rabbit)</td><td>Immediate effect; give slowly</td></tr>
+            <tr><td><b>Intramuscular (i.m.)</b></td><td>Thigh muscles</td><td>Very small volumes only in rodents</td></tr>
+          </table>
+          <h3>Good-practice dose volumes</h3>
+          <table>
+            <tr><th></th><th>p.o.</th><th>s.c.</th><th>i.p.</th><th>i.v. (bolus)</th><th>Needle</th></tr>
+            <tr><td><b>Mouse</b></td><td class="m">10 mL/kg</td><td class="m">10 mL/kg</td><td class="m">20 mL/kg</td><td class="m">5 mL/kg</td><td class="m">25–27 G</td></tr>
+            <tr><td><b>Rat</b></td><td class="m">10 mL/kg</td><td class="m">5 mL/kg</td><td class="m">10 mL/kg</td><td class="m">5 mL/kg</td><td class="m">23–25 G</td></tr>
+          </table>
+          <p style="font-size:12px;color:#64748b">Typical good-practice values (Diehl et al., 2001). Your approved protocol takes precedence.</p>
+          <h3>Working out the volume to give</h3>
+          <div class="eq">Volume (mL) = dose (mg/kg) × body weight (kg) ÷ concentration (mg/mL)</div>
+          <p><b>Example:</b> a 200 g rat is to receive 10 mg/kg from a 2 mg/mL solution. Volume = 10 × 0.200 ÷ 2 = <b>1.0 mL</b> (that is, 5 mL/kg). Always weigh the animal on the day of dosing.</p>
+          <h3>Identifying animals</h3>
+          <p>Each animal in a group must be told apart: picric acid marks on the fur for short studies, or ear tags and ear notches for longer ones. Record the mark against the animal's weight and group.</p>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>Never lift a mouse by the tip of its tail or a rabbit by its ears.</li>
+            <li>The route decides how fast and how completely a drug is absorbed.</li>
+            <li>Dose by body weight measured on the day; keep volumes within good-practice limits.</li>
+          </ul></div>
+          <p class="see">Read more: ${mlink(5, '05-dose-calculation-pharmacological-experiments', 'Dose calculation')} • ${mlink(28, '28-routes-of-drug-administration', 'Routes of drug administration')}</p>`
+      },
+      {
+        nav: 'Designing a trustworthy experiment',
+        title: 'Designing a trustworthy experiment',
+        lede: 'A result is only useful if another laboratory could repeat it and get the same answer. Good design removes bias and chance as explanations for what you see.',
+        html: `
+          <h3>Groups</h3>
+          <ul>
+            <li><b>Control (vehicle) group:</b> receives the solvent by the same route and handling, but no drug. It shows the effect of the procedure itself.</li>
+            <li><b>Standard (positive control) group:</b> receives a known active drug, for example diclofenac in paw oedema. It shows that the model is working on the day.</li>
+            <li><b>Test groups:</b> receive the test drug, usually at two or three doses so that a dose–response relationship can be seen.</li>
+          </ul>
+          <h3>Removing bias</h3>
+          <ul>
+            <li><b>Randomisation:</b> allocate animals to groups by a random method, not by which is easiest to catch.</li>
+            <li><b>Blinding:</b> where possible the observer should not know which treatment each animal received.</li>
+            <li><b>Acclimatisation:</b> let animals settle in the laboratory for several days before the study, and test at the same time of day, because many responses follow a daily rhythm.</li>
+            <li><b>Group size:</b> enough animals to detect a real effect (often six per group in teaching), but no more than needed.</li>
+          </ul>
+          <h3>Records and analysis</h3>
+          <p>Write down every weight, time, dose and reading as you go, in ink, and record any deviation or missing reading honestly. Results are usually expressed as <b>mean ± SEM</b>. Two groups are compared with Student's <i>t</i>-test; several dose groups against one control with <b>one-way ANOVA followed by Dunnett's test</b>. A difference is called significant when P &lt; 0.05.</p>
+          <p><b>Good Laboratory Practice (GLP)</b> asks for written standard operating procedures, calibrated equipment, original raw data and a clear record of who did what and when. The <b>ARRIVE guidelines</b> list what a published animal study must report.</p>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>Every study needs a vehicle control; a standard drug shows the model works.</li>
+            <li>Randomise, blind where you can, and acclimatise the animals.</li>
+            <li>Honest, complete records matter more than tidy ones.</li>
+          </ul></div>`
+      },
+      {
+        nav: 'Ethics and the 3Rs',
+        title: 'Ethics and the 3Rs',
+        lede: 'Animals may be used only when there is no suitable alternative, only in approved studies, and only in ways that keep pain and distress to the minimum.',
+        html: `
+          <h3>The 3Rs (Russell and Burch, 1959)</h3>
+          <table>
+            <tr><th>Principle</th><th>Meaning</th><th>Example</th></tr>
+            <tr><td><b>Replacement</b></td><td>Use methods that avoid live animals</td><td>Cell cultures, computer models, and simulations like this one for teaching</td></tr>
+            <tr><td><b>Reduction</b></td><td>Get the same information from fewer animals</td><td>Good statistical design; several doses on one isolated tissue</td></tr>
+            <tr><td><b>Refinement</b></td><td>Reduce pain and distress for the animals that are used</td><td>Anaesthesia and analgesia, gentle handling, humane endpoints, enriched housing</td></tr>
+          </table>
+          <h3>The rules in India</h3>
+          <ul>
+            <li>Animal experiments are governed by the <b>Prevention of Cruelty to Animals Act, 1960</b>, and the rules made under it.</li>
+            <li>The <b>CCSEA</b> (Committee for Control and Supervision of Experiments on Animals, formerly the CPCSEA) registers every institution that breeds or uses animals and sets the standards for their care.</li>
+            <li>Each registered institution has an <b>Institutional Animal Ethics Committee (IAEC)</b>, which must approve every protocol before it starts. The IAEC includes members from outside the institution, among them a CCSEA nominee.</li>
+            <li>Approved protocols state the species, numbers, procedures, <b>humane endpoints</b> (when an animal must be removed from the study) and the method of euthanasia.</li>
+          </ul>
+          <div class="keys"><h4>KEY POINTS</h4><ul>
+            <li>Replacement, Reduction, Refinement: apply all three to every study.</li>
+            <li>No animal study starts without IAEC approval.</li>
+            <li>A humane endpoint ends an animal's part in a study before suffering becomes severe.</li>
+          </ul></div>
+          <p class="see">Read more: ${mlink(7, '07-animal-ethics-iaec-protocol', 'Animal ethics and the IAEC protocol')}</p>`
+      }
+    ];
+    const TH = { cur: 0, read: new Set() };
+    function renderTheory() {
+      const c = THEORY[TH.cur], last = TH.cur === THEORY.length - 1;
+      TH.read.add(TH.cur);
+      $('thNav').innerHTML = THEORY.map((x, i) => `<button class="th-navbtn ${i === TH.cur ? 'on' : ''} ${TH.read.has(i) ? 'read' : ''}" onclick="goTheory(${i})"><span class="n">${TH.read.has(i) && i !== TH.cur ? '✓' : i + 1}</span>${x.nav}</button>`).join('');
+      const pct = Math.round(TH.read.size / THEORY.length * 100);
+      $('thProg').innerHTML = `${TH.read.size} of ${THEORY.length} chapters read<div class="bar"><i style="width:${pct}%"></i></div>`;
+      $('thBody').innerHTML = `<div class="kick">CHAPTER ${TH.cur + 1} OF ${THEORY.length}</div><h2>${c.title}</h2><p class="lede">${c.lede}</p>${c.html}
+        <div class="th-foot"><button class="th-btn" ${TH.cur ? '' : 'disabled'} onclick="goTheory(${TH.cur - 1})">← Previous</button>
+        ${last ? `<button class="th-btn ws" onclick="switchTab('experiment')">Go to the questionnaire / worksheet →</button>` : `<button class="th-btn pri" onclick="goTheory(${TH.cur + 1})">Next: ${THEORY[TH.cur + 1].nav} →</button>`}</div>`;
+      $('thBody').scrollTop = 0;
+    }
+    function goTheory(i) { TH.cur = Math.max(0, Math.min(THEORY.length - 1, i)); renderTheory(); }
     const SP = ['Swiss albino mouse', 'Wistar rat', 'Dunkin-Hartley guinea pig', 'New Zealand white rabbit', 'Frog'];
     const EQ = ['Actophotometer', 'Rota-rod', 'Electroconvulsometer', 'Tail-flick analgesiometer', "Eddy's hot plate", 'Plethysmometer', 'Organ bath', "Cook's pole climbing apparatus"];
     const CONFIG = {
-      start: 'Work through each part, then check your answers.',
+      start: 'Read the six theory chapters first, then answer each part here and check your answers.',
       good: 'Good work. You are ready to start the practicals.', review: 'Review the items outlined in red on the worksheet, then check again.',
       note: 'Weights and methods are typical teaching values. Always follow your approved protocol.',
       summary: [],
@@ -580,6 +824,21 @@
           { id: 'c', q: 'Why is a vehicle control group used?', options: ['To show the effect of the solvent and the procedure alone', 'To increase the dose', 'To replace the test group'], key: 'To show the effect of the solvent and the procedure alone' },
           { id: 'd', q: 'Before a study using animals begins, it needs:', options: ['Approval from the Institutional Animal Ethics Committee', 'Only the approval of the student', 'No approval if it is short'], key: 'Approval from the Institutional Animal Ethics Committee' },
           { id: 'e', q: 'A reading was missed for one animal. You should:', options: ['Record that it was missed', 'Estimate it from the others and say nothing', 'Copy the previous reading'], key: 'Record that it was missed', why: 'Records must be honest and complete.' }
+        ] },
+        { tab: 'Dosing', title: 'Part 5: routes and dose volumes', text: 'Work out each volume, then choose the right route or equipment. Volume (mL) = dose (mg/kg) × weight (kg) ÷ concentration (mg/mL).', fields: [
+          { id: 'a', type: 'number', unit: 'mL', q: 'A 200 g rat is to receive 10 mg/kg of a drug from a 2 mg/mL solution. Volume to inject:', key: 1, tol: 0.01, why: '10 mg/kg × 0.200 kg = 2 mg; 2 mg ÷ 2 mg/mL = 1.0 mL.' },
+          { id: 'b', type: 'number', unit: 'mL', q: 'A 25 g mouse is dosed i.p. at 10 mL/kg. Volume to inject:', key: 0.25, tol: 0.005, why: '10 mL/kg × 0.025 kg = 0.25 mL.' },
+          { id: 'c', q: 'An intravenous injection in a mouse or rat is usually given into:', options: ['The lateral tail vein', 'The marginal ear vein', 'The loose skin of the neck', 'The lower abdomen'], key: 'The lateral tail vein', why: 'The marginal ear vein is used in the rabbit.' },
+          { id: 'd', q: 'Oral dosing of a rat is done with:', options: ['A ball-tipped gavage (feeding) needle', 'A 26 G hypodermic needle', 'A dropper into the nostril'], key: 'A ball-tipped gavage (feeding) needle' },
+          { id: 'e', q: 'Which route gives the most immediate effect?', options: ['Intravenous', 'Subcutaneous', 'Oral', 'Intraperitoneal'], key: 'Intravenous' }
+        ] },
+        { tab: 'Ethics & design', title: 'Part 6: ethics, the 3Rs and study design', text: 'Choose the best answer.', fields: [
+          { id: 'a', q: 'Getting the same information from fewer animals by better statistical design is:', options: ['Replacement', 'Reduction', 'Refinement'], key: 'Reduction' },
+          { id: 'b', q: 'Teaching a practical with a computer simulation instead of live animals is:', options: ['Replacement', 'Reduction', 'Refinement'], key: 'Replacement' },
+          { id: 'c', q: 'Giving pain relief after surgery and using humane endpoints is:', options: ['Replacement', 'Reduction', 'Refinement'], key: 'Refinement' },
+          { id: 'd', q: 'In India, the body that registers institutions and supervises experiments on animals is:', options: ['CCSEA', 'CDSCO', 'ICMR', 'WHO'], key: 'CCSEA', why: 'The CCSEA (formerly CPCSEA) works under the Prevention of Cruelty to Animals Act, 1960.' },
+          { id: 'e', q: 'A known active drug given to one group shows that the model worked on the day. That group is the:', options: ['Standard (positive control) group', 'Vehicle control group', 'Test group'], key: 'Standard (positive control) group' },
+          { id: 'f', q: 'Several dose groups are compared with one control group. The usual analysis is:', options: ["One-way ANOVA followed by Dunnett's test", 'A paired t-test', 'A chi-square test'], key: "One-way ANOVA followed by Dunnett's test" }
         ] }
       ]
     };
@@ -591,7 +850,11 @@
       { q: 'The usual weight of a teaching-laboratory mouse is:', o: ['2–3 g', '20–30 g', '200–300 g', '2–3 kg'], a: 1 },
       { q: 'A rabbit must never be lifted by its:', o: ['Body', 'Hindquarters', 'Ears', 'Scruff with support'], a: 2 },
       { q: 'Random allocation mainly prevents:', o: ['Selection bias', 'Infection', 'Dehydration', 'Noise'], a: 0 },
-      { q: 'The purpose of a vehicle control is to:', o: ['Show the effect of the solvent and procedure alone', 'Increase the dose', 'Train the animals', 'Replace the standard drug'], a: 0 }
+      { q: 'The purpose of a vehicle control is to:', o: ['Show the effect of the solvent and procedure alone', 'Increase the dose', 'Train the animals', 'Replace the standard drug'], a: 0 },
+      { q: 'The three Rs stand for:', o: ['Replacement, Reduction, Refinement', 'Research, Reporting, Review', 'Randomise, Repeat, Record', 'Rest, Restrain, Release'], a: 0 },
+      { q: 'Before an animal study begins it must be approved by the:', o: ['Institutional Animal Ethics Committee', 'Drugs Controller', 'Head of the laboratory only', 'Animal supplier'], a: 0 },
+      { q: 'A drug with a lower ED50 than another is:', o: ['More potent', 'Less potent', 'More efficacious', 'Less toxic'], a: 0, e: 'Potency is about the dose needed; efficacy is about the maximum effect.' },
+      { q: 'Which preparation is the classical tissue for histamine?', o: ['Guinea-pig ileum', 'Frog rectus abdominis', 'Rat uterus', 'Rabbit eye'], a: 0 }
     ];
     // =====================================================================
     // XPRISM case worksheet: fictional cases, typed answers, marked on request.
@@ -644,7 +907,7 @@
       const t = totals();
       return { rows: [['Answers entered', `${t.done} / ${t.total}`], ['Answers correct', `${t.right} / ${t.total}`], ['Score', `${fx(t.total ? t.right / t.total * 100 : 0, 0)}%`], ...CONFIG.cases.map((c, i) => { const s = caseStats(i); return [c.tab, `${s.right} / ${s.total}`]; })], text: CONFIG.note };
     }
-    function init() { renderBench(); renderObservation(); showFeedback(CONFIG.start); }
+    function init() { renderTheory(); renderBench(); renderObservation(); showFeedback(CONFIG.start); }
   </script>
   <script src="../assets/js/viva.js"></script>
   <script src="../assets/js/bench-fit.js"></script>

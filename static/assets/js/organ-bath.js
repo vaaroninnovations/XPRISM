@@ -513,14 +513,6 @@
           <!-- Fulcrum Clamp on Stand -->
           <rect x="440" y="66" width="14" height="34" rx="3" fill="url(#castIron)" stroke="#475569" stroke-width="0.8" filter="url(#shSmall)"/>
           <rect x="444" y="60" width="6" height="6" rx="1.5" fill="url(#brass)"/>
-          <!-- Lever Arm -->
-          <line id="lever" stroke="url(#steelHoriz)" stroke-width="3" stroke-linecap="round" filter="url(#shSmall)"/>
-          <!-- Jewel Pivot Bearing Housing -->
-          <circle id="pivot" cx="447" cy="84" r="6.5" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
-          <circle cx="447" cy="84" r="2.5" fill="#3b2003"/>
-          <circle cx="446" cy="83" r="1.2" fill="#ffffff" opacity="0.7"/>
-          <!-- Knurled Brass Counterweight on Short Arm -->
-          <circle id="counterW" r="7" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
 
           <!-- ================= SYRINGE INJECTION ANIMATION ================= -->
           <g id="syringe" opacity="0" filter="url(#shSmall)">
@@ -536,59 +528,24 @@
             <line x1="386" y1="148" x2="386" y2="152" stroke="#94a3b8" stroke-width="0.8"/>
           </g>
 
-          <!-- ================= SHERRINGTON KYMOGRAPH (SMOKED PAPER DRUM) ================= -->
-          <!-- Heavy Cast-iron Base Casting (Palmer Pattern) -->
-          <g id="kymographBase" filter="url(#sh)">
-            <rect x="680" y="328" width="270" height="36" rx="5" fill="url(#castIron)" stroke="#475569" stroke-width="1.2"/>
-            <rect x="684" y="330" width="262" height="3" fill="#ffffff" opacity="0.15"/>
-            <!-- Palmer Brass Engraved Maker's Plate -->
-            <rect x="765" y="336" width="100" height="22" rx="3" fill="url(#brass)" stroke="#78350f" stroke-width="0.8"/>
-            <text x="815" y="345" text-anchor="middle" font-size="6.2" font-weight="800" fill="#3b2003" letter-spacing="0.5">SHERRINGTON KYMOGRAPH</text>
-            <text x="815" y="353" text-anchor="middle" font-size="5" font-weight="700" fill="#583101">C.F. PALMER (LONDON) LTD.</text>
-            <!-- Mechanical Speed Gear Lever Gate -->
-            <rect x="696" y="335" width="46" height="23" rx="3" fill="#090d14" stroke="#334155" stroke-width="0.8"/>
-            <line x1="719" y1="352" x2="710" y2="340" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="710" cy="340" r="3" fill="url(#brass)"/>
-            <text x="719" y="354" font-size="5" font-weight="700" fill="#94a3b8" text-anchor="middle">GEAR</text>
-            <!-- Main Power Toggle Switch -->
-            <rect x="888" y="335" width="46" height="23" rx="3" fill="#090d14" stroke="#334155" stroke-width="0.8"/>
-            <circle cx="911" cy="346" r="4.5" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.8"/>
-            <text x="911" y="354" font-size="5" font-weight="700" fill="#cbd5e1" text-anchor="middle">MOTOR</text>
-          </g>
-
-          <!-- Polished Drive Spindle & Top Lock Nut -->
-          <rect x="810" y="18" width="10" height="315" fill="url(#steelVert)"/>
-          <rect x="794" y="14" width="42" height="12" rx="3" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-
-          <!-- 3D Smoked Paper Recording Cylinder -->
-          <g id="kymographDrumAssembly">
-            <!-- Brass Top Rim -->
-            <ellipse cx="815" cy="34" rx="125" ry="9" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-            <!-- Matte Smoked Carbon Surface -->
-            <rect x="690" y="34" width="250" height="294" fill="url(#smokedDrum)" filter="url(#sh)"/>
-            <!-- Brass Bottom Rim -->
-            <ellipse cx="815" cy="328" rx="125" ry="9" fill="url(#brassHoriz)" stroke="#78350f" stroke-width="0.8"/>
-            <!-- Trace & Annotations inside Drum Clip -->
-            <g clip-path="url(#drumClip)">
-              <g id="drumStripes"></g>
-              <!-- Soot-scratched brilliant white trace -->
-              <polyline id="drumTrace" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#traceGlow)"/>
-              <g id="drumMarks"></g>
-            </g>
-            <!-- Drum Glass Reflection / Border Sheen -->
-            <rect x="690" y="34" width="250" height="294" fill="none" stroke="#000000" stroke-opacity="0.5" stroke-width="1.5"/>
-            <!-- Status Badge Display -->
-            <g id="drumStatusWrap" transform="translate(850, 42)">
-              <rect x="0" y="0" width="84" height="20" rx="4" fill="#090d14" stroke="#334155" stroke-width="1" filter="url(#shSmall)"/>
-              <circle id="drumLed" cx="10" cy="10" r="3.5" fill="#eab308" filter="url(#glowGold)"/>
-              <text id="drumLabel" x="20" y="13.5" font-size="7.5" font-weight="700" fill="#fbbf24" font-family="JetBrains Mono">drum stopped</text>
-            </g>
+          <!-- ================= DIGITAL KYMOGRAPH (shared drawing, lab-bench.js) ================= -->
+          ${labKymograph({ x0: 715, x1: 915, top: 46, bot: 246, by: 270, stem: 28 })}
+          <g>
+            <!-- Lever Arm -->
+            <line id="lever" stroke="url(#steelHoriz)" stroke-width="3" stroke-linecap="round" filter="url(#shSmall)"/>
+            <!-- Jewel Pivot Bearing Housing -->
+            <circle id="pivot" cx="447" cy="84" r="6.5" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
+            <circle cx="447" cy="84" r="2.5" fill="#3b2003"/>
+            <circle cx="446" cy="83" r="1.2" fill="#ffffff" opacity="0.7"/>
+            <!-- Knurled Brass Counterweight on Short Arm -->
+            <circle id="counterW" r="7" fill="url(#brass)" stroke="#78350f" stroke-width="1" filter="url(#shSmall)"/>
             <!-- Active Stylus Point / Golden Needle Tip -->
             <circle id="penTip" r="3.2" fill="#fbbf24" stroke="#d97706" stroke-width="1" filter="url(#glowGold)"/>
           </g>
         `;
-        const st = $('drumStripes');
-        for (let i = 0; i < 14; i++) el('rect', { x: 690 + i * 20, y: 34, width: 1.5, height: 294, fill: '#ffffff', opacity: .04 }, st);
+        // the drum always carries smoked paper here; the motor is on and set to the slow speed
+        $('paperBg').setAttribute('fill', 'url(#smokedDrum)'); $('paperBg').setAttribute('opacity', 1);
+        labKymoPanel(0, true);
         const b = $('bubbles');
         this.bub = [];
         for (let i = 0; i < 12; i++) {
@@ -597,11 +554,18 @@
         }
         this.drawScene(0);
       },
-      penAt(h) { return [815, 270 - h * 2.1]; },
+      // Rigid lever pivoted at (447, 84); at rest the writing point touches the drum at (815, BASE).
+      // A contraction raises the point by h * SC px and it swings on its arc, so x shifts slightly.
+      BASE: 140, SC: 0.9,
+      penAt(h) {
+        const P = [447, 84], L = Math.hypot(815 - P[0], this.BASE - P[1]);
+        const y = Math.max(50, this.BASE - h * this.SC);
+        return [P[0] + Math.sqrt(L * L - (y - P[1]) ** 2), y];
+      },
       drawScene(dtR) {
         const P = [447, 84], [px, py] = this.penAt(this.h);
         const dx = px - P[0], dy = py - P[1], L = Math.hypot(dx, dy);
-        const A = [P[0] - dx / L * 60, P[1] - dy / L * 60];
+        const A = [P[0] - dx / L * 81, P[1] - dy / L * 81];   // short arm ends over the tissue so the thread hangs vertically
         $('lever').setAttribute('x1', A[0]); $('lever').setAttribute('y1', A[1]); $('lever').setAttribute('x2', px); $('lever').setAttribute('y2', py);
         $('counterW').setAttribute('cx', A[0] - dx / L * 12); $('counterW').setAttribute('cy', A[1] - dy / L * 12);
         $('penTip').setAttribute('cx', px); $('penTip').setAttribute('cy', py);
@@ -673,19 +637,12 @@
         // drum trace window (pen at x=815, older trace to the left)
         const running = this.phase === 'contact' || this.phase === 'wash';
         const pts = []; const sx = 1.6;
-        for (let i = this.trace.length - 1; i >= 0; i--) { const [x, h] = this.trace[i]; const X = 815 - (this.x - x) * sx; if (X < 680) { pts.push(`${X},${270 - h * 2.1}`); break; } pts.push(`${X},${270 - h * 2.1}`); }
-        if (running) pts.unshift(`${815},${py}`);
+        for (let i = this.trace.length - 1; i >= 0; i--) { const [x, h] = this.trace[i]; const [hx, hy] = this.penAt(h), X = hx - (this.x - x) * sx; pts.push(`${X.toFixed(1)},${hy.toFixed(1)}`); if (X < 680) break; }
+        if (running) pts.unshift(`${px},${py}`);
         $('drumTrace').setAttribute('points', pts.join(' '));
-        $('drumMarks').innerHTML = this.marks.filter(mk => this.x - mk.xd < 90).map(mk => { const X = 815 - (this.x - mk.xd) * sx; return `<line x1="${X}" x2="${X}" y1="282" y2="292" stroke="#fbbf24"/><text x="${X}" y="304" font-size="10" fill="#fde68a" text-anchor="middle" font-family="JetBrains Mono">${mk.label}</text>`; }).join('') +
-          this.mods.filter(mk => this.x - mk.x < 90).map(mk => { const X = 815 - (this.x - mk.x) * sx; return `<line x1="${X}" x2="${X}" y1="60" y2="300" stroke="#c4b5fd" stroke-dasharray="4 3"/>`; }).join('');
-        $('drumStripes').setAttribute('transform', `translate(${-((this.x * sx) % 20)} 0)`);
-        $('drumLabel').textContent = running ? 'RUNNING ▸' : 'STOPPED';
-        $('drumLabel').setAttribute('fill', running ? '#4ade80' : '#fbbf24');
-        const led = $('drumLed');
-        if (led) {
-          led.setAttribute('fill', running ? '#22c55e' : '#eab308');
-          led.setAttribute('filter', running ? 'url(#glowGreen)' : 'url(#glowGold)');
-        }
+        $('drumMarks').innerHTML = this.marks.filter(mk => this.x - mk.xd < 90).map(mk => { const X = 815 - (this.x - mk.xd) * sx; return `<line x1="${X}" x2="${X}" y1="${this.BASE + 12}" y2="${this.BASE + 22}" stroke="#fbbf24"/><text x="${X}" y="${this.BASE + 34}" font-size="10" fill="#fde68a" text-anchor="middle" font-family="JetBrains Mono">${mk.label}</text>`; }).join('') +
+          this.mods.filter(mk => this.x - mk.x < 90).map(mk => { const X = 815 - (this.x - mk.x) * sx; return `<line x1="${X}" x2="${X}" y1="50" y2="${this.BASE + 40}" stroke="#c4b5fd" stroke-dasharray="4 3"/>`; }).join('');
+        labDrumTick(running, false, this.x * sx);
       },
       drawStrip() {
         const box = $('kymoStrip'); if (!box) return;
