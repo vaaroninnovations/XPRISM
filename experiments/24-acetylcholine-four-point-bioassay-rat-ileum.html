@@ -418,10 +418,11 @@
       findHow: 'Move the coils aside and find the caecum, then cut a length of ileum at least 10 cm above the ileocaecal junction.',
       findTg: () => S.gp.found ? ['ileum'] : ['caecum'],
       endLabels: ['oral end', 'aboral end'],
-      // in the dish the length of ileum lies in a shallow S
-      dishD: [[[250, 300], [300, 180], [430, 170], [500, 250]], [[500, 250], [570, 330], [690, 330], [716, 250]]],
-      dishDCut: [[[250, 300], [300, 180], [430, 170], [500, 250]], [[500, 250], [522, 282], [556, 304], [588, 310]]],
-      pieceAt: [420, 436, 530],
+      // in the dish: the photographed length of ileum (organ-gp-ileum), its ends and cut line traced on it
+      dishD: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [562, 200], [658, 236], [728, 283]]],
+      dishDCut: [[[228, 286], [302, 212], [392, 190], [477, 195]], [[477, 195], [521, 198], [575, 209], [622, 226]]],
+      dishPhoto: { name: 'organ-gp-ileum', trimmed: 'organ-gp-ileum-trim', organOnly: true, x: 200, y: 162, w: 556, h: 187 },
+      pieceAt: [420, 430, 540],
       // The board is the real dissection, plate by plate: nothing of the animal is drawn. The page only
       // names what is in the photograph and takes the clicks over it.
       viscera: () => '',

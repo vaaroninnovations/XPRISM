@@ -85,9 +85,9 @@
       head: [500, 105], chest: [500, 190], cut: [230, 375], cav: [455, 180, 90, 185]
     },
     'guinea pig': {
-      // skin reflected (muscle wall intact), then the abdomen open with the gut in place, then gut reflected
-      stages: ['bd-gp-skin', 'bd-gp-skin', 'bd-gp-gut', 'bd-gp-open'],
-      paws: [[430, 240], [547, 240], [422, 405], [553, 405]],
+      // closed, skin reflected (muscle wall intact), abdomen open with the gut in place, gut reflected
+      stages: ['bd-gp-closed', 'bd-gp-skin', 'bd-gp-gut', 'bd-gp-open'],
+      paws: [[415, 258], [579, 258], [429, 483], [568, 483]],     // the paws in bd-gp-closed, the only plate without its own pins
       head: [500, 110], chest: [500, 210], cut: [250, 380], cav: [458, 200, 84, 170],
       inset: [0.053, 0.05]                                      // white margin above and below the tray in this photograph
     },
@@ -105,9 +105,10 @@
     const g = G();
     if (!(g.flaps[0] && g.flaps[1])) return 0;
     if (!g.musc) return 1;
-    // the gut-reflected plate is for organs behind the gut (uterus, fundus, anococcygeus): when the
-    // organ is the gut itself (ileum, jejunum) the intestine must stay in view while it is taken
-    return g.found && !GUT_ORGAN.test((DB.cfg && DB.cfg.organ) || '') ? 3 : 2;
+    // the last plate shows the abdomen without its gut. For organs behind the gut (uterus, fundus,
+    // anococcygeus) it comes once the gut is moved aside; when the organ IS the gut (ileum, jejunum)
+    // the intestine stays in view until it has been cut out, and only then is the abdomen empty
+    return (GUT_ORGAN.test((DB.cfg && DB.cfg.organ) || '') ? g.excised : g.found) ? 3 : 2;
   }
   // maps the 232 x 232 drawn cavity box (384..616, 238..470) onto the photograph's real opening
   function cavTf() {
@@ -307,7 +308,15 @@
   // the excised tissue lying on the wax beside the animal, or held in the forceps
   function excisedArt() {
     const g = G(); let s = '';
-    if (g.excised && !g.held && !g.inDish && !C('cannula', false)) {
+    const DP = C('dishPhoto', null);
+    if (g.excised && !g.held && !g.inDish && !C('cannula', false) && DP && DP.organOnly) {
+      // the module's own photograph of the organ, lying on the bench beside the tray
+      const w = 196, h = w * DP.h / DP.w, x = 650, y = 424 - h / 2;
+      s += `<ellipse cx="${x + w / 2}" cy="${y + h * .78}" rx="${w * .46}" ry="${h * .22}" fill="#000" opacity=".35" filter="url(#blur3)"/>`
+        + `<image x="${x}" y="${f2(y)}" width="${w}" height="${f2(h)}" preserveAspectRatio="none" decoding="sync" href="${IMG_BASE}${DP.name}.webp?v=1"/>`
+        + `<rect class="hot" data-act="segment" x="${x}" y="${f2(y)}" width="${w}" height="${f2(h)}" fill="#fff" opacity="0"/>`
+        + tag(x + w / 2, y - 10, `${ORG()} taken: forceps to lift it`, '#7c2d12');
+    } else if (g.excised && !g.held && !g.inDish && !C('cannula', false)) {
       const d = C('wasteD', 'M660 440 C690 404 742 470 790 432 C806 420 824 424 832 438');
       s += `<path d="${d}" fill="none" stroke="#f2e2ae" stroke-width="22" opacity=".45" transform="translate(0 12)"/>`
         + tube(d, C('tissueW', 13), C('tissueBody', '#efc3b4'), C('tissueEdge', '#9d5f52'))
