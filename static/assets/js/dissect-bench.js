@@ -85,7 +85,8 @@
       head: [500, 105], chest: [500, 190], cut: [230, 375], cav: [455, 180, 90, 185]
     },
     'guinea pig': {
-      stages: ['bd-gp-open', 'bd-gp-open', 'bd-gp-open', 'bd-gp-open'],
+      // skin reflected (muscle wall intact), then the abdomen open with the gut in place, then gut reflected
+      stages: ['bd-gp-skin', 'bd-gp-skin', 'bd-gp-gut', 'bd-gp-open'],
       paws: [[430, 240], [547, 240], [422, 405], [553, 405]],
       head: [500, 110], chest: [500, 210], cut: [250, 380], cav: [458, 200, 84, 170],
       inset: [0.053, 0.05]                                      // white margin above and below the tray in this photograph
@@ -98,12 +99,15 @@
   };
   // cfg.board is true (the rat) or the name of one of these species
   const bd = () => { const b = DB.cfg && DB.cfg.board; if (!b) return null; const B = BOARDS[b === true ? 'rat' : b]; return B ? Object.assign({ plate: PLATE }, B) : null; };
+  const GUT_ORGAN = /ileum|jejunum|duoden|intestin|colon/i;
   // which plate the board shows now: the dissection as far as the student has taken it
   function boardStage() {
     const g = G();
     if (!(g.flaps[0] && g.flaps[1])) return 0;
     if (!g.musc) return 1;
-    return g.found ? 3 : 2;
+    // the gut-reflected plate is for organs behind the gut (uterus, fundus, anococcygeus): when the
+    // organ is the gut itself (ileum, jejunum) the intestine must stay in view while it is taken
+    return g.found && !GUT_ORGAN.test((DB.cfg && DB.cfg.organ) || '') ? 3 : 2;
   }
   // maps the 232 x 232 drawn cavity box (384..616, 238..470) onto the photograph's real opening
   function cavTf() {
