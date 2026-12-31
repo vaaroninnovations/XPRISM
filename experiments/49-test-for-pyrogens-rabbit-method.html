@@ -779,7 +779,7 @@
       renderNotebook(); renderObservation(); refreshChecklist();
     }
     function calcSet(f, v) { S.calc[f] = String(v).trim(); renderNotebook(); renderObservation(); refreshChecklist(); }
-    const inp = (val, oninput, w) => `<input class="xb-in ${val.cls}" style="width:${w || 50}px" value="${val.v}" oninput="${oninput}">`;
+    const inp = (val, oninput, w) => `<input data-k="${oninput.replace(/,this.value\)$/, "")}" class="xb-in ${val.cls}" style="width:${w || 50}px" value="${val.v}" onchange="${oninput}">`;
     function renderNotebook() {
       const body = $('nbBody'); if (!body) return;
       body.innerHTML = S.rabbits.map(r => {
@@ -800,7 +800,7 @@
       }).join('');
       const V = verdict();
       const cls = V ? chk(S.calc.sum, V.sum, 0.051) : '';
-      $('nbCalc').innerHTML = `<label>Sum of the rises, °C<input class="xb-in ${cls}" style="width:78px" value="${S.calc.sum}" oninput="calcSet('sum',this.value)"></label>
+      $('nbCalc').innerHTML = `<label>Sum of the rises, °C<input data-k="calc:sum" class="xb-in ${cls}" style="width:78px" value="${S.calc.sum}" onchange="calcSet('sum',this.value)"></label>
         <label>Your verdict<select class="xb-in ${V && V.done && S.calc.verdict ? (S.calc.verdict === (V.pass ? 'pass' : 'fail') ? 'ok-in' : 'bad-in') : ''}" style="width:150px" onchange="calcSet('verdict',this.value)">
           <option value="">— choose —</option><option value="pass"${S.calc.verdict === 'pass' ? ' selected' : ''}>Passes the test</option>
           <option value="fail"${S.calc.verdict === 'fail' ? ' selected' : ''}>Fails the test</option>
@@ -867,16 +867,16 @@
     }
     const STEPS = [
       { g: 'Animals', st: 1, t: 'Switch the balance on and tare it', done: () => S.bal.tared, how: 'The dose is 10 mL/kg, so every rabbit must be weighed.', tg: () => ['balance'] },
-      { g: 'Animals', st: 1, t: 'Weigh and mark every rabbit', done: () => S.rabbits.filter(r => r.grp === 1).every(r => r.weighed && r.marked), how: 'Healthy rabbits, not used in the last three days, food withheld overnight with water allowed.', tg: () => { const r = S.rabbits.find(x => !x.weighed); return r ? (S.held === r.i ? ['balance'] : ['pick:' + r.i]) : ['marker']; } },
+      { g: 'Animals', st: 1, t: 'Weigh and mark every rabbit', done: () => S.rabbits.filter(r => r.grp === 1).every(r => r.weighed && r.marked), how: 'Healthy rabbits, not used in the last three days, food withheld overnight with water allowed.', tg: () => { const h = S.held !== null ? S.rabbits[S.held] : null; if (h) return S.bal.on_pan === h.i || !h.weighed ? ['balance'] : ['marker']; const r = S.rabbits.find(x => !x.weighed); return r ? ['pick:' + r.i] : ['marker']; } },
       { g: 'Animals', st: 1, t: 'Sham-condition them in the boxes', done: () => S.rabbits.every(r => r.shammed), how: 'Box and probe with no injection, so that the handling itself does not raise the temperature during the test proper.', tg: () => ['sham'] },
       { g: 'Sample', st: 2, t: 'Depyrogenate the glassware by dry heat', done: () => S.sol.glassDepyro, how: '250 °C for 30 min. Pyrogen is heat stable: autoclaving sterilises the glass but leaves the pyrogen on it.', tg: () => ['oven'] },
       { g: 'Sample', st: 2, t: 'Draw the sample into that glassware', done: () => S.sol.drawn, how: 'Only after the oven: measuring it in untreated glass would add pyrogen to the batch you are testing.', tg: () => ['sample'] },
       { g: 'Sample', st: 2, t: `Warm the solution to ${WARM_C} °C`, done: () => S.sol.warmed, how: 'A cold injection moves the temperature on its own and makes the test worthless.', tg: () => ['warm'] },
-      { g: 'Controls', st: 3, t: 'Switch the thermometer on and insert the probe', done: () => S.therm.on && S.rabbits.some(r => r.probe || r.ctrl.length), how: 'The probe goes 7.5 cm into the rectum and stays there while the reading settles.', tg: () => [S.therm.on ? 'probe' : 'therm'] },
-      { g: 'Controls', st: 3, t: `Take two control temperatures ${CTRL_GAP / 60} min apart`, done: () => S.rabbits.filter(r => r.grp === 1 || S.retested).every(r => r.ctrl.length >= 2), how: 'The higher of the two is that rabbit’s control temperature, and everything afterwards is measured from it.', tg: () => { const r = S.rabbits.find(x => x.ctrl.length < 2); return r ? (S.box === r.i ? ['vein'] : ['take:' + r.i]) : []; } },
+      { g: 'Controls', st: 3, t: 'Switch the thermometer on and insert the probe', done: () => S.therm.on && S.rabbits.some(r => r.probe || r.ctrl.length), how: 'The probe goes 7.5 cm into the rectum and stays there while the reading settles.', tg: () => { if (!S.therm.on) return ['therm']; if (boxR()) return ['probe']; const r = S.rabbits.find(x => x.ctrl.length < 2); return r ? ['take:' + r.i] : []; } },
+      { g: 'Controls', st: 3, t: `Take two control temperatures ${CTRL_GAP / 60} min apart`, done: () => S.rabbits.filter(r => r.grp === 1 || S.retested).every(r => r.ctrl.length >= 2), how: 'The higher of the two is that rabbit’s control temperature, and everything afterwards is measured from it.', tg: () => { const r = S.rabbits.find(x => x.ctrl.length < 2), b = boxR(); if (!r) return []; if (b && b !== r) return []; return S.box === r.i ? (r.probe ? ['vein'] : ['probe']) : ['take:' + r.i]; } },
       { g: 'Controls', st: 3, t: 'Exclude any rabbit outside the limits', done: () => S.rabbits.every(r => r.ctrl.length >= 2), how: `A rabbit whose two controls differ by more than ${CTRL_SPREAD} °C, or either of which exceeds ${CTRL_MAX} °C, takes no part in the test.`, tg: () => [] },
-      { g: 'Test', st: 4, t: 'Inject 10 mL/kg into the marginal ear vein', done: () => inTest().every(r => r.dosed), how: 'Within ten minutes of the second control reading, slowly, into the warmed ear vein.', tg: () => { const r = inTest().find(x => !x.dosed); return r ? (S.box === r.i ? ['inject'] : ['take4:' + r.i]) : []; } },
-      { g: 'Test', st: 4, t: `Read every ${READ_EVERY / 60} min for ${READ_FOR / 3600} h`, done: () => inTest().every(r => READ_T.every(t => r.temps[t] !== undefined)), how: 'Six readings from each rabbit. Use the speed buttons to let the lab clock run on.', tg: () => { const r = S.rabbits.find(x => dueRead(x) !== null); return r ? (S.box === r.i ? ['vein'] : ['take4:' + r.i]) : []; } },
+      { g: 'Test', st: 4, t: 'Inject 10 mL/kg into the marginal ear vein', done: () => inTest().every(r => r.dosed), how: 'Within ten minutes of the second control reading, slowly, into the warmed ear vein.', tg: () => { const r = inTest().find(x => !x.dosed), b = boxR(); if (!r || (b && b !== r)) return []; return S.box === r.i ? ['inject'] : ['take4:' + r.i]; } },
+      { g: 'Test', st: 4, t: `Read every ${READ_EVERY / 60} min for ${READ_FOR / 3600} h`, done: () => inTest().every(r => READ_T.every(t => r.temps[t] !== undefined)), how: 'Six readings from each rabbit. Use the speed buttons to let the lab clock run on.', tg: () => { const r = S.rabbits.find(x => dueRead(x) !== null), b = boxR(); if (!r || (b && b !== r)) return []; return S.box === r.i ? (r.probe ? ['vein'] : ['probe']) : ['take4:' + r.i]; } },
       { g: 'Notebook', st: 4, t: 'Write every temperature yourself', done: () => inTest().every(r => READ_T.every(t => r.temps[t] === undefined || ((r.nb.t[t] ?? '') !== '' && Math.abs(+r.nb.t[t] - r.temps[t]) <= 0.051))), how: 'Green means your entry matches the thermometer.', tg: () => [] },
       { g: 'Notebook', st: 4, t: 'Work each rabbit’s rise', done: () => inTest().every(r => { const v = riseScored(r); return v === null || ((r.nb.rise ?? '') !== '' && Math.abs(+r.nb.rise - v) <= 0.051); }), how: 'Highest reading minus that animal’s control temperature. A fall counts as no rise.', tg: () => [] },
       { g: 'Result', st: 4, t: 'Sum the rises and give the verdict', done: () => { const V = verdict(); return !!V && S.calc.sum !== '' && Math.abs(+S.calc.sum - V.sum) <= 0.051 && S.calc.verdict === (V.done ? (V.pass ? 'pass' : 'fail') : 'retest'); }, how: `On three rabbits: passes if none rises ${RISE_IND} °C and the sum is at most ${SUM_3} °C. Otherwise repeat on ${N2} more and judge all eight against ${MAX_FAIL_8} animals and ${SUM_8} °C.`, tg: () => [] }
@@ -889,6 +889,7 @@
     }
     function drawDyn() { S._sceneV++; dyn1(); dyn2(); dyn3(); dyn4(); updClocks(); refreshHints(); }
     function act(a, arg) {
+      if (arg !== undefined && arg !== null && !String(a).includes(":")) a = a + ":" + arg;   // the scene click splits "pick:3"; these branches test the whole action
       if (S.station === 1) act1(a, arg); else if (S.station === 2) act2(a, arg);
       else if (S.station === 3) act3(a, arg); else act4(a, arg);
     }

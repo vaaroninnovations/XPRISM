@@ -695,7 +695,7 @@
         tubes: { T1: { vol: 0, his: 0, parts: [], mixed: true }, T2: { vol: 0, his: 0, parts: [], mixed: true } },
         testX: { vol: 10 },
         // ---- dissection
-        gp: Object.assign(DB.fresh().gp, { quality: 1, notes: [], exposed: 0 }),
+        gp: Object.assign(DB.fresh().gp, DB.cfg.gpExtra()),
         // ---- assembly
         res: { vol: 0 },
         bath: { L: 0, inlet: false, drain: false, his: 0, overflowWarned: false, lowT: 0, T: ROOM_T },
@@ -1149,6 +1149,7 @@
     // ================================================================ STATION 2: DISSECTION (guinea-pig ileum)
     // the shared photographic dissection bench (dissect-bench.js), as in Exp 16 and 26
     DB.cfg = {
+      gpExtra: () => ({ quality: 1, notes: [], exposed: 0 }),
       station: 2,
       animal: { name: 'Guinea pig', sub: 'Cavia porcellus ♂, 410 g', note: 'fasted overnight, water allowed • humanely killed (CCSEA)' },
       board: 'guinea pig',

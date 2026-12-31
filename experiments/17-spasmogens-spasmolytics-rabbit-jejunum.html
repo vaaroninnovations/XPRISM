@@ -449,9 +449,11 @@
       findHow: 'Move the coils with the forceps, follow the gut down from the stomach, then cut a length from the middle of the jejunum.',
       findTg: () => S.gp.found ? ['jej'] : ['gut'],
       endLabels: ['oral end', 'anal end'],
-      dishD: [[[300, 300], [360, 250], [440, 240], [500, 262]], [[500, 262], [560, 284], [640, 292], [700, 272]]],
-      dishDCut: [[[300, 300], [360, 250], [440, 240], [500, 262]], [[500, 262], [524, 272], [552, 280], [578, 284]]],
-      pieceAt: [420, 430, 540],
+      // these run down the middle of the jejunum in the dish photograph, oral end top left
+      dishD: [[[342, 266], [380, 290], [420, 318], [452, 342]], [[452, 342], [490, 370], [530, 400], [566, 424]]],
+      dishDCut: [[[342, 266], [380, 290], [420, 318], [452, 342]], [[452, 342], [470, 355], [488, 368], [506, 382]]],
+      dishHitW: 60,
+      pieceAt: [330, 436, 450],
       // The board is the real dissection, plate by plate: nothing of the animal is drawn.
       viscera: () => '',
       visceraOver: g => {
@@ -766,9 +768,10 @@
     }
     function frame(dt, dtR) {
       IB.frame(dt, dtR);
-      // when the blocker in the bath changes, the clock for its equilibration starts again
-      const now = nowPhase();
-      if (now !== S._lastPhase) { S._lastPhase = now; S.blkSince = S.t; renderPlan(); }
+      // when the blocker in the bath changes, or a new piece is mounted in it, the clock for its
+      // equilibration starts again
+      const now = nowPhase(), key = now + '|' + S.mount.at;
+      if (key !== S._lastPhase) { S._lastPhase = key; S.blkSince = S.t; renderPlan(); }
       const c = $('labClock'); if (c) c.textContent = fmtHMS(S.t);
       if (S.station === 2 && S.gp.view === 'dish' && S.t - S.gp.flushT < 8) DB.dyn();
       if ((frame._n = (frame._n || 0) + 1) % 12 === 0) refreshChecklist();

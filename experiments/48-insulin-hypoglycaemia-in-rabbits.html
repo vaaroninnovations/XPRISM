@@ -775,6 +775,7 @@
         b.inBox = false; S.box = null;
         goStation(4); drawDyn(); renderCtx(); renderNotebook(); refreshChecklist(); return;
       } else if (a === 'prick') { prickEar(b); return; }
+      else if (a === 'out') { if (b) { b.inBox = false; S.box = null; say(`${b.id} back in the rack.`); } }
       drawDyn(); renderCtx(); renderNotebook(); refreshChecklist();
     }
 
@@ -866,7 +867,7 @@
       renderNotebook(); renderObservation(); refreshChecklist();
     }
     function calcSet(f, v) { S.calc[f] = String(v).trim(); renderNotebook(); refreshChecklist(); }
-    const inp = (val, oninput, w) => `<input class="xb-in ${val.cls}" style="width:${w || 54}px" value="${val.v}" oninput="${oninput}">`;
+    const inp = (val, oninput, w) => `<input data-k="${oninput.replace(/,this.value\)$/, "")}" class="xb-in ${val.cls}" style="width:${w || 54}px" value="${val.v}" onchange="${oninput}">`;
     function cellG(r, h) {
       const truth = r.reads[h], v = r.nb.g[h] ?? '';
       return { v, cls: truth === undefined ? '' : chk(v, truth, Math.max(truth * 0.02, 1)) };
@@ -892,7 +893,7 @@
       const A = assay();
       const c = (f, truth, tol, lab, w) => {
         const cls = truth === null || truth === undefined ? '' : chk(S.calc[f], truth, tol);
-        return `<label>${lab}<input class="xb-in ${cls}" style="width:${w || 72}px" value="${S.calc[f]}" oninput="calcSet('${f}',this.value)"></label>`;
+        return `<label>${lab}<input data-k="calc:${f}" class="xb-in ${cls}" style="width:${w || 72}px" value="${S.calc[f]}" onchange="calcSet('${f}',this.value)"></label>`;
       };
       $('nbCalc').innerHTML =
         c('s1', armResp('S1'), 1.2, 'S₁ %') + c('s2', armResp('S2'), 1.2, 'S₂ %') +
@@ -986,20 +987,20 @@
     // ================= checklist ===========================================
     const STEPS = [
       { g: 'Preparation', st: 1, t: 'Switch the balance on and tare it', done: () => S.bal.tared, how: 'The basket goes on the pan first, then tare, so you weigh the rabbit and not the basket.', tg: () => ['balance'] },
-      { g: 'Preparation', st: 1, t: 'Weigh every rabbit', done: () => S.rabbits.every(r => r.weighed), how: 'Lift each rabbit out supporting its hindquarters, weigh it, and write the weight in the notebook: every dose is per kg.', tg: () => { const r = S.rabbits.find(x => !x.weighed); return r ? (S.held === r.i ? ['balance'] : ['pick:' + r.i]) : []; } },
+      { g: 'Preparation', st: 1, t: 'Weigh every rabbit', done: () => S.rabbits.every(r => r.weighed), how: 'Lift each rabbit out supporting its hindquarters, weigh it, and write the weight in the notebook: every dose is per kg.', tg: () => { const h = S.held !== null ? S.rabbits[S.held] : null; if (h) return S.bal.on_pan === h.i || !h.weighed ? ['balance'] : ['marker']; const r = S.rabbits.find(x => !x.weighed); return r ? ['pick:' + r.i] : []; } },
       { g: 'Preparation', st: 1, t: 'Mark each rabbit and allot it to an arm', done: () => S.rabbits.every(r => r.marked), how: 'Mark the ear so the animal can be told apart all day, then put it in the fasting rack.', tg: () => ['marker'] },
       { g: 'Preparation', st: 1, t: `Fast them ${FAST_H} h with water`, done: () => S.fasted, how: 'A fed rabbit has a liver full of glycogen and will not show the fall. Water is left in the rack.', tg: () => ['fast'] },
       { g: 'Solutions', st: 2, t: 'Draw up the rescue glucose first', done: () => S.glucose.drawn, how: 'Glucose 25% w/v, drawn and left on the bench before any insulin is given. A convulsing rabbit cannot wait while you find it.', tg: () => ['gluc'] },
       { g: 'Solutions', st: 2, t: 'Pipette the standard into the flask', done: () => S.dil.pipetted > 0, how: 'C₁V₁ = C₂V₂: work out what volume of the 40 IU/mL vial gives 2 IU/mL in 10 mL.', tg: () => ['pipette'] },
       { g: 'Solutions', st: 2, t: 'Make up to the mark, mix and label', done: () => S.dil.labelled, how: 'Make up to 10 mL with acid saline, invert to mix, and label the flask with its strength.', tg: () => ['flask'] },
-      { g: 'Dosing', st: 3, t: 'Put a rabbit in the restrainer', done: () => S.rabbits.some(r => r.dosed) || S.box !== null, how: 'Head through the neck stock so the ears are free and the animal is still.', tg: () => { const r = rackRabbits().find(x => !x.dosed); return r ? ['take:' + r.i] : []; } },
+      { g: 'Dosing', st: 3, t: 'Put a rabbit in the restrainer', done: () => S.rabbits.some(r => r.dosed) || S.box !== null, how: 'Head through the neck stock so the ears are free and the animal is still.', tg: () => { const r = rackRabbits().find(x => !x.dosed && x.reads[0] === undefined) || rackRabbits().find(x => !x.dosed); return r ? ['take:' + r.i] : []; } },
       { g: 'Dosing', st: 3, t: 'Warm the ear before you touch the vein', done: () => S.rabbits.some(r => r.warmed), how: 'Two minutes under the lamp dilates the marginal vein so it bleeds freely and the drop is blood, not tissue fluid.', tg: () => ['lamp'] },
-      { g: 'Dosing', st: 3, t: 'Take the fasting sample from every rabbit', done: () => S.rabbits.every(r => r.reads[0] !== undefined), how: 'The 0 h value is that animal’s own control. Once insulin is in, it cannot be recovered.', tg: () => ['prick'] },
+      { g: 'Dosing', st: 3, t: 'Take the fasting sample from every rabbit', done: () => S.rabbits.every(r => r.reads[0] !== undefined), how: 'The 0 h value is that animal’s own control. Once insulin is in, it cannot be recovered.', tg: () => { const r = S.rabbits.find(x => x.reads[0] === undefined), b = boxR(); if (!r) return []; if (b && b !== r) return ['out']; if (!b) return ['take:' + r.i]; return r.warmed ? ['prick'] : ['lamp']; } },
       { g: 'Dosing', st: 3, t: 'Choose a 26G needle and the subcutaneous route', done: () => S.syr.needle === '26g' && S.syr.route === 'sc', how: 'Insulin is given under the loose skin of the scruff. By vein it acts within minutes and the fall is uncontrollable.', tg: () => [S.syr.needle === '26g' ? 'route:sc' : 'needle:26g'] },
-      { g: 'Dosing', st: 3, t: 'Dose every rabbit by its own weight', done: () => S.rabbits.every(r => r.dosed), how: 'Volume = weight × the dose per kg, divided by the strength of the solution for the standard arms.', tg: () => ['draw:std'] },
+      { g: 'Dosing', st: 3, t: 'Dose every rabbit by its own weight', done: () => S.rabbits.every(r => r.dosed), how: 'Volume = weight × the dose per kg, divided by the strength of the solution for the standard arms.', tg: () => { const r = S.rabbits.find(x => !x.dosed && !x.withdrawn), b = boxR(); if (!r) return []; if (b && b !== r) return ['out']; if (!b) return ['take:' + r.i]; return S.syr.vol ? ['inject'] : ['draw:' + ARM[r.arm].src]; } },
       { g: 'Sampling', st: 4, t: 'Switch the glucometer on with a strip in', done: () => S.meter.on && (S.meter.strip || S.rabbits.some(r => Object.keys(r.reads).length > 1)), how: 'The meter must be ready before the ear is pricked: the drop will not wait.', tg: () => ['meter'] },
-      { g: 'Sampling', st: 4, t: 'Use a fresh puncture site each hour', done: () => S.rabbits.some(r => r.sites.length >= 3) && !S.rabbits.some(r => r.flags.includes('repeat puncture site')), how: 'Work down the vein. A site used twice thromboses and the later readings come out falsely low.', tg: () => ['site:0'] },
-      { g: 'Sampling', st: 4, t: 'Sample every rabbit hourly through 5 h', done: () => S.rabbits.filter(r => !r.withdrawn).every(r => SAMPLE_H.every(h => r.reads[h] !== undefined)), how: 'The nadir is near 3 h, but the whole curve is needed to be sure you have found it.', tg: () => { const r = S.rabbits.find(x => dueHour(x) !== null); return r ? (S.box === r.i ? ['prick'] : ['take4:' + r.i]) : []; } },
+      { g: 'Sampling', st: 4, t: 'Use a fresh puncture site each hour', done: () => S.rabbits.some(r => r.sites.length >= 3) && !S.rabbits.some(r => r.flags.includes('repeat puncture site')), how: 'Work down the vein. A site used twice thromboses and the later readings come out falsely low.', tg: () => { const b = boxR(); if (b) { if (dueHour(b) === null) return ['out']; const free = SITES.findIndex(x => !b.sites.includes(x)); if (!S.site || b.sites.includes(S.site)) return free >= 0 ? ['site:' + free] : []; return ['prick']; } const r = S.rabbits.find(x => dueHour(x) !== null); return r ? ['take4:' + r.i] : []; } },
+      { g: 'Sampling', st: 4, t: 'Sample every rabbit hourly through 5 h', done: () => S.rabbits.filter(r => !r.withdrawn).every(r => SAMPLE_H.every(h => r.reads[h] !== undefined)), how: 'The nadir is near 3 h, but the whole curve is needed to be sure you have found it.', tg: () => { const r = S.rabbits.find(x => dueHour(x) !== null), b = boxR(); if (!r) return []; if (b && b !== r) return ['out']; return S.box === r.i ? ['prick'] : ['take4:' + r.i]; } },
       { g: 'Notebook', st: 4, t: 'Write every glucose reading yourself', done: () => S.rabbits.filter(r => !r.withdrawn).every(r => SAMPLE_H.every(h => r.reads[h] === undefined || (r.nb.g[h] ?? '') !== '' && Math.abs(+r.nb.g[h] - r.reads[h]) <= Math.max(r.reads[h] * 0.02, 1))), how: 'Type each reading into the notebook as you take it. Green means it matches the meter.' , tg: () => [] },
       { g: 'Notebook', st: 4, t: 'Work each rabbit’s percentage fall', done: () => S.rabbits.filter(r => !r.withdrawn && respOf(r) !== null).every(r => { const v = respOf(r); return (r.nb.pct ?? '') !== '' && Math.abs(+r.nb.pct - v) <= Math.max(v * 0.04, 0.6); }), how: '(fasting − nadir) ÷ fasting × 100, using that animal’s own fasting value.' , tg: () => [] },
       { g: 'Result', st: 4, t: 'Average the four responses', done: () => ['s1', 's2', 't1', 't2'].every((f, i) => { const v = armResp(ARMS[i]); return v !== null && S.calc[f] !== '' && Math.abs(+S.calc[f] - v) <= 1.2; }), how: 'The mean percentage fall of the rabbits in each arm.' , tg: () => [] },
@@ -1014,6 +1015,7 @@
     }
     function drawDyn() { S._sceneV++; dyn1(); dyn2(); dyn3(); dyn4(); updClocks(); refreshHints(); }
     function act(a, arg) {
+      if (arg !== undefined && arg !== null && !String(a).includes(":")) a = a + ":" + arg;   // the scene click splits "pick:3"; these branches test the whole action
       if (S.station === 1) act1(a, arg); else if (S.station === 2) act2(a, arg);
       else if (S.station === 3) act3(a, arg); else act4(a, arg);
     }

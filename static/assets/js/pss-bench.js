@@ -173,7 +173,7 @@
     }
     else if (a === 'flask') {
       if (S.boat && S.boat.g > 0) transferSalt();
-      else if (S.sel && S.sel.kind === 'water') pourWater();
+      else if (S.sel && S.sel.kind === 'water') PB.pourWater();
       else if (S.pip) say('Dispense the pipette into a test tube, not the volumetric flask.', true);
       else S.sel = { kind: 'flask' };
     }

@@ -391,7 +391,7 @@
       s += tag((x0 + x1) / 2, y + 52, `${C('pieceLen', '2.5 cm')} piece for the bath`, '#7c2d12');
     }
     if (!g.mes) s += `<path class="hot" data-act="mesent" d="${d}" fill="none" stroke="#fff" stroke-width="40" opacity="0" transform="translate(0 38)"/>`;
-    s += `<path class="hot" data-act="segb" d="${d}" fill="none" stroke="#fff" stroke-width="34" opacity="0"/>`;
+    s += `<path class="hot" data-act="segb" d="${d}" fill="none" stroke="#fff" stroke-width="${C('dishHitW', 34)}" opacity="0"/>`;
     s += `<circle class="hot" data-act="sego" cx="${e0.x}" cy="${e0.y}" r="24" fill="#fff" opacity="0"/>`;
     if (!g.piece && C('endLabels', null)) s += tag(e0.x + 4, e0.y + 44, C('endLabels')[0], '#334155') + tag(e1.x, e1.y + 44, C('endLabels')[1], '#334155');
     return s;
@@ -469,10 +469,26 @@
     else if (a === 'piece') { if (g.tool === 'forceps') { g.squeezed++; say('⚠ You squeezed the piece with the forceps: the muscle is damaged. Hold it by its threads.', true); } else say('Tie both ends with thread, then mount it in the bath.'); }
     else if (DB.cfg.organAct) DB.cfg.organAct(a, arg, g);
   };
+  // the old piece goes with the old animal: take it off the holder and the lever, so that the new
+  // one can be mounted, and start its condition and its equilibration afresh. The apparatus
+  // settings (load, level, writing point) and the records already made are kept.
+  function clearMount() {
+    const m = S.mount, T = S.tis;
+    if (!m || !T) return false;
+    const was = m.held || m.hook;
+    const close = (window.IB && IB.cfg && IB.closeResponse) || window.closeResponse;
+    if (S.open && close) close();
+    Object.assign(m, { held: false, hook: false, lowered: false, lever: false, at: null });
+    const NEW = { h: 0, hp: 0, S: 0, Sd: 0, Rd: 0, fPk: 0, occPk: 0, expo: 0, atrEq: 0, hypox: 0, viab: 1, drift: 1, gain: 1, sens: 0.9 + Math.random() * 0.2 };
+    Object.keys(NEW).forEach(k => { if (k in T) T[k] = NEW[k]; });
+    if (S.equil) S.equil = { washes: [], done: false };
+    return was;
+  }
   DB.newAnimal = function () {
-    const n = G().n + 1;
-    S.gp = Object.assign(DB.fresh().gp, { n });
-    say(`${C('animal', {}).name || 'Animal'} no. ${n} from the animal house (Reduction: one animal normally gives tissue for several assays).`);
+    const n = G().n + 1, was = clearMount();
+    // cfg.gpExtra: fields a module keeps on the tissue besides the ones DB.fresh() gives it
+    S.gp = Object.assign(DB.fresh().gp, C('gpExtra', () => ({}))(), { n });
+    say(`${was ? `The old ${ORG()} has been taken off the holder and discarded. ` : ''}${C('animal', {}).name || 'Animal'} no. ${n} from the animal house (Reduction: one animal normally gives tissue for several assays).`);
     buildScene(); renderCtx(); refreshChecklist();
   };
   // the midline incision is made by dragging the scissors
