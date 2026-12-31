@@ -741,15 +741,15 @@
         };
         body = `<rect width="1000" height="420" fill="#e9eef2"/><ellipse cx="500" cy="412" rx="128" ry="7" fill="#475569" opacity=".35" filter="url(#realBlur)"/><g transform="translate(500 ${RY}) scale(${RS})"><g transform="${pose}">${realRabbitHead({ body: true })}</g></g>${eye(ss[1], -1)}${eye(ss[0], 1)}`;
       } else if (S.method === 'B') {
-        // Four wheals inside the shaved patch of the render (scene x 396-528, y 144-250). Labels sit out on the fur.
-        const pos = [[426, 170], [498, 170], [426, 224], [498, 224]], R = 17;
+        // Four wheals inside the shaved patch of the photograph (scene x 415-545, y 68-210). Labels sit out on the fur.
+        const pos = [[444, 106], [516, 106], [444, 176], [516, 176]], R = 17;
         const hintW = 262;
         const shiver = ss.some(s => s.anim > 0 && s.animRes > 0 && Math.floor(s.anim * 10) % 2 === 0);
-        body = `<rect width="1000" height="420" fill="#e9eef2"/>${realGuineaPig(guineaPigPose(shiver))}
-          <rect x="${462 - hintW / 2}" y="116" width="${hintW}" height="19" rx="9.5" fill="#fff" opacity=".88"/>
-          <text x="462" y="129" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">shaved area • click a wheal to prick it 6 times</text>
+        body = `<rect width="1000" height="420" fill="#e9eef2"/><ellipse cx="505" cy="345" rx="275" ry="30" transform="rotate(-15 505 345)" fill="#475569" opacity=".4" filter="url(#realBlur)"/>${realGuineaPig(guineaPigPose(shiver))}
+          <rect x="${480 - hintW / 2}" y="38" width="${hintW}" height="19" rx="9.5" fill="#fff" opacity=".88"/>
+          <text x="480" y="51" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">shaved area • click a wheal to prick it 6 times</text>
           ${ss.map((s, i) => {
-            const [x, y] = pos[i], left = i % 2 === 0, w = Math.max(84, s.drug.length * 5.7 + 16), px = left ? 384 - w : 540, inner = left ? 384 : 540;
+            const [x, y] = pos[i], left = i % 2 === 0, w = Math.max(84, s.drug.length * 5.7 + 16), px = left ? 396 - w : 562, inner = left ? 396 : 562;
             const tw = s.anim > 0 && s.animRes > 0 && Math.floor(s.anim * 10) % 2 === 0;
             return `<g class="svg-btn" data-site="${s.id}">
             <line x1="${left ? x - R : x + R}" y1="${y}" x2="${inner}" y2="${y}" stroke="#fff" stroke-width="1.4" opacity=".9"/>

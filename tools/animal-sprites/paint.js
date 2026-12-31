@@ -354,6 +354,7 @@
   }
 
   // ------------------------------------------------------------- guinea pig, dorsal view with a depilated test field
+  // no longer baked: the sprite is now the photograph from tools/animal-photos
   function guineaPig() {
     return paintFur({
       box: [112, 28, 906, 412], k: 1.25, path: 'M138 232 C128 118 236 50 400 50 C540 50 666 66 750 112 C806 142 846 176 880 214 C884 220 884 226 880 232 C846 268 806 300 750 330 C666 376 540 392 400 390 C236 388 148 342 138 232Z',
@@ -513,7 +514,7 @@
   global.ANI_JOBS = {
     'side-rat': () => sideBody('rat'), 'side-mouse': () => sideBody('mouse'), earS: earSide,
     footH: () => feet('hind', false), footF: () => feet('fore', false), footHfar: () => feet('hind', true), footFfar: () => feet('fore', true),
-    top: topBody, rbHead, rbEar, rbBody, guineaPig, frogBody, frogVen07: ventral07, frogVen12: ventral12
+    top: topBody, rbHead, rbEar, rbBody, frogBody, frogVen07: ventral07, frogVen12: ventral12
   };
 
 })(window);
