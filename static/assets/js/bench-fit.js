@@ -9,7 +9,7 @@
    - Benches drawn in HTML rather than one SVG (exp 02) get --xb-fit-h as their height. */
 (function () {
   var MIN = 240, GAP = 10;
-  var SIDE_MIN = 250, SIDE_MAX = 340, SIDE_GAP = 8, DOCK_H = 175, DOCK_MAX = 230;   // the controls beside the drawing (see sideDock)
+  var SIDE_MIN = 250, SIDE_MAX = 340, SIDE_GAP = 8, DOCK_MAX = 230, FB_MIN = 58;   // the controls beside the drawing (see sideDock)
   var root = document.documentElement;
 
   function view() {
@@ -125,16 +125,18 @@
 
   /* ---------- controls beside the drawing (opt-in: a [data-side-dock] element in the scene) ----------
      A drawing scaled to the screen's height leaves empty wall at its sides. The controls go there
-     instead of under the bench. The drawing keeps the size it has with the controls under it (DOCK_H
-     to DOCK_MAX is their usual height), and slides to the left only when half the empty wall is too narrow. */
+     instead of under the bench, and the drawing takes the full height of the screen and the full
+     width up to them. Where that would make it smaller than with the controls under it (DOCK_MAX
+     high at most), they stay under it. The message bar keeps room for two lines (FB_MIN), so the
+     drawing does not change size with the length of a message. */
   function sideDock(svg, scene, room, natural, W, H, width) {
     var dock = scene && scene.querySelector('.xb-dock');
     if (!dock) return null;
-    var h = Math.min(natural, Math.max(room - DOCK_H, MIN));
+    var fb = card(view()).querySelector('.xb-fb');
     var fits = Math.floor((width - SIDE_MIN - 2 * SIDE_GAP) * H / W);
-    if (fits < h && fits >= Math.min(natural, room - DOCK_MAX)) h = fits;
+    var h = Math.min(natural, fits, Math.max(room - (fb ? Math.max(FB_MIN, fb.getBoundingClientRect().height) : 0), MIN));
     var spare = width - h * W / H, half = spare / 2 - 2 * SIDE_GAP;
-    var on = !!svg.querySelector('[data-side-dock]') && spare - 2 * SIDE_GAP >= SIDE_MIN;
+    var on = !!svg.querySelector('[data-side-dock]') && fits >= Math.min(natural, room - DOCK_MAX);
     scene.classList.toggle('xb-side-dock', on);
     if (!on) { svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return null; }
     var shift = half < SIDE_MIN;
@@ -161,7 +163,7 @@
       below += fb;
     }
     var natural = s.width * H / W;
-    var room = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - fb - GAP);
+    var room = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - GAP);
     var side = sideDock(svg, svg.closest('.xb-scene'), room, natural, W, H, s.width);
     if (side) {
       svg.style.setProperty('--xb-scene-h', Math.round(side.h) + 'px');
