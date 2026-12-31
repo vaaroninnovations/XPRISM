@@ -459,13 +459,15 @@
       visceraOver: g => {
         if (!g.found) return tag(500, 290, 'coils of small intestine: move them aside', '#7c2d12');
         if (g.excised) return tag(500, 330, 'length of jejunum taken', '#7c2d12');
-        return tag(452, 262, 'stomach', '#7c2d12') + tag(560, 320, 'jejunum', '#9d174d') + tag(452, 372, 'caecum', '#5b5a1a');
+        const to = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="1.2"/><circle cx="${x2}" cy="${y2}" r="2" fill="#fff"/>`;
+        return to(580, 268, 512, 283) + to(580, 326, 516, 328) + to(420, 368, 503, 360)
+          + tag(590, 268, 'stomach', '#7c2d12') + tag(590, 326, 'jejunum', '#9d174d') + tag(410, 368, 'caecum', '#5b5a1a');
       },
       visceraHot: g => {
-        let s = `<rect class="hot" data-act="gut" x="458" y="250" width="84" height="100" fill="#fff" opacity="0"/>`;
-        s += `<ellipse class="hot" data-act="stomach" cx="470" cy="256" rx="26" ry="16" fill="#fff" opacity="0"/>`;
-        if (g.found && !g.excised) s += `<path class="hot" data-act="jej" d="M530 336 C544 322 552 310 562 302" fill="none" stroke="#fff" stroke-width="20" opacity="0"/>`;
-        s += `<ellipse class="hot" data-act="caecum" cx="456" cy="370" rx="22" ry="18" fill="#fff" opacity="0"/>`;
+        let s = `<rect class="hot" data-act="gut" x="462" y="292" width="76" height="60" fill="#fff" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="stomach" cx="510" cy="280" rx="24" ry="14" fill="#fff" opacity="0"/>`;
+        if (g.found && !g.excised) s += `<path class="hot" data-act="jej" d="M482 314 C496 336 508 312 520 334" fill="none" stroke="#fff" stroke-width="20" opacity="0"/>`;
+        s += `<ellipse class="hot" data-act="caecum" cx="506" cy="360" rx="20" ry="10" fill="#fff" opacity="0"/>`;
         return s;
       },
       organAct: function (a, arg, g) {

@@ -499,6 +499,19 @@ body #viewExperiment .xb-dock .xb-ctx .note { margin-top: 2px; }
 body #viewExperiment .xb-dock .xb-ctx { line-height: 1.35; }
 body #viewExperiment .xb-dock .xb-ctx .row, body #viewExperiment .xb-dock .xb-ctx .frm { margin-top: 4px; }
 body #viewExperiment .xb-dock .xb-ctx .xb-btn { padding: 5px 10px; }
+/* the controls in the empty wall beside the drawing instead of under it (bench-fit.js, solutions bench) */
+body #viewExperiment .xb-scene.xb-side-dock > .xb-dock { position: absolute; top: 8px; right: 8px; width: var(--xb-side-w, 280px); max-height: calc(100% - 16px); padding: 0; background: none; overflow-y: auto; border-radius: 10px; }
+body #viewExperiment .xb-scene.xb-side-dock > .xb-dock > .xb-card { max-width: none; }
+/* the recipe of the salt solution: one line of chips under the bench, a table beside it */
+body #viewExperiment .pss-rx { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+body #viewExperiment .pss-rx ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; }
+body #viewExperiment .pss-rx li { display: flex; justify-content: space-between; gap: 6px; padding: 1px 6px; border-radius: 5px; }
+body #viewExperiment .pss-rx li span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+body #viewExperiment .pss-rx li.in { color: #15803d; }
+body #viewExperiment .pss-rx li.cur { background: #fef3c7; color: #78350f; font-weight: 700; }
+body #viewExperiment .pss-rx p { margin: 0; color: #64748b; }
+body #viewExperiment .xb-side-dock .pss-rx, body #viewExperiment .xb-side-dock .pss-rx ul { display: block; }
+body #viewExperiment .xb-side-dock .pss-rx ul { margin: 3px 0; }
 /* wide screens: what to do on the left, the notes (grouped by bench-fit.js) beside it on the right */
 @media (min-width: 900px) {
   body #viewExperiment .xb-dock .xb-ctx:has(> .xb-notes) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 18px; row-gap: 0; align-items: start; }

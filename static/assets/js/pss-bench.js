@@ -93,7 +93,8 @@
     </g>`;
   }
   PB.scene = function () {
-    let s = room(430);
+    // data-side-dock: bench-fit.js puts the controls in the empty wall beside this drawing
+    let s = '<g data-side-dock=""></g>' + room(430);
     s += `<rect x="10" y="168" width="594" height="12" fill="url(#steelH)" filter="url(#sh2)"/><rect x="18" y="180" width="6" height="30" fill="#6b7280"/><rect x="590" y="180" width="6" height="30" fill="#6b7280"/>`;
     const n = ORDER().length, gap = n > 7 ? Math.floor(574 / n) : 82;
     ORDER().forEach((k, i) => s += reagentBottle(k, 20 + i * gap, 62));
@@ -301,7 +302,13 @@
   PB.onStation = () => PB.dyn();
 
   // ---------------------------------------------------------------- the context panel
-  PB.ctx = function () {
+  // the recipe, always in view while the solution is being made: grams of each salt in one litre
+  const formula = () => `<div class="pss-rx"><b>${PSS()} formula, g per litre</b><ul>${ORDER().map(k => {
+    const cur = S.sel && S.sel.kind === 'salt' && S.sel.key === k, inFlask = S.flask.salts[k] > 0;
+    return `<li class="${cur ? 'cur' : ''}${inFlask ? ' in' : ''}"><span>${RX()[k].f}${inFlask ? ' ✓' : ''}</span><span>${RX()[k].g}</span></li>`;
+  }).join('')}</ul><p>Mass to weigh = g per litre × ${LITRES()} L. Add ${RX()[C('lastSalt', 'CaCl2')].f} last.</p></div>`;
+  PB.ctx = () => ctxBody() + (S.flask.labelled ? '' : formula());
+  function ctxBody() {
     const sel = S.sel, F = S.flask;
     if (sel && sel.kind === 'water') return `<b>Distilled water → volumetric flask</b><div class="row">Volume <input id="inWater" class="xb-in" inputmode="decimal" placeholder="mL"> mL <button class="xb-btn" onclick="pbPour()">Pour</button></div><p style="color:#64748b;margin-top:6px">Flask holds ${fx(F.water, 0)} mL. Fill most of the way first; finish dropwise to the ${VOL()} mL mark.</p>`;
     if (sel && sel.kind === 'salt') {
@@ -309,7 +316,7 @@
       return `<b>${r.name} (${r.f})</b><div class="row"><button class="xb-btn sec" ${S.tared ? 'disabled' : ''} onclick="pbAct('balance')">1 · Boat on balance &amp; TARE</button></div>
         <div class="row">2 · Mass <input id="inMass" class="xb-in" inputmode="decimal" placeholder="g" ${S.tared ? '' : 'disabled'}> g <button class="xb-btn" ${S.tared && !(S.boat && S.boat.g) ? '' : 'disabled'} onclick="pbWeigh()">Weigh out</button></div>
         <div class="row"><button class="xb-btn" ${S.boat && S.boat.g ? '' : 'disabled'} onclick="pbAct('flask')">3 · Transfer to flask</button></div>
-        <p style="color:#64748b;margin-top:6px">Already in flask: ${fx(F.salts[sel.key] || 0, 3)} g. Work out the mass for ${LITRES()} L from the per-litre composition.</p>`;
+        <p style="color:#64748b;margin-top:6px">Already in flask: ${fx(F.salts[sel.key] || 0, 3)} g. Work out the mass for ${LITRES()} L from the formula.</p>`;
     }
     if (sel && sel.kind === 'flaskCheck') return `<b>Check before labelling</b><p style="margin:6px 0;color:#9f1239">${sel.miss.length ? 'Not added: ' + sel.miss.map(k => RX()[k].f).join(', ') + '. ' : ''}${sel.off.length ? 'Weighed amount does not fit ' + LITRES() + ' L for: ' + sel.off.map(k => RX()[k].f).join(', ') + '.' : ''}</p><p style="color:#64748b">A wrong ${PSS()} changes how the tissue behaves.</p><div class="row"><button class="xb-btn warn" onclick="pbDiscard()">Discard &amp; remake</button><button class="xb-btn sec" onclick="pbLabel(true)">Label anyway</button></div>`;
     if (sel && sel.kind === 'pipette') return `<b>Pipette from ${PB.srcName(sel.src)}</b><div class="row"><select id="pipSize" class="xb-in" style="width:auto"><option value="1">1 mL graduated (0.01)</option><option value="10" selected>10 mL graduated (0.1)</option></select></div><div class="row">Draw up <input id="inPip" class="xb-in" inputmode="decimal" placeholder="mL"> mL <button class="xb-btn" onclick="pbDrawPip()">Draw</button></div><p style="color:#64748b;margin-top:6px">Use C₁V₁ = C₂V₂. Rubber bulb only: never mouth-pipette.</p>`;
@@ -321,7 +328,7 @@
     return `<b>Volumetric flask</b><p style="margin:4px 0">${F.water > 0 ? `≈ ${fx(F.water, 0)} mL` : 'Empty'}${Object.keys(F.salts).length ? ' • ' + ORDER().filter(k => F.salts[k]).map(k => `${RX()[k].f} ${fx(F.salts[k], 3)} g`).join(', ') : ''}${F.cloudy ? ' • <b style="color:#b91c1c">precipitated</b>' : ''}${F.labelled ? ' • <b style="color:#15803d">labelled</b>' : ''}</p>
       <div class="row"><button class="xb-btn" ${F.labelled || F.water <= 0 ? 'disabled' : ''} onclick="pbLabel(false)">Label as ${PSS()}</button><button class="xb-btn sec" ${F.labelled ? '' : 'disabled'} onclick="pbPipSource('pss')">Pipette ${PSS()}</button><button class="xb-btn sec" ${F.water > 0 ? '' : 'disabled'} onclick="if(confirm('Discard the contents of the flask?')) pbDiscard()">Discard</button></div>
       <p style="color:#64748b;margin-top:6px">Click a bottle, the water carboy, ${STOCKS().length > 1 ? 'one of the drug stock vials' : 'the ' + STOCK().name.toLowerCase() + ' stock vial'} or a test tube to work with it.</p>`;
-  };
+  }
 
   // ---------------------------------------------------------------- checklist
   PB.steps = function () {
