@@ -554,14 +554,16 @@
       const L0 = 92, shorten = m.lever ? Math.max(0, hp) * 0.22 : 0;
       if (m.hook) {
         const tb = m.lowered ? HOOK[1] - 6 : HOOK[1] - 156, tt = tb - (L0 - shorten), wv = 7.5 + shorten * 0.06, cx = HOOK[0];
-        tg += tisArt(cx, tt + 4, tb - 3, wv);
+        const pic = window.DB && DB.cfg && DB.organPic && DB.organPic();
+        // the module's own photograph of the organ, upright, or the drawing
+        tg += pic ? DB.organImg(cx, (tt + tb + 1) / 2, tb - tt - 7, 90, wv * 3) : tisArt(cx, tt + 4, tb - 3, wv);
         tg += `<path d="M${cx - wv} ${tb - 6} L${cx + wv} ${tb - 6} M${cx - wv} ${tt + 7} L${cx + wv} ${tt + 7}" stroke="#fafaf9" stroke-width="1.8"/><line x1="${cx}" y1="${tb - 4}" x2="${cx}" y2="${tb + 6}" stroke="#fafaf9" stroke-width="1"/>`;
         tg += m.lever ? `<line x1="${cx}" y1="${tt + 4}" x2="${shX}" y2="${shY}" stroke="#fafaf9" stroke-width="1"/>` : `<path d="M${cx} ${tt + 4} q-8 -20 6 -40" fill="none" stroke="#fafaf9" stroke-width="1"/>`;
       } else if (m.held) tg += tag(480, 200, `${TIS()} held by its threads`, '#7c2d12');
       $('tissueG').innerHTML = tg;
       IB.cfg.tubes.forEach(t2 => { const k2 = t2.k, e = $('t3l' + k2); if (e) { const hh = Math.min(110, IB.cfg.tubeVol(k2) * (IB.cfg.tubePx || 7.3)); e.setAttribute('y', 440 - hh); e.setAttribute('height', hh); } });
       $('dish3Liq').setAttribute('opacity', .7);
-      $('dish3T').innerHTML = S.gp.piece && !m.held && !m.hook ? `<path d="M506 514 L534 514" stroke="#efc3b4" stroke-width="7" stroke-linecap="round"/>` : '';
+      $('dish3T').innerHTML = S.gp.piece && !m.held && !m.hook ? (window.DB && DB.cfg && DB.organPic && DB.organPic()) ? DB.organImg(520, 514, 32, 0) : `<path d="M506 514 L534 514" stroke="#efc3b4" stroke-width="7" stroke-linecap="round"/>` : '';
       const bub = $('bub');
       if (bub) {
         const n = S.air === 0 || !m.lowered ? 0 : Math.min(14, S.air * 3);
