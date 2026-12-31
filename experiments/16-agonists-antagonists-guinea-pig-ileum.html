@@ -577,6 +577,11 @@
       if (S.run > 0 && S.t - R.eqT < EQ_S) r.flags.push(`only ${fmtMS(S.t - R.eqT)} in this fluid`);
       if (R.kind === 'wash' && bathBlk() > 1e-6) r.flags.push('antagonist X is still in the bath');
       if (R.kind !== 'wash' && R.kind !== 'none' && Math.abs(r.blk - R.blk) > Math.max(1e-9, R.blk * 0.05)) r.flags.push('bath not washed through with this antagonist');
+      // a dose given in new fluid while the old curve is already complete still counts toward the old curve
+      if (RUN_DEF[S.run + 1] && runCount(S.run) >= 6 && (r.bkind !== R.kind || Math.abs(r.blk - R.blk) > Math.max(1e-9, R.blk * 0.05)) && (r.blk > 0 || R.blk > 0)) {
+        r.flags.push('given before the next curve was started');
+        say('This curve already has its doses, so this response still counts toward it. Press <b>Start the next curve</b> in the Assay design panel before dosing in the new fluid.', true);
+      }
       renderPlan();
     }
     // the student starts each curve themselves, once the bath holds what that curve needs
@@ -709,9 +714,9 @@
       IB.steps().map(x => Object.assign(x, { g: 'Organ bath' })),
       [
         { g: 'The curves', st: 3, t: () => `Control curve to acetylcholine (${runCount(0)}/6)`, done: () => curveDone(0), how: 'Give 0.01, 0.025, 0.05, 0.1, 0.2, 0.5 and 1.0 mL of tube A in turn, each with 30 s contact, two washes and the next dose three minutes after the last. With tube A at 20 µg/mL in a 20 mL bath, the volume in mL is the bath concentration in µg/mL. Write them down: every later curve uses exactly the same seven.', tg: () => IB.doseTg() },
-        { g: 'The curves', st: 3, t: () => `Curve in atropine 0.0006 µg/mL (${runCount(1)}/6)`, done: () => curveDone(1), how: 'Add 0.6 mL of the atropine vial (1 µg/mL) to a litre of Tyrode, wash the bath through with it, start the next curve, wait 30 minutes and repeat the same doses.', tg: () => ['atrVial', 'res'] },
-        { g: 'The curves', st: 3, t: () => `Curve in antagonist X (${runCount(2)}/6)`, done: () => curveDone(2), how: 'Empty the reservoir, refill with fresh Tyrode to clear the atropine, add 2 mL of antagonist X (10 µg/mL), wash the bath through, wait 30 minutes and repeat the doses once more.', tg: () => ['atrVial', 'res'] },
-        { g: 'The curves', st: 3, t: () => `Recovery curve after washing X out (${runCount(3)}/6)`, done: () => curveDone(3), how: 'Empty the reservoir, refill with plain Tyrode, wash the tissue through for a full half hour and repeat the same doses a fourth time. Whether the curve comes back is the evidence that settles what kind of antagonist X is.', tg: () => ['res'] },
+        { g: 'The curves', st: 3, t: () => `Curve in atropine 0.0006 µg/mL (${runCount(1)}/6)`, done: () => curveDone(1), how: 'Add 0.6 mL of the atropine vial (1 µg/mL) to a litre of Tyrode, wash the bath through with it, press Start the next curve (Assay design panel), wait 30 minutes and repeat the same doses.', tg: () => ['atrVial', 'res'] },
+        { g: 'The curves', st: 3, t: () => `Curve in antagonist X (${runCount(2)}/6)`, done: () => curveDone(2), how: 'Empty the reservoir, refill with fresh Tyrode to clear the atropine, add 2 mL of antagonist X (10 µg/mL), wash the bath through, press Start the next curve, wait 30 minutes and repeat the doses once more.', tg: () => ['atrVial', 'res'] },
+        { g: 'The curves', st: 3, t: () => `Recovery curve after washing X out (${runCount(3)}/6)`, done: () => curveDone(3), how: 'Empty the reservoir, refill with plain Tyrode, wash the antagonist out, press Start the next curve, wash the tissue through for a full half hour and repeat the same doses a fourth time. Whether the curve comes back is the evidence that settles what kind of antagonist X is.', tg: () => ['res'] },
         { g: 'Analysis', st: 0, t: 'Dose and height for every response', done: recsDone, how: 'Dose = volume × the strength of tube A. Drag the ruler on the record and read each height in mm.', tg: () => [] },
         { g: 'Analysis', st: 0, t: 'EC₅₀ and maximum of each of the four curves', done: () => ecDone() && mxDone(), how: 'EC₅₀ is read at half of that curve’s own maximum; the maximum is written as a percentage of the control maximum.', tg: () => [] },
         { g: 'Analysis', st: 0, t: 'Dose ratio for atropine and for X', done: drDone, how: 'DR = EC₅₀ with the antagonist ÷ EC₅₀ of the control.', tg: () => [] },

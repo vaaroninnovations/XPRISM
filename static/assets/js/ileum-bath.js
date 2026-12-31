@@ -439,6 +439,7 @@
       }
       else if (a === 'bath') {
         if (S.bsyr.held && S.bsyr.vol > 0) inject();
+        else if (m.held || (m.hook && !m.lowered)) { ibAct('holder'); return; }   // tissue in hand: the bath means "mount it"
         else say(`Bath: ${fx(b.L, 1)} mL ${PSS()} at ${fx(H.T, 1)} °C${b.L > 0 ? '' : ' (empty)'}.`);
       }
       else if (a === 'watch') {
@@ -556,7 +557,7 @@
         tg += tisArt(cx, tt + 4, tb - 3, wv);
         tg += `<path d="M${cx - wv} ${tb - 6} L${cx + wv} ${tb - 6} M${cx - wv} ${tt + 7} L${cx + wv} ${tt + 7}" stroke="#fafaf9" stroke-width="1.8"/><line x1="${cx}" y1="${tb - 4}" x2="${cx}" y2="${tb + 6}" stroke="#fafaf9" stroke-width="1"/>`;
         tg += m.lever ? `<line x1="${cx}" y1="${tt + 4}" x2="${shX}" y2="${shY}" stroke="#fafaf9" stroke-width="1"/>` : `<path d="M${cx} ${tt + 4} q-8 -20 6 -40" fill="none" stroke="#fafaf9" stroke-width="1"/>`;
-      } else if (m.held) tg += tag(372, 200, `${TIS()} held by its threads`, '#7c2d12');
+      } else if (m.held) tg += tag(480, 200, `${TIS()} held by its threads`, '#7c2d12');
       $('tissueG').innerHTML = tg;
       IB.cfg.tubes.forEach(t2 => { const k2 = t2.k, e = $('t3l' + k2); if (e) { const hh = Math.min(110, IB.cfg.tubeVol(k2) * (IB.cfg.tubePx || 7.3)); e.setAttribute('y', 440 - hh); e.setAttribute('height', hh); } });
       $('dish3Liq').setAttribute('opacity', .7);
@@ -646,7 +647,7 @@
       return S.equil.done;
     }
     const FAULT_RX = /washed|cycle|not equil|not washed|contact|°C|drum/;
-    IB.FAULT_RX = FAULT_RX;
+    IB.FAULT_RX = FAULT_RX; IB.closeResponse = closeResponse;
     IB.recValid = r => r.closed && !r.flags.some(f => FAULT_RX.test(f));
     let BUB = [];
     function initBubbles() { BUB = Array.from({ length: 14 }, () => ({ y: HOOK[1] - Math.random() * 160, r: 1 + Math.random() * 2.2, v: 25 + Math.random() * 30, ph: Math.random() * 6 })); }
@@ -700,7 +701,7 @@
           h = `<b>Isotonic frontal writing lever</b>
             <div class="row">Load ${LOADS.map(l => `<button class="xb-btn ${m.load === l ? '' : 'sec'}" onclick="S.mount.load=${l};say('Load set to ${l} g.');renderCtx();IB.redraw();refreshChecklist()">${l} g</button>`).join('')}</div>
             <div class="row">Level <button class="xb-btn sec" onclick="ibAct('lvl',-1)">▲</button><button class="xb-btn sec" onclick="ibAct('lvl',1)">▼</button> <span class="mono">${m.level === 0 ? 'horizontal ✓' : (m.level > 0 ? 'tilted down ' : 'tilted up ') + Math.abs(m.level)}</span></div>
-            <div class="row">Writing point <select class="xb-in" style="width:auto" onchange="S.mount.contact=+this.value;say('Writing point: '+CONTACTS[this.value]+'.');IB.redraw();refreshChecklist()">${CONTACTS.map((c2, i) => `<option value="${i}" ${m.contact === i ? 'selected' : ''}>${c2}</option>`).join('')}</select></div>`;
+            <div class="row">Writing point <select class="xb-in" style="width:auto" onchange="S.mount.contact=+this.value;say('Writing point: '+IB.CONTACTS[this.value]+'.');IB.redraw();refreshChecklist()">${CONTACTS.map((c2, i) => `<option value="${i}" ${m.contact === i ? 'selected' : ''}>${c2}</option>`).join('')}</select></div>`;
         } else if (S.bsyr.held && S.bsyr.vol > 0) h = `<b>Syringe: ${S.bsyr.vol.toFixed(2)} mL</b> of ${IB.srcName(S.bsyr.src)}<p style="color:#64748b">Click the bath to inject.</p><div class="row"><button class="xb-btn sec" onclick="ibDiscard()">Discard contents</button></div>`;
         else h = `<p style="color:#64748b">Click any part of the apparatus to use it: circulator, taps, reservoir, air pump +/−, drum (paper), speed knob, power switch, lever, holder, syringe, tubes, stopwatch.</p><div class="row"><button class="xb-btn sec" onclick="S.sel={kind:'heat'};renderCtx()">Circulator</button><button class="xb-btn sec" onclick="S.sel={kind:'lever'};renderCtx()">Lever settings</button><button class="xb-btn sec" onclick="S.sel={kind:'res'};renderCtx()">Reservoir</button></div>`;
         h += `<div id="live" style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0"></div>`;

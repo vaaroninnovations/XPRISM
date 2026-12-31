@@ -1796,7 +1796,7 @@
         tg: () => { const A = S.abal, U = S.urea; if (U.inBk) { if (!U.vol) return ['beaker']; if (stirSec() < 120) return U.stir ? [] : ['stirrer']; return ['beaker']; } if (A.mg && A.what === 'urea') return ['beaker']; if (!A.boat || !A.tared) return ['abal']; return ['ureaJar']; } },
       { g: 'Preparation', st: 2, t: () => UNKNOWN ? 'Drug X: coded preparation supplied' : `${drugP().short} in saline (≥ 20 mL)`, done: () => S.drug.labelled,
         how: () => `Weigh enough ${drugP().short} for ≥ 20 mL at your concentration, triturate it in the mortar (a drop of Tween 80, a little saline), rinse into the cylinder, make up with saline, shake and label.`,
-        tg: () => { const A = S.abal, D = S.drug; if (D.inCyl) return ['cyl']; if (D.inMortar) return ['mortar']; if (A.mg && A.what === 'drug') return ['mortar']; if (!A.boat || !A.tared) return ['abal']; return ['drugJar']; } },
+        tg: () => { const A = S.abal, D = S.drug; if (D.inCyl) return ['cyl']; if (D.inMortar) return D.trit ? ['cyl'] : ['mortar']; if (A.mg && A.what === 'drug') return ['mortar']; if (!A.boat || !A.tared) return ['abal']; return ['drugJar']; } },
       { g: 'Dosing', st: 3, t: 'Load volume of each rat in the notebook', done: () => S.rats.every(r => r.id && chk(r.nb.dose, idealDoseMl(r), Math.max(0.02, idealDoseMl(r) * 0.02)) === 'ok-in'),
         how: 'Every rat receives 25 mL/kg: volume (mL) = 25 × body wt (kg). Type it in the Load column.', tg: () => [] },
       { g: 'Dosing', st: 3, t: () => `Empty bladder, load & cage each rat (${nOk(r => r.place !== null)}/${NRAT})`, done: () => S.rats.every(r => r.place !== null),

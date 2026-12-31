@@ -546,7 +546,7 @@
       [[4, '#94a3b8'], [5, '#e11d48'], [6, '#94a3b8']].forEach(([p, c]) => { s += `<line x1="${GP.x}" x2="${GP.x + GP.w}" y1="${GY(p)}" y2="${GY(p)}" stroke="${c}" stroke-width="1" stroke-dasharray="5 4"/>${lbl(GP.x + GP.w - 4, GY(p) - 4, 'probit ' + p, { s: 8, a: 'end', c })}`; });
       // the click surface, then the pencil marks, the ruler line and the readings
       s += `<rect class="hot" data-act="paper" x="${GP.x}" y="${GP.y}" width="${GP.w}" height="${GP.h}" fill="#fff" opacity="0"/>`;
-      s += `<g id="gpPts"></g><g id="gpLine"></g><g id="gpReads"></g>`;
+      s += `<g id="gpPts" pointer-events="none"></g><g id="gpLine" pointer-events="none"></g><g id="gpReads" pointer-events="none"></g>`;   // drawn over the paper: clicks go through to it
       return s;
     }
     function dyn3() {
