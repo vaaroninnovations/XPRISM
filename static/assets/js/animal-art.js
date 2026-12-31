@@ -16,13 +16,13 @@
   'use strict';
 
   // Bump after re-baking: nginx caches /assets/ for 30 days.
-  const ANI_VER = 7;
+  const ANI_VER = 8;
   const BASE = new URL('../img/animals/', document.currentScript.src).href;
   const BOX = {
     'side-rat': [-38, -23, 50, 20], 'side-mouse': [-38, -23, 50, 20], earS: [16.5, -22, 30, -7.5],
     footH: [-23, 8, 3, 19], footHfar: [-23, 8, 3, 19], footF: [18, 9, 32, 19], footFfar: [18, 9, 32, 19],
     top: [-27, -16, 32, 16], 'top-mouse': [-24.27, -11.86, 28.83, 11.78], 'top-rat': [-25.06, -14.23, 28.77, 14.16], rbHead: [-114, -146, 116, 254], rbEarL: [-230, -366, -4, -30], rbEarR: [9, -356, 235, -30], rbBody: [-245, -146, 225, 526],
-    guineaPig: [112, 28, 906, 412], frogBody: [428, 84, 572, 286], frogVen07: [96, 28, 564, 448], frogVen12: [330, 48, 670, 566]
+    guineaPig: [165, 12, 837, 406], frogBody: [428, 84, 572, 286], frogVen07: [96, 28, 564, 448], frogVen12: [330, 48, 670, 566]
   };
 
   const f2 = v => (Math.round(v * 100) / 100).toString();
@@ -392,9 +392,8 @@
         <path d="M${E(-92, 0)} Q${E(0, lo * 1.9)} ${E(92, 0)}" fill="none" stroke="#9c7f7d" stroke-width="${f2(2 * k)}" opacity=".6"/></g>
       <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#334155" stroke-width="3"/>`;
   }
-  // A cut-out render with its studio shadow baked in pale. Multiplying makes that read as a shadow, but an SVG
-  // blends only with its own content, so the caller must paint the bench behind this inside the same SVG.
-  function realGuineaPig(transform) { return sprite('guineaPig', `style="mix-blend-mode:multiply"${transform ? ` transform="${transform}"` : ''}`); }
+  // The photographed guinea pig, cut out clean (tools/animal-photos): the caller draws the shadow under it.
+  function realGuineaPig(transform) { return sprite('guineaPig', transform ? `transform="${transform}"` : ''); }
   function realFrogBody() { return sprite('frogBody'); }
   // belly-up frog on the dissection board: '07' or '12', drawn in that experiment's scene coordinates
   function frogVentralArt(layout) { return sprite('frogVen' + layout); }

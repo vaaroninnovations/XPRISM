@@ -20,6 +20,8 @@ JOBS = {'mouse-side-r': ('mouse-side', .7), 'mouse-top': ('mouse-top-photo', .6)
         'rat-supine': ('rat-supine', .45), 'rat-open': ('rat-open', .55), 'rat-open-uterus': ('rat-open-uterus', .38), 'dish-uterus': ('dish-uterus', .5), 'dish-pieces': ('dish-pieces', .4),
         # the staged rat dissection on the board, one plate per stage, all in the same frame (no cut-out: the tray is the board)
         'bd-rabbit-open': ('bd-rabbit-open', .42), 'bd-rabbit-deep': ('bd-rabbit-deep', .42),
+        # the guinea pig with a shaved back (exp 30), mirrored and turned level to face right
+        'guineaPig': ('guineaPig', .6511),
         'bd-gp-open': ('bd-gp-open', .42), 'bd-gp-closed': ('bd-gp-closed', .5716), 'bd-gp-gut': ('bd-gp-gut', .5716), 'bd-gp-skin': ('bd-gp-skin', .5716), 'bd-frog-closed': ('bd-frog-closed', .42), 'bd-frog-open': ('bd-frog-open', .42),
         'dish-jejunum': ('dish-jejunum', .40), 'bd-closed': ('bd-closed', .42), 'bd-skin': ('bd-skin', .42), 'bd-open': ('bd-open', .42), 'bd-deep': ('bd-deep', .42),
         # MES seizure poses (exp 03), top and side views: flexion, hind-limb extension, clonus, resting
