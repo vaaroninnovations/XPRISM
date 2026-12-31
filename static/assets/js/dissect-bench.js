@@ -53,6 +53,12 @@
   // the board and where the paws and the belly fall in it, so the pins, the incision and the open
   // abdomen land on the real animal.
   const IMG_BASE = new URL('../img/animals/', document.currentScript.src).href;
+  // cfg.dishPhoto.organ = { name, ar }: the organ alone, cut out of the module's photograph and lying level
+  // (ar = its length over its width). It stands in for the drawn tissue wherever a loose piece is shown.
+  const organPic = () => { const P = C('dishPhoto', null); return P && P.organ ? P.organ : null; };
+  DB.organPic = organPic;
+  // the organ picture, len long, centred on (cx, cy) and turned by rot degrees
+  DB.organImg = (cx, cy, len, rot, wide) => { const O = organPic(), h = wide || len / O.ar; return `<image x="${f2(cx - len / 2)}" y="${f2(cy - h / 2)}" width="${f2(len)}" height="${f2(h)}" preserveAspectRatio="none" decoding="sync" href="${IMG_BASE}${O.name}.webp?v=1"${rot ? ` transform="rotate(${rot} ${f2(cx)} ${f2(cy)})"` : ''}/>`; };
   const PHOTO = {
     'rat-supine': { x: 379, y: 64, w: 242, h: 518, paws: [[404, 225], [595, 225], [407, 484], [592, 484]], head: [500, 96], chest: [500, 200], cut: [245, 465], abd: [500, 355, 0.8] }
   };
@@ -148,7 +154,8 @@
 
   DB.scene = function () {
     const g = G(), A = C('animal', {});
-    let s = room(520);
+    // data-side-dock: bench-fit.js puts the controls in the empty wall on the left of this drawing
+    let s = '<g data-side-dock="left"></g>' + room(520);
     s += `<rect x="150" y="30" width="700" height="500" rx="18" fill="url(#steelH)" filter="url(#sh)"/>
       <rect x="166" y="44" width="668" height="472" rx="12" fill="url(#wax)"/>
       <rect x="166" y="44" width="668" height="472" rx="12" filter="url(#grain)" opacity=".9"/>
@@ -199,7 +206,7 @@
     el.innerHTML = g.view === 'dish' ? dishView() : animalView();
     const dish = $('dishLiq'); if (dish) dish.setAttribute('opacity', ready() ? .7 : 0);
     const dt = $('dishTissue');
-    if (dt) dt.innerHTML = g.inDish ? `<path d="M902 472 Q916 462 930 470 Q944 478 956 466" fill="none" stroke="${C('tissueBody', '#e8b5a6')}" stroke-width="7" stroke-linecap="round"/>` : '';
+    if (dt) dt.innerHTML = g.inDish && organPic() ? DB.organImg(929, 470, 62, 12) : g.inDish ? `<path d="M902 472 Q916 462 930 470 Q944 478 956 466" fill="none" stroke="${C('tissueBody', '#e8b5a6')}" stroke-width="7" stroke-linecap="round"/>` : '';
     const th = $('toolHalo');
     if (th) { const i = Object.keys(TOOLS()).indexOf(g.tool); th.innerHTML = i < 0 ? '' : `<rect x="876" y="${68 + i * 68}" width="106" height="66" rx="7" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`; }
   };
@@ -311,7 +318,12 @@
   function excisedArt() {
     const g = G(); let s = '';
     const DP = C('dishPhoto', null);
-    if (g.excised && !g.held && !g.inDish && !C('cannula', false) && DP && DP.organOnly) {
+    if (g.excised && !g.held && !g.inDish && !C('cannula', false) && organPic()) {
+      const w = 160, h = w / organPic().ar, x = 740, y = 424;
+      s += `<ellipse cx="${x}" cy="${f2(y + h * .42)}" rx="${w * .46}" ry="${f2(h * .22)}" fill="#000" opacity=".4" filter="url(#blur3)"/>` + DB.organImg(x, y, w, 0)
+        + `<rect class="hot" data-act="segment" x="${x - w / 2}" y="${f2(y - h / 2)}" width="${w}" height="${f2(h)}" fill="#fff" opacity="0"/>`
+        + tag(x, y - h / 2 - 10, `${ORG()} taken: forceps to lift it`, '#7c2d12');
+    } else if (g.excised && !g.held && !g.inDish && !C('cannula', false) && DP && DP.organOnly) {
       // the module's own photograph of the organ, lying on the bench beside the tray
       const w = 196, h = w * DP.h / DP.w, x = 650, y = 424 - h / 2;
       s += `<ellipse cx="${x + w / 2}" cy="${y + h * .78}" rx="${w * .46}" ry="${h * .22}" fill="#000" opacity=".35" filter="url(#blur3)"/>`
@@ -364,7 +376,9 @@
     } else if (g.piece) s += `<path d="${d}" fill="none" stroke="#7f2a22" stroke-width="2.5" stroke-dasharray="7 5" opacity=".85"/>`;
     if (flush) {
       const cont = g.flushed >= 2 ? 0 : g.flushed === 1 ? .28 : .62;
-      if (cont) along(segs, 13, .05, .95).forEach((p, i) => s += `<ellipse cx="${p.x + (i % 2 ? 3 : -3)}" cy="${p.y}" rx="${7 + (i % 3) * 2}" ry="5" fill="#5b4a22" opacity="${cont}"/>`);
+      // on a photograph of the organ the contents show as a soft shadow through the wall, not as drawn specks
+      if (cont && organPic()) s += `<path d="${d}" fill="none" stroke="#5b4a22" stroke-width="30" stroke-linecap="round" opacity="${f2(cont * .6)}" filter="url(#blur3)"/>`;
+      else if (cont) along(segs, 13, .05, .95).forEach((p, i) => s += `<ellipse cx="${p.x + (i % 2 ? 3 : -3)}" cy="${p.y}" rx="${7 + (i % 3) * 2}" ry="5" fill="#5b4a22" opacity="${cont}"/>`);
     }
     const e0 = along(segs, 1, 0, 0)[0], e1 = along(segs, 1, 1, 1)[0];
     if (!DP) [e0, e1].forEach(p => s += `<ellipse cx="${p.x}" cy="${p.y}" rx="${W / 2}" ry="6" fill="#7f2a22" stroke="${edge}" transform="rotate(${Math.atan2(p.ty, p.tx) * 57.3 + 90} ${p.x} ${p.y})"/>`);
@@ -374,7 +388,9 @@
     }
     if (g.piece) {
       const [x0, y, x1] = PIECE(), pd = `M${x0} ${y} L${x1} ${y}`;
-      if (DP && DP.cut) {
+      const th = organPic() ? (x1 - x0) / organPic().ar / 2 : 15;      // half the thickness of the piece: how far the ties reach
+      if (organPic()) s += `<g filter="url(#sh2)">${DB.organImg((x0 + x1) / 2, y, x1 - x0, 0)}</g>`;
+      else if (DP && DP.cut) {
         // the piece is a crop of the same photograph: a real length of the organ, turned horizontal
         const [cx, cy, cw, chh, rot] = DP.cut, k = (x1 - x0) / cw;
         // the crop box (cx, cy) in the photograph is brought to the centre of the piece, turned level and scaled
@@ -387,8 +403,8 @@
         if (!g.mes) s += `<path d="M${x0 + 10} ${y + 15} Q${(x0 + x1) / 2} ${y + 44} ${x1 - 10} ${y + 15}" fill="#f2e2ae" opacity=".45"/>`;
         [x0, x1].forEach(x => s += `<ellipse cx="${x}" cy="${y}" rx="5" ry="${W / 2.2}" fill="#7f2a22" stroke="${edge}"/>`);
       }
-      if (g.ties[0]) s += `<path d="M${x0 + 8} ${y - 15} L${x0 + 8} ${y + 15}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x0 + 8} ${y - 15} C${x0 - 20} ${y - 40} ${x0 - 40} ${y - 30} ${x0 - 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
-      if (g.ties[1]) s += `<path d="M${x1 - 8} ${y - 15} L${x1 - 8} ${y + 15}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x1 - 8} ${y - 15} C${x1 + 20} ${y - 40} ${x1 + 40} ${y - 30} ${x1 + 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
+      if (g.ties[0]) s += `<path d="M${x0 + 8} ${y - th} L${x0 + 8} ${y + th}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x0 + 8} ${y - th} C${x0 - 20} ${y - 40} ${x0 - 40} ${y - 30} ${x0 - 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
+      if (g.ties[1]) s += `<path d="M${x1 - 8} ${y - th} L${x1 - 8} ${y + th}" stroke="#fafaf9" stroke-width="2.6"/><path d="M${x1 - 8} ${y - th} C${x1 + 20} ${y - 40} ${x1 + 40} ${y - 30} ${x1 + 60} ${y - 50}" fill="none" stroke="#fafaf9" stroke-width="1.4"/>`;
       s += `<circle class="hot" data-act="pend:0" cx="${x0}" cy="${y}" r="20" fill="#fff" opacity="0"/><circle class="hot" data-act="pend:1" cx="${x1}" cy="${y}" r="20" fill="#fff" opacity="0"/><rect class="hot" data-act="piece" x="${x0 + 22}" y="${y - 16}" width="${x1 - x0 - 44}" height="32" fill="#fff" opacity="0"/>`;
       s += tag((x0 + x1) / 2, y + 52, `${C('pieceLen', '2.5 cm')} piece for the bath`, '#7c2d12');
     }

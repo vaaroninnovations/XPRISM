@@ -501,6 +501,7 @@ body #viewExperiment .xb-dock .xb-ctx .row, body #viewExperiment .xb-dock .xb-ct
 body #viewExperiment .xb-dock .xb-ctx .xb-btn { padding: 5px 10px; }
 /* the controls in the empty wall beside the drawing instead of under it (bench-fit.js, solutions bench) */
 body #viewExperiment .xb-scene.xb-side-dock > .xb-dock { position: absolute; top: 8px; right: 8px; width: var(--xb-side-w, 280px); max-height: calc(100% - 16px); padding: 0; background: none; overflow-y: auto; border-radius: 10px; }
+body #viewExperiment .xb-scene.xb-side-left > .xb-dock { right: auto; left: 8px; }
 body #viewExperiment .xb-scene.xb-side-dock > .xb-dock > .xb-card { max-width: none; }
 /* the recipe of the salt solution: one line of chips under the bench, two close columns beside it */
 body #viewExperiment .pss-rx { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }

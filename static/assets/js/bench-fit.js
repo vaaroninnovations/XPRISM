@@ -123,7 +123,7 @@
     if (Math.abs(h - vb.height) > 6 || (h === full && vb.height !== full)) svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.width + ' ' + h);
   }
 
-  /* ---------- controls beside the drawing (opt-in: a [data-side-dock] element in the scene) ----------
+  /* ---------- controls beside the drawing (opt-in: a [data-side-dock] element in the scene, "left" for the left side) ----------
      A drawing scaled to the screen's height leaves empty wall at its sides. The controls go there
      instead of under the bench, and the drawing takes the full height of the screen and the full
      width up to them. Where that would make it smaller than with the controls under it (DOCK_MAX
@@ -136,11 +136,13 @@
     var fits = Math.floor((width - SIDE_MIN - 2 * SIDE_GAP) * H / W);
     var h = Math.min(natural, fits, Math.max(room - (fb ? Math.max(FB_MIN, fb.getBoundingClientRect().height) : 0), MIN));
     var spare = width - h * W / H, half = spare / 2 - 2 * SIDE_GAP;
-    var on = !!svg.querySelector('[data-side-dock]') && fits >= Math.min(natural, room - DOCK_MAX);
+    var mark = svg.querySelector('[data-side-dock]'), left = !!mark && mark.getAttribute('data-side-dock') === 'left';
+    var on = !!mark && fits >= Math.min(natural, room - DOCK_MAX);
     scene.classList.toggle('xb-side-dock', on);
+    scene.classList.toggle('xb-side-left', on && left);
     if (!on) { svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return null; }
     var shift = half < SIDE_MIN;
-    svg.setAttribute('preserveAspectRatio', shift ? 'xMinYMid meet' : 'xMidYMid meet');
+    svg.setAttribute('preserveAspectRatio', shift ? (left ? 'xMaxYMid meet' : 'xMinYMid meet') : 'xMidYMid meet');
     scene.style.setProperty('--xb-side-w', Math.floor(Math.min(SIDE_MAX, shift ? spare - 2 * SIDE_GAP : half)) + 'px');
     return { h: h, shift: shift };
   }
