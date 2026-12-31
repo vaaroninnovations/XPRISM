@@ -128,21 +128,24 @@
      instead of under the bench, and the drawing takes the full height of the screen and the full
      width up to them. Where that would make it smaller than with the controls under it (DOCK_MAX
      high at most), they stay under it. The message bar keeps room for two lines (FB_MIN), so the
-     drawing does not change size with the length of a message. */
+     drawing does not change size with the length of a message. On the left side the drawing stays
+     centred, and data-side-free says how many of its own units are empty at its left edge. */
   function sideDock(svg, scene, room, natural, W, H, width) {
     var dock = scene && scene.querySelector('.xb-dock');
     if (!dock) return null;
     var fb = card(view()).querySelector('.xb-fb');
-    var fits = Math.floor((width - SIDE_MIN - 2 * SIDE_GAP) * H / W);
-    var h = Math.min(natural, fits, Math.max(room - (fb ? Math.max(FB_MIN, fb.getBoundingClientRect().height) : 0), MIN));
-    var spare = width - h * W / H, half = spare / 2 - 2 * SIDE_GAP;
     var mark = svg.querySelector('[data-side-dock]'), left = !!mark && mark.getAttribute('data-side-dock') === 'left';
+    var free = left ? parseFloat(mark.getAttribute('data-side-free')) || 0 : 0;
+    // the tallest drawing that leaves the controls their least width
+    var fits = Math.floor(left ? (width / 2 - SIDE_MIN - 2 * SIDE_GAP) * H / (W / 2 - free) : (width - SIDE_MIN - 2 * SIDE_GAP) * H / W);
+    var h = Math.min(natural, fits, Math.max(room - (fb ? Math.max(FB_MIN, fb.getBoundingClientRect().height) : 0), MIN));
+    var spare = width - h * W / H, half = spare / 2 + free * h / H - 2 * SIDE_GAP;
     var on = !!mark && fits >= Math.min(natural, room - DOCK_MAX);
     scene.classList.toggle('xb-side-dock', on);
     scene.classList.toggle('xb-side-left', on && left);
     if (!on) { svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return null; }
-    var shift = half < SIDE_MIN;
-    svg.setAttribute('preserveAspectRatio', shift ? (left ? 'xMaxYMid meet' : 'xMinYMid meet') : 'xMidYMid meet');
+    var shift = !left && half < SIDE_MIN;
+    svg.setAttribute('preserveAspectRatio', shift ? 'xMinYMid meet' : 'xMidYMid meet');
     scene.style.setProperty('--xb-side-w', Math.floor(Math.min(SIDE_MAX, shift ? spare - 2 * SIDE_GAP : half)) + 'px');
     return { h: h, shift: shift };
   }

@@ -154,8 +154,9 @@
 
   DB.scene = function () {
     const g = G(), A = C('animal', {});
-    // data-side-dock: bench-fit.js puts the controls in the empty wall on the left of this drawing
-    let s = '<g data-side-dock="left"></g>' + room(520);
+    // data-side-dock: bench-fit.js puts the controls in the empty wall on the left; the board starts at x = 150, so the
+    // controls may reach that far into the drawing, which stays centred
+    let s = '<g data-side-dock="left" data-side-free="150"></g>' + room(520);
     s += `<rect x="150" y="30" width="700" height="500" rx="18" fill="url(#steelH)" filter="url(#sh)"/>
       <rect x="166" y="44" width="668" height="472" rx="12" fill="url(#wax)"/>
       <rect x="166" y="44" width="668" height="472" rx="12" filter="url(#grain)" opacity=".9"/>
