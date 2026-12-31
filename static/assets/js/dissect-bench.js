@@ -80,9 +80,11 @@
       cav: [455, 185, 90, 180]                                  // the opening in bd-open / bd-deep
     },
     rabbit: {
-      stages: ['bd-rabbit-open', 'bd-rabbit-open', 'bd-rabbit-open', 'bd-rabbit-deep'],
-      paws: [[442, 206], [551, 206], [448, 400], [547, 400]],
-      head: [500, 105], chest: [500, 190], cut: [230, 375], cav: [455, 180, 90, 185]
+      // closed and skin are composed from the photographs (tools/animal-photos/compose_rabbit.py)
+      stages: ['bd-rabbit-closed', 'bd-rabbit-skin', 'bd-rabbit-open', 'bd-rabbit-deep'],
+      paws: [[407, 201], [585, 200], [418, 474], [582, 474]],
+      head: [497, 130], chest: [500, 205], cut: [235, 385], cav: [455, 190, 90, 190],
+      pinsTo: 2                                                 // the paws lie in the same place up to this plate, and it shows no paw pins of its own
     },
     'guinea pig': {
       // closed, skin reflected (muscle wall intact), abdomen open with the gut in place, gut reflected
@@ -264,7 +266,7 @@
       s += `<g clip-path="url(#gpBoard)"><image x="${O.x}" y="${O.y}" width="${O.w}" height="${O.h}" preserveAspectRatio="none" decoding="sync" href="${IMG_BASE}${DB.cfg.photoOpen}.webp?v=1"/></g>`;
       s += `<g transform="translate(${f2(T.tx)} ${f2(T.ty)}) scale(${f2(T.k)})">${DB.cfg.viscera ? DB.cfg.viscera(g) : ''}</g>`;
     } else s += `<g ${abd}>${abdomen()}</g>`;
-    if (!(open && (phO() || B))) g.pins.forEach((p, i) => { if (p) s += pin(pinAt()[i][0], pinAt()[i][1], PIN_C[i]); });
+    if (!(open && (phO() || B)) || (B && boardStage() <= (B.pinsTo || 0))) g.pins.forEach((p, i) => { if (p) s += pin(pinAt()[i][0], pinAt()[i][1], PIN_C[i]); });
     const ch = B ? B.chest : P ? P.chest : [500, 198];
     s += `<rect class="hot" data-act="chest" x="${ch[0] - 40}" y="${ch[1] - 26}" width="80" height="52" fill="#fff" opacity="0"/>`;
     if (g.tool === 'pins') pinAt().forEach((p, i) => { if (!g.pins[i]) s += `<circle class="hot" data-act="pin:${i}" cx="${p[0]}" cy="${p[1]}" r="18" fill="#fff" opacity="0"/>`; });

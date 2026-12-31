@@ -9,6 +9,7 @@
    - Benches drawn in HTML rather than one SVG (exp 02) get --xb-fit-h as their height. */
 (function () {
   var MIN = 240, GAP = 10;
+  var SIDE_MIN = 250, SIDE_MAX = 340, SIDE_GAP = 8, DOCK_H = 175, DOCK_MAX = 230;   // the controls beside the drawing (see sideDock)
   var root = document.documentElement;
 
   function view() {
@@ -122,6 +123,26 @@
     if (Math.abs(h - vb.height) > 6 || (h === full && vb.height !== full)) svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.width + ' ' + h);
   }
 
+  /* ---------- controls beside the drawing (opt-in: a [data-side-dock] element in the scene) ----------
+     A drawing scaled to the screen's height leaves empty wall at its sides. The controls go there
+     instead of under the bench. The drawing keeps the size it has with the controls under it (DOCK_H
+     to DOCK_MAX is their usual height), and slides to the left only when half the empty wall is too narrow. */
+  function sideDock(svg, scene, room, natural, W, H, width) {
+    var dock = scene && scene.querySelector('.xb-dock');
+    if (!dock) return null;
+    var h = Math.min(natural, Math.max(room - DOCK_H, MIN));
+    var fits = Math.floor((width - SIDE_MIN - 2 * SIDE_GAP) * H / W);
+    if (fits < h && fits >= Math.min(natural, room - DOCK_MAX)) h = fits;
+    var spare = width - h * W / H, half = spare / 2 - 2 * SIDE_GAP;
+    var on = !!svg.querySelector('[data-side-dock]') && spare - 2 * SIDE_GAP >= SIDE_MIN;
+    scene.classList.toggle('xb-side-dock', on);
+    if (!on) { svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return null; }
+    var shift = half < SIDE_MIN;
+    svg.setAttribute('preserveAspectRatio', shift ? 'xMinYMid meet' : 'xMidYMid meet');
+    scene.style.setProperty('--xb-side-w', Math.floor(Math.min(SIDE_MAX, shift ? spare - 2 * SIDE_GAP : half)) + 'px');
+    return { h: h, shift: shift };
+  }
+
   /* ---------- sizing ---------- */
   function fitSvg(v, svg) {
     var vb = svg.viewBox && svg.viewBox.baseVal;
@@ -131,15 +152,24 @@
     var c = card(v), cr = c.getBoundingClientRect(), s = svg.getBoundingClientRect();
     if (!s.width) return;
     var bench = svg.closest('#benchArea') || svg.closest('.xb-scene');
-    var below = 0;
+    var below = 0, fb = 0;
     if (bench) {
       var b = bench.getBoundingClientRect();
       below = Math.max(0, b.bottom - s.bottom);
       var next = bench.nextElementSibling;
-      if (next && next.classList.contains('xb-fb')) below += next.getBoundingClientRect().height;
+      if (next && next.classList.contains('xb-fb')) fb = next.getBoundingClientRect().height;
+      below += fb;
     }
-    var avail = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - below - GAP);
     var natural = s.width * H / W;
+    var room = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - fb - GAP);
+    var side = sideDock(svg, svg.closest('.xb-scene'), room, natural, W, H, s.width);
+    if (side) {
+      svg.style.setProperty('--xb-scene-h', Math.round(side.h) + 'px');
+      extendBackdrop(svg, W, Math.ceil((s.width * H / side.h - W) / (side.shift ? 1 : 2)) + 4);
+      return;
+    }
+    if (bench) below = Math.max(0, bench.getBoundingClientRect().bottom - svg.getBoundingClientRect().bottom) + fb;
+    var avail = Math.floor(viewportH() - pinnedTop() - (s.top - cr.top) - below - GAP);
     var h = avail >= natural ? natural : Math.max(avail, Math.min(natural, MIN));
     if (h >= natural - 0.5) {
       svg.style.removeProperty('--xb-scene-h');
